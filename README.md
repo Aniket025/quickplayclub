@@ -22,3 +22,5 @@ To add a game or change one, read [CONTRIBUTING.md](CONTRIBUTING.md).
 node dev.js
 ```
 Then open http://localhost:4175. Games work without any setup. Play counts, boards and forms need the database, which is private to the owner.
+
+The owner's preview uses a separate test database (`DATABASE_URL` in `.env.local`). `npm run review` reads the live one from `.env.live`. Neither file is ever committed.

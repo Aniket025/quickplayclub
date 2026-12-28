@@ -1,7 +1,7 @@
 // The owner's review page. It runs only on this Mac and is never part of the website.
-// It reads the live entries, using the database setting in .env.local.
+// It reads the live entries, using the live database setting in .env.live.
 const http = require('http'), fs = require('fs'), path = require('path');
-process.loadEnvFile(path.join(__dirname, '.env.local'));
+process.loadEnvFile(path.join(__dirname, '.env.live'));
 process.env.DB_SCHEMA ||= 'public';
 const { handler, body, text } = require('./api/_db');
 
