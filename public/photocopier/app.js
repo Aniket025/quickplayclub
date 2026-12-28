@@ -1,4 +1,4 @@
-// Screens. Play is saved in this browser. Nothing is sent unless the player joins the leaderboard.
+// Screens. Play is saved in this browser. Only a visit count is sent, plus the board entry if the player joins.
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
@@ -95,7 +95,7 @@ function welcome() {
   screen(`<div class="push emoji">🖨️</div><h1>Can you copy yourself?</h1>
     <p class="soft">Look at a shape, then draw it from memory. How close can you get to the original?</p>
     <p class="soft"><b>No sign-up. Free.</b> Your scores stay in this browser.</p>
-    <button class="push" data-do="how">Show me how</button><button class="q" data-do="skip">Skip</button><p class="soft"><a href="/">Quick Play Club</a></p>`);
+    <button class="push" data-do="how">Show me how</button><button class="q" data-do="skip">Skip</button>${allGames}`);
   on({ how: () => learn(home), skip: () => { seen(); home(); } });
 }
 const seen = () => { const d = load(); d.seen = true; save(d); };
@@ -113,12 +113,26 @@ function learn(next) {
   });
 }
 
+// ---------- visitors ----------
+// Counts this browser once, using the same random number as the leaderboard.
+let visitorCount = 0;
+function countVisit() {
+  let who = {}; try { who = JSON.parse(localStorage.getItem('qpc-community')) || {}; } catch {}
+  who.me ||= crypto.randomUUID?.();
+  if (!who.me) return;
+  try { localStorage.setItem('qpc-community', JSON.stringify(who)); } catch {}
+  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visit', game: 'photocopier', me: who.me }) })
+    .then(r => r.ok ? r.json() : null).then(d => { if (d) { visitorCount = d.visitors; showVisitors(); } }).catch(() => {});
+}
+function showVisitors() { const spot = $('visitors'); if (spot && visitorCount) spot.textContent = `👀 ${visitorCount} visitors`; }
+const allGames = '<a class="games" href="/">🎮 All games</a>';
+
 // ---------- home ----------
 function home() {
   const d = load(), day = today(), runs = d.runs[day] || {}, mine = runs[level], h = played(d, level);
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
   const more = usedUp(level) ? '<p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p>' : '<button class="q" data-do="more">Play 5 more shapes</button>';
-  screen(`<button class="li" data-do="account"><span>👤 ${d.name ? esc(d.name) : 'Guest'} · saved in this browser</span><span>›</span></button>
+  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${d.name ? esc(d.name) : 'Guest'}</span><span>›</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
     <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
     ${chips()}
@@ -126,9 +140,10 @@ function home() {
       ? `<p class="soft">Today’s score</p><p class="big">${pct(mine.score)}</p><button data-do="see">See result and share</button>${more}`
       : `${board('small', '? ? ?')}<button data-do="play">${sofar ? `Continue · shape ${sofar + 1} of 5` : `Play today’s 5 · ${LEVELS[level].name}`}</button>`}
     <button class="link" data-do="code">Have a friend’s code?</button>
+    <p class="soft" id="visitors"></p>
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${before ? Math.round(before.score) + '%' : '–'}</b>last time</div><div><b>${h.length ? Math.round(Math.max(...h.map(r => r.score))) + '%' : '–'}</b>best</div></div>`,
     { tab: 'home', help: true });
-  $('main').insertAdjacentHTML('beforeend', '<p class="soft"><a href="/">← More from Quick Play Club</a></p>');
+  showVisitors();
   on({
     level: el => { level = el.dataset.level; home(); },
     see: () => result(day, level),
@@ -402,5 +417,6 @@ function start() {
   }
   load().seen ? home() : welcome();
 }
+countVisit();
 addEventListener('hashchange', () => { if (location.hash && !inRound) start(); });
 start();

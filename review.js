@@ -18,7 +18,9 @@ const api = handler(async (req, res, q) => {
     q(`select id, name, handle, kind, about, link, credit, status from $S.builders order by created desc limit 200`),
     q(`select id, nick, played from $S.players where not hidden order by updated desc limit 200`),
   ]);
-  res.status(200).json({ requests, builders, players });
+  // The real number of browsers that opened a game, without the starting figure shown on the site.
+  const visits = await q(`select game, count(*)::int as n from $S.visits group by game`);
+  res.status(200).json({ requests, builders, players, visits });
 });
 
 const files = { '/': ['review/index.html', 'text/html'], '/admin.js': ['review/admin.js', 'text/javascript'], '/site.css': ['public/site.css', 'text/css'] };

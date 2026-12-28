@@ -15,6 +15,7 @@ function db() {
       `create table if not exists $S.votes (idea text not null, voter text not null, primary key (idea, voter))`,
       `create table if not exists $S.requests (id serial primary key, title text not null, how text not null, who text not null, contact text not null, status text not null default 'new', created timestamptz not null default now())`,
       `create table if not exists $S.builders (id serial primary key, name text not null, handle text not null, kind text not null, about text not null, link text not null, credit text not null default '', status text not null default 'new', created timestamptz not null default now())`,
+      `create table if not exists $S.visits (game text not null, visitor text not null, at timestamptz not null default now(), primary key (game, visitor))`,
       `create table if not exists $S.hits (who text not null, at timestamptz not null default now())`,
     ]) await q(sql);
   })().catch(e => { ready = null; throw e; });

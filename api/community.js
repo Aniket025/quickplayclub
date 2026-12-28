@@ -1,6 +1,9 @@
 const { handler, allow, body, text } = require('./_db');
 
 const IDEAS = ['pakka', 'ten', 'blink'];
+// Each game's visitor count starts here (owner's choice); real visitors are added on top.
+const START = { photocopier: 25 };
+const visitors = async (q, game) => START[game] + (await q(`select count(*)::int as n from $S.visits where game = $1`, [game]))[0].n;
 const id = v => /^[a-z0-9-]{16,40}$/.test(v) ? v : '';
 const nickname = v => text(v, 40).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
 const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, '')));
@@ -8,14 +11,15 @@ const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$
 module.exports = handler(async (req, res, q) => {
   if (req.method === 'GET') {
     const me = id(new URL(req.url, 'http://x').searchParams.get('me') || '');
-    const [players, builders, votes, requests] = await Promise.all([
+    const [players, builders, votes, requests, seen] = await Promise.all([
       q(`select id = $1 as me, nick, played from $S.players where not hidden order by played desc, updated limit 50`, [me]),
       // Contact details and IDs stay private; only the credited name and work are public.
       q(`select name, credit from $S.builders where status = 'approved' order by created limit 100`),
       q(`select idea, count(*)::int as n, bool_or(voter = $1) as mine from $S.votes group by idea`, [me]),
       q(`select id, title, how from $S.requests where status = 'approved' order by created limit 30`),
+      visitors(q, 'photocopier'),
     ]);
-    return res.status(200).json({ players, builders, votes, requests });
+    return res.status(200).json({ players, builders, votes, requests, visitors: { photocopier: seen } });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req);
@@ -24,6 +28,13 @@ module.exports = handler(async (req, res, q) => {
   const busy = () => res.status(429).json({ error: 'Too many tries. Please come back later.' });
   const done = () => res.status(200).json({ ok: true });
 
+  if (b.action === 'visit') {
+    const me = id(b.me), game = String(b.game);
+    if (!me || !Object.hasOwn(START, game)) return bad('Unknown visit.');
+    // One per browser. A flood from one address stops adding but still gets the number.
+    if (await allow(q, req, 'visit', 60)) await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict do nothing`, [game, me]);
+    return res.status(200).json({ visitors: await visitors(q, game) });
+  }
   if (b.action === 'vote') {
     const me = id(b.me), idea = String(b.idea);
     const known = IDEAS.includes(idea) || (/^r\d{1,9}$/.test(idea) && (await q(`select 1 from $S.requests where id = $1 and status = 'approved'`, [idea.slice(1)])).length);
