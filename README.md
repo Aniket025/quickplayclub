@@ -62,7 +62,8 @@ The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example,
 | Feature | What you get |
 |---|---|
 | 🎯 **Daily leaderboards** | A fresh board every day for games that score |
-| 🌍 **Public boards** | Best scores of the day, and most games played |
+| 🌍 **Public boards** | World and continent boards, a continent race, and most games played |
+| ⭐ **Daily pick** | One game featured each day, with ticks for what you have played |
 | 🎲 **No accounts** | A random name you can change, saved in your browser |
 | 🗳️ **Players choose** | Vote for the next game or request your own |
 | 📱 **Made for phones** | Also works with a mouse on a computer |
@@ -101,7 +102,8 @@ flowchart LR
 public/            what the browser gets
   games.js         the list of games
   club.js          shared: player name, play counts, daily boards
-  photocopier/     one folder per game (also umpire/, recall/)
+  photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/)
+  art/             game pictures and the mascot logo
 api/               server code and per-game scoring
 test/              game checks
 ```
