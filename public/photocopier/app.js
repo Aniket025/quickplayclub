@@ -1,4 +1,4 @@
-// Screens. Play is saved in this browser. Only visit and play counts are sent, plus the board entry if the player joins.
+// Screens. Play is saved in this browser. Visit and play counts are sent, and today's finished set for the public board.
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
@@ -94,7 +94,7 @@ function listen(done) {
 function welcome() {
   screen(`<div class="push emoji">🖨️</div><h1>Can you copy yourself?</h1>
     <p class="soft">Look at a shape, then draw it from memory. How close can you get to the original?</p>
-    <p class="soft"><b>No sign-up. Free.</b> Your scores stay in this browser.</p>
+    <p class="soft"><b>No sign-up. Free.</b> You get a random name on the public board.</p>
     <button class="push" data-do="how">Show me how</button><button class="q" data-do="skip">Skip</button>${allGames}`);
   on({ how: () => learn(home), skip: () => { seen(); home(); } });
 }
@@ -113,17 +113,52 @@ function learn(next) {
   });
 }
 
-// ---------- play count ----------
-// Uses the same random number as the leaderboard. Opening the page is noted for the owner; playing is what's shown.
-let playCount = 0;
-function tell(action, play) {
-  let who = {}; try { who = JSON.parse(localStorage.getItem('qpc-community')) || {}; } catch {}
-  who.me ||= crypto.randomUUID?.();
-  if (!who.me) return;
-  try { localStorage.setItem('qpc-community', JSON.stringify(who)); } catch {}
-  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, game: 'photocopier', me: who.me, play }) })
-    .then(r => r.ok ? r.json() : null).then(d => { if (d) { playCount = d.plays; showPlays(); } }).catch(() => {});
+// ---------- you, as others see you ----------
+// A random number stands for this browser. The server gives it a random name, which the player can change.
+function who() {
+  let w = {}; try { w = JSON.parse(localStorage.getItem('qpc-community')) || {}; } catch {}
+  if (!w.me && crypto.randomUUID) { w.me = crypto.randomUUID(); keepWho(w); }
+  return w;
 }
+const keepWho = w => { try { localStorage.setItem('qpc-community', JSON.stringify(w)); } catch {} };
+const chosenName = () => who().nick || load().name;
+const myName = () => chosenName() || who().shown || 'Guest';
+const post = data => fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: data.nick ?? chosenName() }) })
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+// Keeps the typed name in this browser and, once typing stops, on the board.
+function nameBox() {
+  const box = $('name');
+  box.value = chosenName(); box.placeholder = who().shown || 'Your nickname';
+  box.oninput = () => { const d = load(), name = cleanName(box.value); d.name = name; save(d); keepWho({ ...who(), nick: name }); };
+  box.onchange = () => post({ action: 'player' });
+}
+
+// ---------- play count and public board ----------
+let playCount = 0;
+async function tell(action, play) {
+  if (!who().me) return;
+  const out = await post({ action, game: 'photocopier', play });
+  if (!out) return;
+  keepWho({ ...who(), shown: out.you });
+  playCount = out.plays; showPlays();
+}
+// Today's finished set goes on the public board; the server works out the score from the drawings.
+async function submit(day, lv) {
+  const run = load().runs[day]?.[lv];
+  if (!run || run.board || day !== today() || run.rounds?.length !== Game.SET || !who().me) return;
+  const out = await post({ action: 'score', day, level: lv, rounds: run.rounds.map(r => r.strokes) });
+  if (!out) return;
+  const d = load(); d.runs[day][lv].board = { rank: out.rank, of: out.of }; save(d);
+  showRank(day, lv);
+}
+function showRank(day, lv) {
+  const spot = $('rank'), run = load().runs[day]?.[lv];
+  if (!spot || !run) return;
+  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on today’s board as ${myName()}`
+    : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on today’s board.' : day === today() ? 'Adding you to today’s board…' : '';
+}
+// At most 200 points per line, so the server scores exactly what was scored here.
+const thin = s => s.length <= 200 ? s : Array.from({ length: 200 }, (_, i) => s[Math.round(i * (s.length - 1) / 199)]);
 function showPlays() { const spot = $('plays'); if (spot && playCount) spot.textContent = `▶ ${playCount} plays`; }
 const allGames = '<a class="games" href="/">🎮 All games</a>';
 
@@ -132,7 +167,7 @@ function home() {
   const d = load(), day = today(), runs = d.runs[day] || {}, mine = runs[level], h = played(d, level);
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
   const more = usedUp(level) ? '<p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p>' : '<button class="q" data-do="more">Play 5 more shapes</button>';
-  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${d.name ? esc(d.name) : 'Guest'}</span><span>›</span></button>${allGames}</div>
+  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${esc(myName())}</span><span>›</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
     <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
     ${chips()}
@@ -157,17 +192,17 @@ function home() {
 // Only the browser option works today. The other two are shown so players know what is planned.
 function account() {
   const d = load();
-  screen(`<h1>Play without an account</h1><p class="soft">Nothing to sign up for. Scores, streak and friends are saved in this browser. If you join the <a href="/leaderboards/">leaderboard</a>, your nickname and number of games are shared.</p>
-    <input id="name" maxlength="12" placeholder="Your nickname (optional)" aria-label="Your nickname" value="${esc(d.name)}">
-    <p class="soft">Friends see your nickname on links you share.</p>
+  screen(`<h1>Play without an account</h1><p class="soft">Nothing to sign up for. You get a random name, saved in this browser. Change it here.</p>
+    <input id="name" maxlength="12" aria-label="Your nickname">
+    <p class="soft">This name shows on the <a href="/leaderboards/">leaderboards</a> and on links you share.</p>
     <div class="box"><b>✅ Guest · on now</b><br>Free and instant. Clearing this browser or changing phone loses your history.</div>
-    <div class="box soft"><b>🏆 Board for everyone · coming later</b><br>Compare with other players, still without signing up.</div>
+    <div class="box"><b>🌍 Board for everyone · on now</b><br>Finish all 5 shapes and your first score of the day appears there.</div>
     <div class="box soft"><b>🔑 Google sign-in · coming later, optional</b><br>Keep your history on any device. You will never need it to play.</div>
     <button class="link" data-do="clear">Clear my data</button>`, { bar: 'You', close: home });
-  $('name').oninput = () => { d.name = cleanName($('name').value); save(d); };
+  nameBox();
   on({ clear: clearData });
 }
-const clearData = () => confirmBox('Clear your data?', 'Scores, streak, nickname and friends on this device will be deleted. This cannot be undone.', 'Delete everything', 'Keep it', () => { try { localStorage.removeItem(KEY); } catch {} welcome(); });
+const clearData = () => confirmBox('Clear your data?', 'Scores, streak, name and friends on this device will be deleted. This cannot be undone. Entries already on the public board stay.', 'Delete everything', 'Keep it', () => { try { localStorage.removeItem(KEY); localStorage.removeItem('qpc-community'); } catch {} welcome(); });
 
 // ---------- a round ----------
 function leave(resume) {
@@ -190,14 +225,7 @@ function close(set) {
   } else d.next[lv] = ((d.next[lv] || 0) + Game.SET) % Game.POOL;
   save(d);
   useUp(lv);
-  if (set.daily) syncBoard(d);
-}
-// Keeps the public board up to date, only for players who joined it.
-function syncBoard(d) {
-  let who; try { who = JSON.parse(localStorage.getItem('qpc-community')); } catch {}
-  if (!who?.nick) return;
-  const played = Object.values(d.runs).reduce((n, day) => n + Object.keys(day).length, 0);
-  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'player', me: who.me, nick: who.nick, played }) }).catch(() => {});
+  if (set.daily) submit(set.day, lv);
 }
 const total = set => !set.daily ? extraResult(set) : set.friend ? versus(set.friend) : result(set.day, set.level, true);
 
@@ -250,7 +278,7 @@ function round(set) {
     on({ stop: () => finishNow(set, strokes) });
     listen(s => {
       if (s.length < 8 || Score.length(s) < 150) return draw('That line was too short. Draw the whole shape.');
-      strokes.push(s.map(q => ({ x: Math.round(q.x), y: Math.round(q.y) })));
+      strokes.push(thin(s).map(q => ({ x: Math.round(q.x), y: Math.round(q.y) })));
       if (strokes.length === 1) return draw();
       roundResult(set, keep(set, strokes));
     });
@@ -298,8 +326,11 @@ function result(day, lv, fresh = false) {
   const rounds = roundsOf(run);
   screen(`<p class="big">${pct(run.score)}</p><h1>${verdict(run.score)}</h1>${tiles(rounds)}
     <p class="soft">${best ? '🎉 New personal best · ' : ''}${nice(day)} · ${LEVELS[lv].name} · 🔥 ${streak(d)}</p>
+    <p class="soft" id="rank" role="status"></p>
     <button data-do="share">Challenge a friend</button><button class="q" data-do="mine">See my scores</button>`,
     { bar: 'Your result', close: home });
+  showRank(day, lv);
+  submit(day, lv);
   paint(rounds, Game.set(day, lv));
   on({ share: () => share(day, lv), mine: () => { level = lv; mine(); } });
 }
@@ -307,13 +338,13 @@ function result(day, lv, fresh = false) {
 function share(day, lv) {
   const d = load(), run = d.runs[day][lv], code = encode(day, lv, run.score);
   const online = location.protocol.startsWith('http');
-  const link = () => `${location.origin}${location.pathname}#${code.replace('-', '')}${d.name ? '.' + encodeURIComponent(d.name) : ''}`;
+  const link = () => { const d = load(); return `${location.origin}${location.pathname}#${code.replace('-', '')}${d.name ? '.' + encodeURIComponent(d.name) : ''}`; };
   screen(`<div class="box center"><b>${LEVELS[lv].name.toUpperCase()} · ${nice(day)}</b><p class="big">${pct(run.score)}</p><p>Average of ${plural(roundsOf(run).length, 'shape')}. Can you beat me?</p></div>
     <div class="box center">Your code<p class="code">${code}</p></div>
-    <input id="name" maxlength="12" placeholder="Your nickname (optional)" aria-label="Your nickname" value="${esc(d.name)}">
+    <input id="name" maxlength="12" aria-label="Your nickname">
     ${online ? '<button data-do="link">Share link</button>' : ''}<button class="${online ? 'q' : ''}" data-do="copy">Copy code</button>
     <p class="soft" id="note" role="status"></p>`, { bar: 'Challenge', close: () => result(day, lv) });
-  $('name').oninput = () => { d.name = cleanName($('name').value); save(d); };
+  nameBox();
   const copy = async (text, done) => {
     try { await navigator.clipboard.writeText(text); $('note').textContent = done; }
     catch { $('note').textContent = text; }
@@ -375,16 +406,26 @@ function versus(f) {
 }
 
 function friends() {
-  const d = load(), day = today(), mine = d.runs[day]?.[level];
+  const d = load(), day = today(), mine = d.runs[day]?.[level], lv = level;
   const rows = [...(d.friends[day]?.[level] || []), ...(mine ? [{ name: 'You', score: mine.score, me: true }] : [])].sort((a, b) => b.score - a.score);
-  const others = rows.some(r => !r.me);
-  screen(`${chips()}<p class="soft">Friends whose link or code you opened today</p>
-    ${rows.map((r, i) => `<div class="li ${r.me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(r.name)}</span><span>${pct(r.score)}</span></div>`).join('')}
-    ${others ? '<p class="soft">Resets every day with the new shapes.</p>' : `<div class="push emoji">👥</div><h1>${mine ? 'Just you so far' : 'Nobody yet'}</h1><p class="soft">Send a challenge. When a friend sends their code back, open it and they appear here.</p>`}
-    <button class="push" data-do="go">${mine ? 'Challenge a friend' : 'Play to join the board'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
+  screen(`${chips()}<p class="soft"><b>🌍 Everyone today</b></p><div id="everyone"><p class="soft">Loading…</p></div>
+    <p class="soft"><b>👥 Friends</b></p>
+    ${rows.some(r => !r.me) ? rows.map((r, i) => entry(i, r.name, r.score, r.me)).join('') : '<p class="soft">Open a friend’s link or code and they appear here.</p>'}
+    <button data-do="go">${mine ? 'Challenge a friend' : 'Play today’s 5'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
     { bar: 'Today’s board', tab: 'board' });
-  $('main').insertAdjacentHTML('beforeend', '<p class="soft">Friends only for now. A board for everyone is coming later.</p>');
   on({ level: el => { level = el.dataset.level; friends(); }, go: () => mine ? share(day, level) : home(), code: enterCode });
+  everyone(day, lv);
+}
+const entry = (i, name, score, me) => `<div class="li ${me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(name)}</span><span>${pct(score)}</span></div>`;
+async function everyone(day, lv) {
+  await submit(day, lv);
+  const data = await fetch(`/api/community/?me=${who().me}&day=${day}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const spot = $('everyone');
+  if (!spot || lv !== level) return;
+  const board = data?.scores?.[lv];
+  if (!board) return void (spot.innerHTML = '<p class="soft">The board could not be loaded.</p>');
+  spot.innerHTML = (board.top.map((r, i) => entry(i, r.me ? `${r.nick} (you)` : r.nick, r.score, r.me)).join('') || '<p class="soft">Nobody yet. Be the first.</p>')
+    + (board.rank > 20 ? `<p class="soft">You are #${board.rank} of ${board.of}.</p>` : '');
 }
 
 // ---------- my scores ----------

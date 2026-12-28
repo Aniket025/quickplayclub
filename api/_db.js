@@ -20,6 +20,8 @@ function db() {
       `alter table $S.visits add column if not exists opens int not null default 1`,
       // One row per game played: a set of shapes, however many are drawn.
       `create table if not exists $S.plays (game text not null, visitor text not null, play text not null, at timestamptz not null default now(), primary key (game, visitor, play))`,
+      // One score per browser, level and day: the first one counts.
+      `create table if not exists $S.scores (day text not null, level text not null, visitor text not null, score real not null, at timestamptz not null default now(), primary key (day, level, visitor))`,
       `create table if not exists $S.hits (who text not null, at timestamptz not null default now())`,
     ]) await q(sql);
   })().catch(e => { ready = null; throw e; });
@@ -40,11 +42,11 @@ async function allow(q, req, kind, max) {
 }
 
 // Only JSON sent by this site's own pages.
-function body(req) {
+function body(req, max = 4000) {
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) return null;
   const origin = req.headers.origin;
   if (origin && new URL(origin).host !== req.headers.host) return null;
-  return req.body && typeof req.body === 'object' && JSON.stringify(req.body).length < 4000 ? req.body : null;
+  return req.body && typeof req.body === 'object' && JSON.stringify(req.body).length < max ? req.body : null;
 }
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);

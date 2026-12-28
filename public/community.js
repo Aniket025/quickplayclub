@@ -16,9 +16,8 @@ async function send(data) {
   if (r?.ok) return '';
   return (await r?.json().catch(() => null))?.error || 'Could not reach us. Check your connection and try again.';
 }
-const load = () => fetch('/api/community/?me=' + mine.me).then(r => r.ok ? r.json() : null).catch(() => null);
-// A finished set of today's shapes counts as one game played.
-const played = () => Object.values(read('photocopier').runs || {}).reduce((n, day) => n + Object.keys(day).length, 0);
+const today = new Date().toLocaleDateString('en-CA');
+const load = () => fetch(`/api/community/?me=${mine.me}&day=${today}`).then(r => r.ok ? r.json() : null).catch(() => null);
 
 function row(list, place, name, note, value, me) {
   const li = el('li', me ? 'rank me' : 'rank'), mid = el('span', '', name);
@@ -28,13 +27,23 @@ function row(list, place, name, note, value, me) {
 }
 const note = (list, message) => list.replaceChildren(el('li', 'rank', message));
 
+let data, shown = 'medium';
+function scores() {
+  const board = data?.scores?.[shown];
+  document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === shown));
+  if (!board) return note($('scores'), 'The board could not be loaded. Try again soon.');
+  $('scores').replaceChildren();
+  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, '5 shapes', r.score.toFixed(1) + '%', r.me));
+  if (!board.top.length) note($('scores'), 'Nobody yet today. Be the first.');
+}
 async function boards() {
-  if (mine.nick) await send({ action: 'player', me: mine.me, nick: mine.nick, played: played() });
-  const data = await load();
-  $('nick').hidden = Boolean(mine.nick);
+  data = await load();
+  scores();
   $('builders').replaceChildren();
   row($('builders'), 0, 'Quick Play Club team', 'Human Photocopier', '1 game');
   if (!data) return note($('players'), 'The board could not be loaded. Try again soon.');
+  const box = $('nick').elements.nick;
+  box.value = mine.nick || ''; box.placeholder = data.you;
   data.builders.forEach((b, i) => row($('builders'), i + 1, b.name, b.credit || 'Joined the builders', ''));
   $('players').replaceChildren();
   data.players.forEach((p, i) => row($('players'), i, p.me ? p.nick + ' (you)' : p.nick, 'Human Photocopier', p.played + ' played', p.me));
@@ -43,12 +52,18 @@ async function boards() {
 if ($('players')) {
   save();
   boards();
+  $('levels').onclick = e => { if (e.target.dataset.level) { shown = e.target.dataset.level; scores(); } };
   $('nick').onsubmit = async e => {
     e.preventDefault();
-    const nick = e.target.nick.value.trim().slice(0, 12);
-    const error = await send({ action: 'player', me: mine.me, nick, played: played() });
-    $('nickError').textContent = error;
-    if (!error) { mine.nick = nick; save(); boards(); }
+    const nick = e.target.elements.nick.value.trim().slice(0, 12);
+    const error = await send({ action: 'player', me: mine.me, nick });
+    $('nickError').textContent = error || '✅ Saved.';
+    if (error) return;
+    mine.nick = nick; save();
+    // The game reads the same name.
+    const game = read('photocopier'); game.name = nick;
+    try { localStorage.setItem('photocopier', JSON.stringify(game)); } catch {}
+    boards();
   };
 }
 

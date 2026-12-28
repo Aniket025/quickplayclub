@@ -16,7 +16,7 @@ const api = handler(async (req, res, q) => {
   const [requests, builders, players] = await Promise.all([
     q(`select id, title, how, who, contact, status from $S.requests order by created desc limit 200`),
     q(`select id, name, handle, kind, about, link, credit, status from $S.builders order by created desc limit 200`),
-    q(`select id, nick, played from $S.players where not hidden order by updated desc limit 200`),
+    q(`select p.id, p.nick, (select count(*)::int from $S.plays x where x.visitor = p.id) as played from $S.players p where not hidden order by updated desc limit 200`),
   ]);
   // Real figures, without the starting number shown on the site.
   const visits = await q(`select game, count(*)::int as people, sum(opens)::int as opens from $S.visits group by game`);

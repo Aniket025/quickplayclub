@@ -18,9 +18,12 @@
 <main class="wrap page">
 <h1>Leaderboards</h1>
 <p class="sub">Who plays the most, and who helps build.</p>
+<form id="nick" class="panel" style="margin-bottom:18px"><label>Your name on the boards<input name="nick" maxlength="12"></label><button class="btn small">Save name</button><p role="status" id="nickError"></p><p style="font-size:13px">Everyone gets a random name. Names and scores are public. <a href="/privacy/"><u>What we keep</u></a></p></form>
+<div class="panel" style="margin-bottom:18px"><h2>🌍 Today’s best</h2><p>Human Photocopier. A new board every day.</p>
+  <div id="levels"><button class="vote" data-level="easy">Easy</button> <button class="vote" data-level="medium">Medium</button> <button class="vote" data-level="hard">Hard</button></div>
+  <ol id="scores" style="margin-top:14px"></ol><a class="btn small" href="/photocopier/">Play today’s shapes</a></div>
 <div class="two">
-  <div class="panel"><h2>🏆 Players</h2><p>Ranked by games played.</p><ol id="players"></ol>
-    <form id="nick"><label>Your nickname, to appear here<input name="nick" maxlength="12" required></label><button class="btn small">Show me on the board</button><p role="alert" id="nickError"></p><p style="font-size:13px">Your nickname and number of games are public. <a href="/privacy/"><u>What we keep</u></a></p></form></div>
+  <div class="panel"><h2>🏆 Players</h2><p>Ranked by games played.</p><ol id="players"></ol></div>
   <div class="panel"><h2>🛠️ Builders</h2><p>People and the games they helped make.</p><ol id="builders"></ol><a class="btn small" href="/build/">Build with us</a></div>
 </div>
 <footer>© 2026 Quick Play Club</footer>
