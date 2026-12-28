@@ -29,6 +29,6 @@
     // Today's result. The server scores `data` itself with api/_games/<game>.js. Returns { rank, of }.
     score: (game, day, level, data) => who().me ? post({ ...data, action: 'score', game, day, level }) : Promise.resolve(null),
     board: (game, day) => fetch(`/api/community/?me=${who().me}&game=${game}&day=${day}`).then(r => r.ok ? r.json() : null)
-      .then(d => d?.scores || null).catch(() => null)
+      .then(d => d?.scores ? d : null).catch(() => null) // { scores: by level, players: most games }
   };
 })();

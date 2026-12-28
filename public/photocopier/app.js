@@ -166,6 +166,7 @@ function home() {
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${before ? Math.round(before.score) + '%' : '–'}</b>last time</div><div><b>${h.length ? Math.round(Math.max(...h.map(r => r.score))) + '%' : '–'}</b>best</div></div>`,
     { tab: 'home', help: true });
   showPlays();
+  submit(day, level);
   on({
     level: el => { level = el.dataset.level; home(); },
     see: () => result(day, level),
@@ -301,9 +302,10 @@ function paint(rounds, shapes) {
 function extraResult(set) {
   const score = average(set.rounds);
   screen(`<p class="big">${pct(score)}</p><h1>${verdict(score)}</h1>${tiles(set.rounds)}
-    <p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p><button data-do="home">Done</button>`, { bar: 'Extra set', close: home });
+    <p class="box center">This was an extra set, so it is <b>not on the board</b>. Only your first set of the day counts.</p>
+    <p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p><button data-do="board">See today’s board</button><button class="q" data-do="home">Done</button>`, { bar: 'Extra set', close: home });
   paint(set.rounds, set.shapes);
-  on({ home });
+  on({ home, board: friends });
 }
 
 // ---------- results ----------
@@ -395,7 +397,9 @@ function versus(f) {
 function friends() {
   const d = load(), day = today(), mine = d.runs[day]?.[level], lv = level;
   const rows = [...(d.friends[day]?.[level] || []), ...(mine ? [{ name: 'You', score: mine.score, me: true }] : [])].sort((a, b) => b.score - a.score);
-  screen(`${chips()}<p class="soft"><b>🌍 Everyone today</b></p><div id="everyone"><p class="soft">Loading…</p></div>
+  screen(`${chips()}<p class="soft"><b>🌍 Everyone today</b></p><p class="soft">${!mine ? 'Finish all 5 of today’s shapes to get on this board.' : mine.rounds?.length !== Game.SET ? 'You finished early, so today’s set is not on this board.' : 'Your first set of the day is the one that counts.'}</p>
+    <div id="everyone"><p class="soft">Loading…</p></div>
+    <p class="soft"><b>🎮 Most games played</b></p><div id="most"><p class="soft">Loading…</p></div>
     <p class="soft"><b>👥 Friends</b></p>
     ${rows.some(r => !r.me) ? rows.map((r, i) => entry(i, r.name, r.score, r.me)).join('') : '<p class="soft">Open a friend’s link or code and they appear here.</p>'}
     <button data-do="go">${mine ? 'Challenge a friend' : 'Play today’s 5'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
@@ -406,10 +410,11 @@ function friends() {
 const entry = (i, name, score, me) => `<div class="li ${me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(name)}</span><span>${pct(score)}</span></div>`;
 async function everyone(day, lv) {
   await submit(day, lv);
-  const boards = await Club.board('photocopier', day);
+  const data = await Club.board('photocopier', day);
   const spot = $('everyone');
   if (!spot || lv !== level) return;
-  const board = boards?.[lv];
+  $('most').innerHTML = data?.players?.slice(0, 5).map((p, i) => `<div class="li ${p.me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(p.nick)}${p.me ? ' (you)' : ''}</span><span>${p.played} played</span></div>`).join('') || '<p class="soft">No games yet.</p>';
+  const board = data?.scores?.[lv];
   if (!board) return void (spot.innerHTML = '<p class="soft">The board could not be loaded.</p>');
   spot.innerHTML = (board.top.map((r, i) => entry(i, r.me ? `${r.nick} (you)` : r.nick, r.score, r.me)).join('') || '<p class="soft">Nobody yet. Be the first.</p>')
     + (board.rank > 20 ? `<p class="soft">You are #${board.rank} of ${board.of}.</p>` : '');
