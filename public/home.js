@@ -3,31 +3,36 @@ const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// The phone plays one round over and over.
+// The phone at the top takes turns: a few seconds of each game, then the next.
+const set = (title, result) => { $('say').textContent = title; $('score').textContent = result; };
+async function copy() {
+  set('Remember this shape', '??.?%'); $('shape').style.opacity = 1;
+  for (const id of ['one', 'two']) { $(id).style.transition = 'none'; $(id).style.strokeDashoffset = 1; }
+  await wait(1300);
+  $('shape').style.opacity = 0; await wait(300);
+  $('say').textContent = 'Draw it from memory';
+  for (const id of ['one', 'two']) { $(id).style.transition = ''; $(id).style.strokeDashoffset = 0; await wait(1100); }
+  $('shape').style.opacity = 0.35; set('Close to the original!', '87.6%');
+  await wait(1200);
+}
+// The other scenes move by themselves in site.css; these are their words before and after.
+const round = (before, after) => async () => { set(...before); await wait(1600); set(...after); await wait(2000); };
+const SCENES = {
+  photocopier: copy,
+  shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
+  umpire: round(['Is the batter home?', 'OUT or NOT?'], ['Just in time', 'NOT OUT']),
+  recall: round(['Which color is missing?', '?'], ['Got it', '100%']),
+  trivia: round(['Question 1 of 5', '?'], ['Correct', '✓'])
+};
+function show(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.dataset.game === id));
+  $('phone').href = GAMES[id].path;
+  $('phone').setAttribute('aria-label', 'Play ' + GAMES[id].name);
+  $('which').textContent = GAMES[id].name + ' · tap to play';
+}
 async function demo() {
-  const say = t => { $('say').textContent = t; };
-  for (;;) {
-    say('Remember this shape'); $('shape').style.opacity = 1; $('score').textContent = '??.?%';
-    for (const id of ['one', 'two']) { $(id).style.transition = 'none'; $(id).style.strokeDashoffset = 1; }
-    await wait(1800);
-    $('shape').style.opacity = 0; await wait(500);
-    for (const [id, text] of [['one', 'Attempt 1: from memory'], ['two', 'Attempt 2: get closer']]) {
-      say(text); $(id).style.transition = ''; $(id).style.strokeDashoffset = 0; await wait(1600);
-    }
-    say('Close to the original!'); $('shape').style.opacity = 0.35;
-    for (let i = 1; i <= 24; i++) { $('score').textContent = (87.6 * (1 - (1 - i / 24) ** 3)).toFixed(1) + '%'; await wait(35); }
-    await wait(2600);
-  }
+  for (;;) for (const [id, run] of Object.entries(SCENES)) { show(id); await run(); }
 }
-
-// Time left until local midnight, when the daily shapes change.
-function countdown() {
-  const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
-  const s = Math.max(0, Math.floor((next - now) / 1000));
-  $('count').textContent = [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
-}
-
-countdown(); setInterval(countdown, 1000);
 
 // Cards slide in as they are scrolled to.
 document.documentElement.classList.add('js');
@@ -35,14 +40,12 @@ const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isInters
 document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; seen.observe(el); });
 
 // Phone layout: a Play button stays in reach once the top section has scrolled away.
-// It also steps aside for the closing banner, which has its own Play button.
 const covered = new Set();
 const sticky = new IntersectionObserver(list => {
   list.forEach(e => covered[e.isIntersecting ? 'add' : 'delete'](e.target));
   $('sticky').classList.toggle('off', covered.size > 0);
 });
 sticky.observe($('hero'));
-sticky.observe(document.querySelector('.band'));
 
 if (calm) { $('say').textContent = 'Draw it from memory'; $('shape').style.opacity = 0; $('score').textContent = '87.6%'; }
 else demo();

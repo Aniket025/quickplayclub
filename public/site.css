@@ -32,7 +32,7 @@
   .pill{display:inline-flex;gap:10px;align-items:center;padding:7px 16px;border-radius:99px;background:#ffffff12;border:1px solid var(--line);font-size:14px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 #3ddc8499}70%,100%{box-shadow:0 0 0 10px #3ddc8400}}
-  h1,h2,h3,.logo,.count{font-family:Futura,"Avenir Next","Century Gothic","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+  h1,h2,h3,.logo{font-family:Futura,"Avenir Next","Century Gothic","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
   h1{font-size:clamp(42px,7.2vw,80px);line-height:1.04;letter-spacing:-.02em;font-weight:800;margin:22px 0 18px}
   h1 span{display:block;color:var(--yellow)}
   .lead{color:var(--soft);font-size:19px;max-width:46ch}
@@ -94,9 +94,6 @@
   .step{background:var(--card);border-radius:26px;padding:26px;border:1px solid var(--line)}
   .step b{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--yellow);color:#120d26;font-size:21px;font-weight:900;margin-bottom:14px}
   .step p{color:var(--soft)}
-  .band{margin-top:84px;border-radius:32px;padding:52px 24px;text-align:center;background:linear-gradient(120deg,var(--violet),#5b21b6 45%,var(--pink));background-size:200% 200%;animation:pan 9s ease-in-out infinite alternate}
-  @keyframes pan{to{background-position:100% 100%}}
-  .count{font:900 clamp(40px,9vw,72px)/1.2 ui-monospace,monospace;margin:6px 0 22px;font-variant-numeric:tabular-nums}
   footer{padding:48px 0 110px;color:var(--soft);font-size:14px}
   .sticky{display:none}
   .js .reveal{opacity:0;translate:0 34px;transition:opacity .7s,translate .7s}
@@ -166,3 +163,22 @@
 .playfor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 24px;font-size:14px;color:var(--soft)}
 .playfor .vote{margin:0;padding:6px 12px;font-size:13px}
 @media (max-width:760px){.flags{margin-left:auto;margin-right:auto}}
+
+/* The top phone: one scene per game */
+.screen .scene{display:none}
+.screen .scene.on{display:block;animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.scene path{fill:none}
+.screen small{display:block;font-weight:700}
+.scene.on .ball{animation:shot 3.6s ease-out both}
+@keyframes shot{0%,40%{transform:none}60%,100%{transform:translate(-70px,-118px)}}
+.scene.on .keeper{animation:dive 3.6s ease-out both}
+@keyframes dive{0%,40%{transform:none}60%,100%{transform:translate(46px,6px)}}
+.scene.on .bat{animation:slide-in 3.6s ease-out both}
+@keyframes slide-in{0%{transform:translateX(-22px)}45%,100%{transform:translateX(16px)}}
+.scene.on .bails{animation:light 3.6s both}
+@keyframes light{0%,35%{stroke:#ffd23f;transform:none}45%,100%{stroke:#ff3b3b;transform:translateY(-10px)}}
+.scene.on .fill{animation:in 3.6s both}
+.scene.on .pick{animation:right 3.6s both}
+@keyframes in{0%,42%{opacity:0}48%,100%{opacity:1}}
+@keyframes right{0%,42%{fill:#fff}48%,100%{fill:#3ddc84}}

@@ -26,16 +26,29 @@
       <div class="facts"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ No download</span></div>
       <img class="flags" src="/art/flags.svg" alt="Flags of countries around the world" width="296" height="20">
     </div>
-    <a class="phone" href="/photocopier/" aria-label="Play Human Photocopier">
+    <a class="phone" id="phone" href="/photocopier/" aria-label="Play Human Photocopier">
       <span class="screen">
         <b class="t" id="say">Remember this shape</b>
-        <div class="board"><svg viewBox="0 0 260 210" aria-hidden="true">
+        <div class="board scene on" data-game="photocopier"><svg viewBox="0 0 260 210" aria-hidden="true">
           <path id="shape" d="M40 105 C80 45 150 45 185 95 L225 60 L215 105 L225 150 L185 115 C150 165 80 165 40 105 Z"/>
           <path id="one" pathLength="1" d="M42 102 C84 40 152 48 186 93 L228 58 L214 104 L229 153 L184 118 C146 170 76 160 42 102 Z"/>
           <path id="two" pathLength="1" d="M37 108 C78 50 146 42 183 98 L222 64 L218 108 L221 147 L188 112 C154 162 84 170 37 108 Z"/>
         </svg></div>
+        <div class="board scene" data-game="shootout"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#15803d"/>
+          <g stroke="#ffffff55" fill="none"><path d="M60 46V168"/><path d="M88 46V168"/><path d="M116 46V168"/><path d="M144 46V168"/><path d="M172 46V168"/><path d="M200 46V168"/><path d="M34 74H226"/><path d="M34 104H226"/><path d="M34 134H226"/></g><path d="M32 170V44H228V170" fill="none" stroke="#fff" stroke-width="7"/>
+          <g class="keeper" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" fill="none"><path d="M130 112v28M130 120l-26-14M130 120l26-14M130 140l-12 24M130 140l12 24"/><circle cx="130" cy="96" r="10" fill="#ffd23f" stroke="none"/></g>
+          <circle class="ball" cx="130" cy="188" r="11" fill="#fff"/></svg></div>
+        <div class="board scene" data-game="umpire"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#0f766e"/>
+          <g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#ffffff88" d="M22 160H238"/><path stroke="#fff" d="M150 162v22M192 158V90M208 158V90M224 158V90"/>
+          <path class="bails" stroke="#ffd23f" d="M188 80l15-12M213 74l20-5"/><path class="bat" stroke="#ffd23f" d="M38 100l102 54"/></g></svg></div>
+        <div class="board scene" data-game="recall"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#6d5bd0"/>
+          <rect x="53" y="28" width="154" height="154" rx="32" fill="#fff"/><rect x="69" y="44" width="58" height="58" rx="16" fill="#ff4f8b"/><rect x="133" y="44" width="58" height="58" rx="16" fill="#ffd23f"/><rect x="69" y="108" width="58" height="58" rx="16" fill="#33e1ed"/>
+          <rect x="133" y="108" width="58" height="58" rx="16" fill="#eeeaf9"/><rect class="fill" x="133" y="108" width="58" height="58" rx="16" fill="#3ddc84"/></svg></div>
+        <div class="board scene" data-game="trivia"><svg viewBox="0 0 260 210" aria-hidden="true" font-weight="800" font-size="17" text-anchor="middle"><rect x="6" y="6" width="248" height="198" rx="16" fill="#1d4ed8"/>
+          <text x="130" y="42" fill="#fff">First World Cup winner?</text><g fill="#fff"><rect x="26" y="62" width="208" height="36" rx="12"/><rect class="pick" x="26" y="108" width="208" height="36" rx="12"/><rect x="26" y="154" width="208" height="36" rx="12"/></g>
+          <g fill="#17161a"><text x="130" y="86">Brazil</text><text x="130" y="132">Uruguay</text><text x="130" y="178">Italy</text></g></svg></div>
         <div class="score" id="score">??.?%</div>
-        <small>Demo · tap to play</small>
+        <small id="which">Human Photocopier · tap to play</small>
       </span>
     </a>
   </div>
@@ -123,12 +136,7 @@
     </div>
   </section>
 
-  <div class="band reveal">
-    <h2>New shapes in</h2>
-    <div class="count" id="count">--:--:--</div>
-    <a class="btn" href="/photocopier/">▶ Beat today’s shape</a>
-  </div>
-  <footer>You play as a guest and your scores stay in this browser. Sign-in may come later, and will be optional.<br><a href="/privacy/"><u>Privacy</u></a> · © 2026 Quick Play Club</footer>
+  <footer>Play as a guest. Your name and scores appear on the public boards. Sign-in may come later, and will be optional.<br><a href="/privacy/"><u>Privacy</u></a> · © 2026 Quick Play Club</footer>
 </main>
 <div class="sticky off" id="sticky"><a class="btn" href="/photocopier/">▶ Play now</a></div>
 <script src="/games.js"></script>
