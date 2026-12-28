@@ -34,10 +34,28 @@ async function demo() {
   for (;;) for (const [id, run] of Object.entries(SCENES)) { show(id); await run(); }
 }
 
-// Cards slide in as they are scrolled to.
-document.documentElement.classList.add('js');
-const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; seen.observe(el); });
+// Today's pick changes daily and takes the big card. Ticks show what this browser has already started today.
+const cards = [...document.querySelectorAll('.game')];
+const pick = cards[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) % cards.length];
+pick.classList.add('featured');
+pick.querySelector('.kind').textContent = 'Today’s pick · ' + pick.querySelector('.kind').textContent;
+function progress() {
+  const played = Club.playedToday();
+  for (const card of cards) {
+    const done = played.includes(card.dataset.game);
+    card.classList.toggle('played', done);
+    card.querySelector('.go').textContent = done ? '✓ Played today' : 'Play';
+  }
+  document.querySelectorAll('.picks a').forEach(a => a.classList.toggle('played', played.includes(a.dataset.game)));
+  const count = cards.filter(c => c.classList.contains('played')).length;
+  $('done').textContent = `${count} of ${cards.length} played today`;
+  $('ticks').replaceChildren(...cards.map((_, i) => Object.assign(document.createElement('i'), { className: i < count ? 'on' : '' })));
+  // The big buttons lead to the pick, or once that is played, to the next game still open.
+  const next = [pick, ...cards].find(c => !c.classList.contains('played')) || pick;
+  document.querySelectorAll('a.pick').forEach(a => { a.href = next.getAttribute('href'); });
+}
+progress();
+addEventListener('pageshow', progress); // coming back with the Back button
 
 // Phone layout: a Play button stays in reach once the top section has scrolled away.
 const covered = new Set();
@@ -55,7 +73,7 @@ fetch('/api/community/').then(r => r.ok ? r.json() : null).then(d => {
   document.querySelectorAll('[data-plays]').forEach(spot => {
     const n = d?.plays?.[spot.dataset.plays];
     if (!n) return;
-    spot.textContent = `▶ ${n} plays`;
+    spot.textContent = `▶ ${n} ${n === 1 ? 'play' : 'plays'}`;
     spot.hidden = false;
   });
 }).catch(() => {});

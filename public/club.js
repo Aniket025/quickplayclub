@@ -26,7 +26,14 @@
     if (out) keep({ ...who(), shown: out.you });
     return out; // { plays, you }
   }
+  const localDay = () => new Date().toLocaleDateString('en-CA');
+  // Kept only in this browser, for the ticks on the homepage.
+  function mark(game) {
+    const w = who(), today = w.today?.day === localDay() ? w.today : { day: localDay(), games: [] };
+    if (!today.games.includes(game)) keep({ ...w, today: { ...today, games: [...today.games, game] } });
+  }
   window.Club = {
+    playedToday: () => { const t = who().today; return t?.day === localDay() ? t.games : []; },
     chosen,
     continent,
     setContinent: code => { keep({ ...who(), continent: code }); return post({ action: 'player' }); },
@@ -38,7 +45,7 @@
     saveName: () => post({ action: 'player' }),
     visit: game => count('visit', game),
     // Call when a game starts. `play` identifies this one game, so a reload is not counted twice.
-    played: (game, play) => count('play', game, play),
+    played: (game, play) => { mark(game); return count('play', game, play); },
     // Today's result. The server scores `data` itself with api/_games/<game>.js. Returns { rank, of }.
     score: (game, day, level, data) => who().me ? post({ ...data, action: 'score', game, day, level }) : Promise.resolve(null),
     board: (game, day) => fetch(`/api/community/?me=${who().me}&game=${game}&day=${day}`).then(r => r.ok ? r.json() : null)
