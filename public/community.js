@@ -46,7 +46,7 @@ function scores() {
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === shown));
   if (!board) return note($('scores'), 'The board could not be loaded. Try again soon.');
   $('scores').replaceChildren();
-  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, GAMES[game].note, r.score.toFixed(1) + '%', r.me));
+  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, GAMES[game].note, GAMES[game].points ? r.score.toLocaleString('en-IN') : r.score.toFixed(1) + '%', r.me));
   if (!board.top.length) note($('scores'), 'Nobody yet today. Be the first.');
 }
 async function boards() {

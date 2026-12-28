@@ -1,2 +1,2 @@
 // Games that have daily boards. Each scores a result on the server, so no board trusts a number from a browser.
-module.exports = { photocopier: require('./photocopier'), recall: require('./recall') };
+module.exports = { photocopier: require('./photocopier'), umpire: require('./umpire'), recall: require('./recall') };
