@@ -233,7 +233,9 @@
     const n = Date.parse(day) / 86400000;
     return [warmup, middle, finale].map(group => group[n % group.length]);
   }
-  function score(day, rounds) {
+  const hintCost = 5;
+  function score(day, rounds, hints = 0) {
+    if (!Number.isInteger(hints) || hints < 0 || hints > 3) return null;
     if (!Array.isArray(rounds) || rounds.length !== 3) return null;
     let hits = 0, total = 0;
     for (const [i, logo] of daily(day).entries()) {
@@ -245,7 +247,7 @@
         total++;
       }
     }
-    return Math.round(1000 * hits / total) / 10;
+    return Math.max(0, (Math.round(1000 * hits / total) - hints * hintCost * 10) / 10);
   }
-  root.Recall = { colors, palette, daily, score };
+  root.Recall = { colors, palette, daily, score, hintCost };
 })(globalThis);

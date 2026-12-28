@@ -5,6 +5,7 @@ const logos = Recall.daily(day);
 const lineup = logos.map(logo => logo.name).join('/');
 const key = 'qpc-recall';
 const state = restore();
+state.hints ??= 0;
 const canvas = $('canvas');
 const action = $('action');
 const palette = $('palette');
@@ -107,10 +108,13 @@ function play() {
     $('clue').hidden = true;
     $('clueColors').textContent = Recall.palette.filter(color => logo.answers.includes(color)).join(' · ');
   }
+  $('clue').textContent = `Show colors (−${Recall.hintCost} points)`;
   if (state.hint) showColors();
   else $('clue').hidden = false;
   $('clue').onclick = () => {
+    if (state.hint) return;
     state.hint = true;
+    state.hints++;
     save();
     showColors();
   };
@@ -174,7 +178,7 @@ function reveal() {
 let pending;
 function submit() {
   if (!pending && !state.rank) {
-    pending = Club.score('recall', day, 'daily', { rounds: state.rounds }).then(board => {
+    pending = Club.score('recall', day, 'daily', { rounds: state.rounds, hints: state.hints }).then(board => {
       if (board?.rank && day === today()) {
         state.rank = `#${board.rank} of ${board.of} today`;
         save();
@@ -185,9 +189,12 @@ function submit() {
 }
 
 async function results() {
-  const percent = Recall.score(day, state.rounds);
+  const percent = Recall.score(day, state.rounds, state.hints);
+  const detail = state.hints
+    ? `${state.hints} ${state.hints === 1 ? 'hint' : 'hints'} used · −${state.hints * Recall.hintCost} points`
+    : 'Three new logos tomorrow.';
   $('progress').textContent = 'Today’s score';
-  screen(percent + '%', 'Three new logos tomorrow.', 'Challenge a friend', async () => {
+  screen(percent + '%', detail, 'Challenge a friend', async () => {
     const text = `Logo Recall · ${day} · ${percent}%\nCan you beat my score?`;
     const url = location.origin + '/recall/';
     try {

@@ -77,3 +77,11 @@ for (const color of Recall.palette) {
   const rounds = recallLogos.map(logo => logo.answers.map(() => color));
   assert.notStrictEqual(scorers.recall.score(recallDay, 'daily', { rounds }), null);
 }
+
+const perfect = recallLogos.map(logo => logo.answers);
+const missed = perfect.map(row => row.map(answer => answer === 'Red' ? 'Blue' : 'Red'));
+const hintedScore = (rounds, hints) => scorers.recall.score(recallDay, 'daily', { rounds, hints });
+assert.strictEqual(hintedScore(perfect, 1), 95);
+assert.strictEqual(hintedScore(perfect, 3), 85);
+assert.strictEqual(hintedScore(missed, 3), 0);
+for (const hints of [-1, 0.5, 4, '1', null]) assert.strictEqual(hintedScore(perfect, hints), null);
