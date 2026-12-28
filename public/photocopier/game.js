@@ -86,6 +86,104 @@
     return like >= 80 || (like >= 30 && like >= root.Score.match(a, circle));
   }
 
+  // A day's set: five shapes per level, the same for everyone. The first is the daily shape.
+  const SET = 5, POOL = 30;
+  function set(iso, level) {
+    const first = daily(iso, level);
+    const others = isWeekend(iso) ? PICTURES[level].map(points).filter(p => JSON.stringify(p) !== JSON.stringify(first)) : [];
+    while (others.length < SET - 1) others.push(generate(`${iso}#${others.length + 1}`, level));
+    return [first, ...others.slice(0, SET - 1)];
+  }
+  // Extra shapes for later visits: a fixed library of 30 per level.
+  function pool(level, i) {
+    const pictures = PICTURES[level], n = i % POOL;
+    return n % 6 === 5 && (n - 5) / 6 < pictures.length ? points(pictures[(n - 5) / 6]) : generate(`pool${n}`, level);
+  }
+
+  // Which parts of the shape did a drawing cover? It is first slid and resized onto the shape.
+  function spread(p, n) {
+    const d = [0];
+    for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
+    let j = 1;
+    return Array.from({ length: n }, (_, k) => {
+      const at = d[d.length - 1] * k / (n - 1);
+      while (j < p.length - 1 && d[j] < at) j++;
+      const t = (at - d[j - 1]) / (d[j] - d[j - 1] || 1);
+      return { x: p[j - 1].x + t * (p[j].x - p[j - 1].x), y: p[j - 1].y + t * (p[j].y - p[j - 1].y) };
+    });
+  }
+  const box = p => {
+    const xs = p.map(q => q.x), ys = p.map(q => q.y), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    return { cx: x + w / 2, cy: y + h / 2, size: Math.max(w, h) || 1 };
+  };
+  const nearest = (q, list) => {
+    let best = list[0], d = Infinity;
+    for (const p of list) { const e = (p.x - q.x) ** 2 + (p.y - q.y) ** 2; if (e < d) { d = e; best = p; } }
+    return { p: best, d: Math.sqrt(d) };
+  };
+  const mean = p => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length });
+  function lay(stroke, target) {
+    const T = spread(target, 140), D = spread(stroke, 140), a = box(T), b = box(D), k0 = a.size / b.size, tol = 0.08 * a.size;
+    let best;
+    for (const f of [1, 0.85, 0.7, 0.55]) {
+      let k = k0 * f, x = a.cx - b.cx * k, y = a.cy - b.cy * k;
+      const move = p => ({ x: p.x * k + x, y: p.y * k + y });
+      for (let step = 0; step < 8; step++) {
+        const to = D.map(p => nearest(move(p), T).p), md = mean(D), mt = mean(to);
+        const top = D.reduce((s, p, i) => s + (p.x - md.x) * (to[i].x - mt.x) + (p.y - md.y) * (to[i].y - mt.y), 0);
+        const under = D.reduce((s, p) => s + (p.x - md.x) ** 2 + (p.y - md.y) ** 2, 0) || 1;
+        k = Math.min(k0 * 1.3, Math.max(k0 * 0.5, top / under)); x = mt.x - k * md.x; y = mt.y - k * md.y;
+      }
+      const moved = D.map(move);
+      const hit = T.map(q => nearest(q, moved).d < tol);
+      const covered = hit.filter(Boolean).length / T.length, stray = moved.filter(p => nearest(p, T).d > tol).length / D.length;
+      if (!best || covered - stray / 2 > best.fit) {
+        const first = moved[0], last = moved[moved.length - 1];
+        best = { fit: covered - stray / 2, hit, covered, stray, open: Math.hypot(first.x - last.x, first.y - last.y) > 0.16 * a.size, moved };
+      }
+    }
+    return { ...best, T };
+  }
+  // Average distance from each point of one line to the other line.
+  const gapTo = (from, line) => from.reduce((sum, q) => {
+    let d = Infinity;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], x = line[i].x - a.x, y = line[i].y - a.y;
+      const t = Math.max(0, Math.min(1, ((q.x - a.x) * x + (q.y - a.y) * y) / (x * x + y * y || 1)));
+      d = Math.min(d, Math.hypot(q.x - a.x - t * x, q.y - a.y - t * y));
+    }
+    return sum + d;
+  }, 0) / from.length;
+  // How close one attempt is to the original. Position and size do not matter.
+  function attempt(stroke, target) {
+    const l = lay(stroke, target), gap = (gapTo(l.T, l.moved) + gapTo(l.moved, l.T)) / 2 / box(l.T).size;
+    // An unfinished line that stays on the outline is this shape with a part left out, not another shape.
+    const like = looksLike(stroke, target) || (l.open && l.covered >= 0.5 && l.stray < 0.15);
+    const score = Math.round(Math.max(0, 100 * (1 - gap / 0.15)) * Math.min(1, l.covered / 0.95) * (like ? 1 : 0.5) * 10) / 10;
+    return { ...l, like, score };
+  }
+  // Scores one shape from one or two attempts. The better attempt counts.
+  function review(strokes, target) {
+    const tries = strokes.map(s => attempt(s, target)), scores = tries.map(t => t.score);
+    const best = scores.indexOf(Math.max(...scores)), { T, hit, covered, like, open, score } = tries[best];
+    // Longest stretch of the outline that the better attempt skipped.
+    const miss = hit.map(h => !h);
+    let run = [], longest = [];
+    for (let i = 0; i < T.length * 2; i++) {
+      if (miss[i % T.length] && run.length < T.length) run.push(T[i % T.length]); else run = [];
+      if (run.length > longest.length) longest = run.slice();
+    }
+    const b = box(T), m = longest.length ? mean(longest) : null;
+    const where = m ? [m.y < b.cy - b.size * 0.15 ? 'top' : m.y > b.cy + b.size * 0.15 ? 'bottom' : '', m.x < b.cx - b.size * 0.15 ? 'left' : m.x > b.cx + b.size * 0.15 ? 'right' : ''].filter(Boolean).join(' ') || 'middle' : '';
+    const missedSome = covered < 0.96 && longest.length > 4;
+    const note = !like ? 'That looked quite different from the shape.'
+      : missedSome ? `${covered >= 0.6 ? 'So close! You missed a bit' : 'You missed a big part'} ${where === 'middle' ? 'in the middle' : 'on the ' + where}.`
+      : open ? 'Nearly there! Your line didn’t quite close.'
+      : score >= 85 ? 'Very close to the original!'
+      : 'You got every part. Now get the edges closer.';
+    return { score, scores, best, covered, like, open, note, outline: T, miss: missedSome ? miss : [], laid: tries.map(t => t.moved) };
+  }
+
   // Share code: day (12 bits), level (2), score in tenths (10), check (6) = six characters.
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const check = body => (Math.imul(body ^ 0x5A5A5A, 2654435761) >>> 26);
@@ -104,5 +202,5 @@
     return { day: isoDay(Math.floor(body / 4096)), level, score: tenths / 10, code: s.slice(0, 3) + '-' + s.slice(3) };
   }
 
-  root.Game = { LEVELS, PICTURES, points, generate, daily, isWeekend, dayNumber, isoDay, looksLike, encode, decode };
+  root.Game = { LEVELS, PICTURES, SET, POOL, set, pool, review, points, generate, daily, isWeekend, dayNumber, isoDay, looksLike, encode, decode };
 })(typeof window === 'undefined' ? globalThis : window);

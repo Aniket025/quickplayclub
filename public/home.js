@@ -11,10 +11,10 @@ async function demo() {
     for (const id of ['one', 'two']) { $(id).style.transition = 'none'; $(id).style.strokeDashoffset = 1; }
     await wait(1800);
     $('shape').style.opacity = 0; await wait(500);
-    for (const [id, text] of [['one', 'Draw it from memory'], ['two', 'Now draw it again']]) {
+    for (const [id, text] of [['one', 'Attempt 1: from memory'], ['two', 'Attempt 2: get closer']]) {
       say(text); $(id).style.transition = ''; $(id).style.strokeDashoffset = 0; await wait(1600);
     }
-    say('Sharp copy!');
+    say('Close to the original!'); $('shape').style.opacity = 0.35;
     for (let i = 1; i <= 24; i++) { $('score').textContent = (87.6 * (1 - (1 - i / 24) ** 3)).toFixed(1) + '%'; await wait(35); }
     await wait(2600);
   }
@@ -45,5 +45,5 @@ const sticky = new IntersectionObserver(list => {
 sticky.observe($('hero'));
 sticky.observe(document.querySelector('.band'));
 
-if (calm) { $('say').textContent = 'Draw it twice from memory'; $('shape').style.opacity = 0; $('score').textContent = '87.6%'; }
+if (calm) { $('say').textContent = 'Draw it from memory'; $('shape').style.opacity = 0; $('score').textContent = '87.6%'; }
 else demo();

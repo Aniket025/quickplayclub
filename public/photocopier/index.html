@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Human Photocopier · Quick Play Club</title>
 <meta name="theme-color" content="#120d26">
-<meta name="description" content="Draw a shape twice from memory. How alike are your two copies?">
+<meta name="description" content="Draw shapes from memory. How close can you get to the original?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
 <style>
   :root{--bg:#120d26;--card:#1d1640;--ink:#fff;--soft:#bdb6e0;--line:#ffffff1f;--accent:#ffd23f;--pink:#ff4f8b;--cyan:#33e1ed;--violet:#8b5cf6;--green:#3ddc84}
@@ -73,6 +73,10 @@
   dialog{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:26px;max-width:320px;text-align:center}
   dialog::backdrop{background:#070413cc}
   dialog button{width:100%;margin-top:13px}
+  .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .tiles figure{margin:0;width:calc((100% - 16px)/3)}
+  .tiles canvas{background:#fff;border-radius:14px;height:auto;aspect-ratio:1}
+  .tiles figcaption{font-weight:900;font-size:14px}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>

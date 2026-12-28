@@ -9,3 +9,30 @@ for (const level of ['easy', 'medium', 'hard']) {
 }
 assert.strictEqual(Game.decode('nonsense'), null);
 console.log('ok');
+
+// Sets, the extra library and the missed-part review.
+let seed = 3; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
+const rough = (p, j) => p.map((q, i) => ({ x: q.x * 0.8 + Math.sin(i / 7) * j + rnd() * 5, y: q.y * 0.8 + Math.cos(i / 9) * j + rnd() * 5 }));
+const circle = Array.from({ length: 90 }, (_, i) => ({ x: 300 + 180 * Math.cos(i / 89 * 2 * Math.PI), y: 300 + 180 * Math.sin(i / 89 * 2 * Math.PI) }));
+const avg = a => Math.round(a.reduce((s, x) => s + x, 0) / a.length);
+for (const level of ['easy', 'medium', 'hard']) {
+  for (const day of ['2026-12-29', '2027-01-02']) {
+    const set = Game.set(day, level);
+    assert.strictEqual(set.length, 5);
+    assert.strictEqual(new Set(set.map(s => JSON.stringify(s))).size, 5, 'five different shapes');
+    assert.deepStrictEqual(set[0], Game.daily(day, level));
+  }
+  const all = Array.from({ length: 30 }, (_, i) => Game.pool(level, i));
+  const full = [], part = [], round = [], shaky = [];
+  let fullComplete = 0, partFlagged = 0;
+  for (const t of all) {
+    const a = Game.review([rough(t, 9), rough(t, 12)], t);
+    const half = t.slice(0, Math.floor(t.length * 0.65));
+    const b = Game.review([rough(half, 9), rough(half, 12)], t);
+    shaky.push(Game.review([rough(t, 25)], t).score); assert.strictEqual(a.score, Math.max(...a.scores), 'better attempt counts');
+    full.push(a.score); part.push(b.score); round.push(Game.review([circle, circle], t).score);
+    if (!a.miss.length) fullComplete++;
+    if (b.miss.length || !b.like) partFlagged++;
+  }
+  console.log(level, 'different shapes', new Set(all.map(s => JSON.stringify(s))).size, '| avg score: whole', avg(full), 'shaky', avg(shaky), 'two-thirds', avg(part), 'circle', avg(round), '| whole marked complete', fullComplete, '/30, part flagged', partFlagged, '/30');
+}
