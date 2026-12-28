@@ -38,6 +38,8 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/recall/"><img src="docs/recall.png" alt="Logo Recall" width="120"></a> | **[Logo Recall](https://quickplayclub.com/recall/)** | Color 3 famous logos from memory. Close colors earn half marks. By [flingo777](https://github.com/flingo777) |
 | <a href="https://quickplayclub.com/shootout/"><img src="public/art/shootout.svg" alt="Shootout" width="120"></a> | **[Shootout](https://quickplayclub.com/shootout/)** | Five penalties a day against the keeper |
 | <a href="https://quickplayclub.com/trivia/"><img src="public/art/trivia.svg" alt="Football Trivia" width="120"></a> | **[Football Trivia](https://quickplayclub.com/trivia/)** | Five football questions a day |
+| <a href="https://quickplayclub.com/over/"><img src="public/art/over.svg" alt="Super Over" width="120"></a> | **[Super Over](https://quickplayclub.com/over/)** | Chase a daily target in six balls |
+| <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
@@ -102,7 +104,7 @@ flowchart LR
 public/            what the browser gets
   games.js         the list of games
   club.js          shared: player name, play counts, daily boards
-  photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/)
+  photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/, over/, cup/)
   art/             game pictures and the mascot logo
 api/               server code and per-game scoring
 test/              game checks
