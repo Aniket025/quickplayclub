@@ -123,7 +123,7 @@ Good first contributions: trying the game on your phone and reporting what felt 
 
 ## Privacy and security
 
-- No accounts, no advertising and no third-party trackers.
+- No accounts, no advertising and no tracking cookies. Page views are counted with Vercel Web Analytics.
 - Names and scores on the boards are public. Drawings are used to work out a score and are not kept. See [what we keep](https://quickplayclub.com/privacy/).
 - A strict security policy blocks outside scripts, fonts and images.
 - **Found a security problem?** Please do not post it in an issue. [Report it privately](https://github.com/Aniket025/quickplayclub/security/advisories/new) so it can be fixed before anyone else sees it.

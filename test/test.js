@@ -129,3 +129,8 @@ for (const [index, picks] of perfect.entries()) {
   assert(response.logos.slice(index + 1).every(logo => !('answers' in logo)));
   assert.strictEqual(response.percent, index === 2 ? 95 : null);
 }
+
+// Every page counts its views.
+for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('.html')))
+  assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
+console.log('analytics ok');
