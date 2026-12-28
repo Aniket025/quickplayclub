@@ -5,18 +5,29 @@ section.panel { margin: 15px 0; padding: 18px 16px 24px }
 #title:focus { outline: none }
 #canvas { background: #f6f4ee; color: var(--bg); border-radius: 20px; padding: 12px; font-weight: 800 }
 svg { display: block; width: 100%; max-height: clamp(150px, 28svh, 250px); margin: auto }
-path { stroke: #15112d; stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd }
-path[role] { cursor: pointer; touch-action: manipulation }
-path[role]:focus-visible { stroke: var(--pink); stroke-width: 3; outline: none }
+path, text[textLength] { stroke: #15112d; stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd }
+text[textLength] { font-family: Arial, sans-serif; font-weight: 900; paint-order: stroke fill }
+svg [role=button] { user-select: none; cursor: pointer; touch-action: manipulation }
+svg [role=button]:focus-visible { stroke: var(--pink); stroke-width: 3; outline: none }
 button { font: inherit; cursor: pointer; border: 0; touch-action: manipulation }
-#palette { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin-top: 16px }
+#palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 2px; margin-top: 12px }
 #palette:empty { display: none }
-#palette button { flex: 1; max-width: 66px; min-width: 38px; background: none; color: var(--soft); font-size: 12px; font-weight: 700 }
+#palette button { min-width: 0; background: none; color: var(--soft); font-size: 12px; font-weight: 700 }
 #palette span { background: var(--paint); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; margin: 4px auto 6px; border: 1px solid #ffffff47 }
 #palette [aria-pressed=true] { color: white }
 [aria-pressed=true] span { outline: 3px solid var(--yellow); outline-offset: 2px }
 [aria-pressed=true] span::after { content: '✓'; font-size: 20px; color: white; text-shadow: 0 1px 3px black, 0 0 3px black }
-#status { margin: 13px 0 }
+#clue, #clueColors { margin-top: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--cyan) }
+#clue { background: transparent; padding: 6px 12px; text-decoration: underline; text-underline-offset: 4px }
+#clueColors:not(:empty) { padding: 6px 0 }
+#status { margin: 4px 0 10px }
+@media (max-height: 800px) {
+  h1 { margin: 10px 0 4px; font-size: 32px }
+  section.panel { margin: 8px 0; padding: 10px 12px 18px }
+  .panel > #hint { margin: 0 0 8px }
+  svg { max-height: 23svh }
+  #palette span { width: 32px; height: 32px }
+}
 #action { min-width: 190px; padding: 11px 28px }
 #action:disabled { opacity: .5; cursor: default; transform: none }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px }

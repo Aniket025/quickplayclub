@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('en-CA');
 const day = today();
 const logos = Recall.daily(day);
+const lineup = logos.map(logo => logo.name).join('/');
 const key = 'qpc-recall';
 const state = restore();
 const canvas = $('canvas');
@@ -11,11 +12,11 @@ const palette = $('palette');
 function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.day === day && Array.isArray(saved.rounds) && saved.rounds.length <= logos.length &&
+    if (saved?.day === day && saved.lineup === lineup && Array.isArray(saved.rounds) && saved.rounds.length <= logos.length &&
         saved.rounds.every((row, i) => Array.isArray(row) && row.length === logos[i].paths.length &&
-          row.every(color => logos[i].options.includes(color)))) return saved;
+          row.every(color => Recall.palette.includes(color)))) return saved;
   } catch {}
-  return { day, rounds: [] };
+  return { day, lineup, rounds: [] };
 }
 
 function save() {
@@ -28,8 +29,19 @@ function artwork(logo, picks, paint) {
   svg.setAttribute('role', paint ? 'group' : 'img');
   svg.setAttribute('aria-label', paint ? logo.name : logo.name + ' — ' + picks.join(', '));
   logo.paths.forEach((d, i) => {
-    const path = document.createElementNS(svg.namespaceURI, 'path');
-    path.setAttribute('d', d);
+    const path = document.createElementNS(svg.namespaceURI, d.text ? 'text' : 'path');
+    if (d.text) {
+      path.textContent = d.text;
+      path.setAttribute('x', d.x);
+      path.setAttribute('y', d.y);
+      path.setAttribute('font-size', d.size);
+      path.setAttribute('textLength', d.width);
+      path.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      path.setAttribute('text-anchor', 'middle');
+      path.setAttribute('dominant-baseline', 'central');
+    } else {
+      path.setAttribute('d', d);
+    }
     path.setAttribute('fill', Recall.colors[picks[i]] || '#dddce7');
     if (paint) {
       path.setAttribute('tabindex', '0');
@@ -66,6 +78,8 @@ function screen(title, hint, label, next) {
   $('title').textContent = title;
   $('hint').textContent = hint;
   $('status').textContent = '';
+  $('clue').hidden = true;
+  $('clueColors').textContent = '';
   palette.replaceChildren();
   canvas.replaceChildren();
   action.disabled = false;
@@ -78,16 +92,29 @@ function play() {
   const index = state.rounds.length;
   const logo = logos[index];
   $('progress').textContent = `Logo ${index + 1} of 3`;
-  const picks = logo.paths.map((_, i) => logo.options.includes(state.draft?.[i]) ? state.draft[i] : null);
-  let selected = logo.options[0];
-  screen(logo.name, 'Pick a color, then tap a part to fill it. Tap again with another color to change it.', 'Lock in', () => {
+  const picks = logo.paths.map((_, i) => Recall.palette.includes(state.draft?.[i]) ? state.draft[i] : null);
+  let selected = Recall.palette[0];
+  screen(logo.name, 'Pick a color, then tap a part to paint it.', 'Lock in', () => {
     if (today() !== day) return location.reload();
     state.rounds.push(picks);
     delete state.draft;
+    delete state.hint;
     state.reveal = true;
     save();
     reveal();
   });
+  function showColors() {
+    $('clue').hidden = true;
+    $('clueColors').textContent = Recall.palette.filter(color => logo.answers.includes(color)).join(' · ');
+  }
+  if (state.hint) showColors();
+  else $('clue').hidden = false;
+  $('clue').onclick = () => {
+    state.hint = true;
+    save();
+    showColors();
+  };
+
   function update() {
     const left = picks.filter(color => !color).length;
     $('status').textContent = left ? `${left} ${left === 1 ? 'part' : 'parts'} left` : 'All filled. Ready?';
@@ -103,7 +130,7 @@ function play() {
     path.setAttribute('aria-label', 'Part ' + (i + 1) + ', ' + selected);
     update();
   }));
-  for (const color of logo.options) {
+  for (const color of Recall.palette) {
     const button = document.createElement('button');
     button.style.setProperty('--paint', Recall.colors[color]);
     button.append(document.createElement('span'), color);

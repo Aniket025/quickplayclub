@@ -45,24 +45,35 @@ for (const level of ['easy', 'medium', 'hard']) {
   console.log(level, 'different shapes', new Set(all.map(s => JSON.stringify(s))).size, '| avg score: whole', avg(full), 'shaky', avg(shaky), 'two-thirds', avg(part), 'circle', avg(round), '| whole marked complete', fullComplete, '/30, part flagged', partFlagged, '/30');
 }
 
-// The three logo pools rotate through all combinations every 210 days.
+// Check every daily set and the minimum gap between appearances.
+const lastSeen = new Map();
 const lineups = new Set();
-for (let i = 0; i < 210; i++) {
+for (let i = 0; i < 10626; i++) {
   const day = Game.isoDay(i);
   const logos = Recall.daily(day);
   lineups.add(logos.map(logo => logo.name).join('/'));
   const rounds = logos.map(logo => [...logo.answers]);
   for (const logo of logos) {
     assert.strictEqual(logo.paths.length, logo.answers.length);
-    assert(logo.options.every(color => Recall.colors[color]));
+    assert(logo.answers.every(color => Recall.palette.includes(color)));
+    if (lastSeen.has(logo.name)) assert(i - lastSeen.get(logo.name) >= 21);
+    lastSeen.set(logo.name, i);
   }
   const score = () => scorers.recall.score(day, 'daily', { rounds });
   assert.strictEqual(score(), 100);
-  rounds[0][0] = logos[0].options.find(color => color !== rounds[0][0]);
+  rounds[0][0] = Recall.palette.find(color => color !== rounds[0][0]);
   assert.strictEqual(score(), Math.round(1000 * (1 - 1 / rounds.flat().length)) / 10);
   rounds[0][0] = 'invalid';
   assert.strictEqual(score(), null);
   rounds.pop();
   assert.strictEqual(score(), null);
 }
-assert.strictEqual(lineups.size, 210);
+assert.strictEqual(lineups.size, 10626);
+assert.strictEqual(lastSeen.size, 66);
+
+const recallDay = Game.isoDay(0);
+const recallLogos = Recall.daily(recallDay);
+for (const color of Recall.palette) {
+  const rounds = recallLogos.map(logo => logo.answers.map(() => color));
+  assert.notStrictEqual(scorers.recall.score(recallDay, 'daily', { rounds }), null);
+}
