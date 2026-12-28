@@ -1,0 +1,14 @@
+.clock{height:10px;border-radius:99px;background:#ffffff18;overflow:hidden;margin-bottom:12px}
+.clock i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:left}
+.pic{display:block;width:min(100%,280px);margin:4px auto 10px;border-radius:12px;box-shadow:0 0 0 2px #ffffff30}
+.panel h2{font-size:21px;margin:4px 0 8px}
+.option .n{float:left;width:22px;height:22px;border-radius:50%;background:var(--yellow);color:#120d26;font-size:13px;display:grid;place-items:center}
+.gain{font-weight:900;color:var(--yellow);font-size:20px;margin:12px 0 0}
+.table{list-style:none;padding:0;margin:14px 0;text-align:left}
+.table li{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:6px;border-radius:12px;background:#ffffff0a}
+.table li.mine{box-shadow:inset 0 0 0 2px var(--yellow)}
+.table li b{margin-left:auto}
+.table small{color:var(--soft)}
+.table{margin-bottom:10px}
+.panel h2+.table{margin-top:8px}
+.btn+h2{margin-top:30px}

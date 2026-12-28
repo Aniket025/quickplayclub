@@ -38,6 +38,7 @@
     continent,
     setContinent: code => { keep({ ...who(), continent: code }); return post({ action: 'player' }); },
     trivia: (day, action, data) => post({ ...data, day, action }, '/api/trivia/'),
+    cup: (day, action, data) => post({ ...data, day, action }, '/api/cup/'),
     recall: (day, action, data) => post({ ...data, day, action }, '/api/recall/'),
     placeholder: () => who().shown || 'Your nickname',
     name: () => chosen() || who().shown || 'Guest',

@@ -1,0 +1,25 @@
+main.wrap{max-width:520px;padding-bottom:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* The ground is 400 by 540; it shrinks so the game and its buttons stay on screen. */
+#game{width:min(100%,calc((100vh - 280px) * 400 / 540));width:min(100%,calc((100svh - 280px) * 400 / 540));min-width:290px;margin:10px auto 0}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:16px 16px 0 0;background:var(--card);font-size:14px}
+#pips{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+#pips li{width:21px;height:21px;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;font-size:11px;font-weight:900}
+#pips li.now{border-color:var(--yellow);box-shadow:0 0 0 3px #ffd23f40}
+#pips li.run{background:var(--cyan);border-color:var(--cyan);color:#120d26}
+#pips li.four,#pips li.six{background:var(--yellow);border-color:var(--yellow);color:#120d26}
+#pips li.wicket{background:#ff4f6d;border-color:#ff4f6d;color:#2b0610}
+#pips li.dot{background:#8a86a8;border-color:#8a86a8;color:#120d26}
+#sound{background:none;color:var(--ink);font-size:18px;padding:2px}
+#ground{display:block;width:100%;aspect-ratio:400/540;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.shots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.shots-row button{min-height:58px;border-radius:14px;background:var(--card);color:var(--ink);font-weight:900;box-shadow:0 4px 0 #00000055;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.shots-row button.down{background:var(--yellow);color:#120d26;transform:translateY(3px);box-shadow:0 1px 0 #00000055}
+#say{margin:8px 0;min-height:22px}
+.score{font-size:58px;font-weight:900;color:var(--yellow);line-height:1.15}
+.overballs{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.overballs span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#8a86a8;color:#120d26}
+.overballs .run{background:var(--cyan)}.overballs .four,.overballs .six{background:var(--yellow)}.overballs .wicket{background:#ff4f6d}
+.ghost-btn{display:block;margin:12px auto 0;background:none;color:var(--cyan);font-weight:900;text-decoration:underline}
+#need,#wickets{white-space:nowrap}
+@media (max-width:420px){.hud{font-size:13px;gap:4px;padding:8px}#pips{gap:3px}#pips li{width:19px;height:19px}}

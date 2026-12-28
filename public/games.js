@@ -27,6 +27,14 @@
     trivia: {
       name: 'Football Trivia', path: '/trivia/', plays: 0,
       levels: { daily: 'Today' }, note: '5 questions', points: true
+    },
+    over: {
+      name: 'Super Over', path: '/over/', plays: 0,
+      levels: { daily: 'Today' }, note: '6 balls', points: true
+    },
+    cup: {
+      name: 'Country Cup', path: '/cup/', plays: 0,
+      levels: { daily: 'Today' }, note: '5 rounds', points: true
     }
   };
   // What a player plays for. Chosen on their device and changeable.

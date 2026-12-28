@@ -4,7 +4,7 @@ const SCORERS = require('./_games');
 const { GAMES, IDEAS, CONTINENTS } = globalThis;
 const area = v => Object.hasOwn(CONTINENTS, String(v)) ? String(v) : '';
 // Games whose answers stay on the server: the score comes from the saved round.
-const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs' };
+const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs', cup: 'cup_runs' };
 const known = game => Object.hasOwn(GAMES, game);
 // A game's play count starts at its `plays` number; every game played is added on top.
 const plays = async (q, game) => GAMES[game].plays + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;

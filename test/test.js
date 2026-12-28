@@ -184,3 +184,41 @@ questions.forEach((q, index) => { answered = trivia.advance(questions, answered,
 assert.strictEqual(trivia.score('2026-12-29', 'daily', answered), 500);
 assert.strictEqual(trivia.advance(questions, answered, { index: 0, pick: questions[0].options[0] }), answered);
 console.log('trivia ok');
+
+// Super Over: the server replays the over; no typed-in score, unfinished over or extra ball counts.
+const over = require('../api/_games/over.js');
+const { play, target, delivery } = globalThis.Over;
+const winning = day => { const shots = []; while (!play(day, shots).over) shots.push({ side: delivery(day, shots.length).line, t: 0 }); return shots; };
+const best = winning('2026-12-29');
+assert.strictEqual(play('2026-12-29', best).won, true);
+assert.strictEqual(over.score('2026-12-29', 'daily', { shots: best }), play('2026-12-29', best).points);
+assert.strictEqual(over.score('2026-12-29', 'daily', { shots: best.slice(1) }), null);
+assert.strictEqual(over.score('2026-12-29', 'daily', { shots: [...best, null] }), null);
+assert.strictEqual(over.score('2026-12-29', 'daily', { score: 9999 }), null);
+assert(target('2026-12-29') >= 10 && target('2026-12-29') <= 16);
+console.log('over ok');
+
+// Country Cup: answers stay hidden, the server times them, and every day's five rounds are sound.
+{
+const cup = require('../api/_games/cup.js');
+for (let n = 0; n < 400; n++) {
+  const day = new Date(Date.UTC(2026, 11, 1) + n * 86400000).toISOString().slice(0, 10);
+  const rounds = cup.daily(day);
+  for (const r of rounds) {
+    if (r.kind === 'choice') assert(r.options.length === 4 && new Set(r.options).size === 4 && r.options.includes(r.answer), `${day} ${r.title}`);
+    else assert(r.options.length === 3 && r.answer.split('|').length === 3, `${day} population`);
+  }
+}
+let run = { country: 'IN', picks: [] };
+const five = cup.daily('2026-12-29');
+assert(cup.view('2026-12-29', run).rounds.every(r => r === null));
+assert.strictEqual(cup.step(five, run, { action: 'answer', index: 0, pick: five[0].answer }, 0), null, 'no answer before the clock starts');
+five.forEach((q, index) => {
+  run = cup.step(five, run, { action: 'show', index }, 1000);
+  assert(!('answer' in cup.view('2026-12-29', run).rounds[index]));
+  run = cup.step(five, run, { action: 'answer', index, pick: q.answer }, index === 4 ? 60000 : 2000);
+});
+assert.strictEqual(cup.score('2026-12-29', 'daily', run), 4 * 145, 'a late answer scores nothing');
+assert.strictEqual(cup.score('2026-12-29', 'daily', { picks: run.picks.slice(1) }), null);
+console.log('cup ok');
+}
