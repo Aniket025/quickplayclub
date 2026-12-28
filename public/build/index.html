@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build with us · Quick Play Club</title>
+<meta name="description" content="Help make the games: ideas, art or code.">
+<meta name="theme-color" content="#120d26">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="preview" id="preview" hidden>Local preview · saves to a test space, not the live site</div>
+<nav><div class="wrap">
+  <a class="logo" href="/"><i>▶</i>Quick Play Club</a>
+  <div class="links"><a href="/#games">Games</a><a href="/leaderboards/">Leaderboards</a><a href="/vote/">Vote</a><a href="/build/" aria-current=page>Build with us</a><a class="btn small" href="/photocopier/">Play now</a></div>
+</div></nav>
+<main class="wrap page">
+<h1>Build with us</h1>
+<p class="sub">No account needed. Tell us what you want to make.</p>
+<div class="steps" style="margin:0 0 30px">
+  <div class="step"><b>1</b><h3>Send it</h3><p>A game idea, art, or a link to your code.</p></div>
+  <div class="step"><b>2</b><h3>We read it</h3><p>Nothing is public until we approve it.</p></div>
+  <div class="step"><b>3</b><h3>Get credit</h3><p>Your name goes on the game and the builders board.</p></div>
+</div>
+<div class="panel"><form id="join">
+  <label>Name to credit<input name="name" maxlength="30" required></label>
+  <label>Your ID, so we can reach you (GitHub, Instagram or similar)<input name="handle" maxlength="40" required></label>
+  <label>I want to<select name="kind"><option>suggest a game idea</option><option>design or draw</option><option>write code</option></select></label>
+  <label>Tell us about it<textarea name="about" rows="4" maxlength="600" required></textarea></label>
+  <label>Link to your work (optional)<input name="link" type="url" maxlength="200"></label>
+  <label class="tick"><input type="checkbox" name="agree" required>Quick Play Club may use what I send, with credit to me.</label>
+  <p role="alert"></p>
+  <button class="btn">Send</button><a href="/privacy/"><u>What we keep</u></a></form></div>
+<footer>© 2026 Quick Play Club</footer>
+</main>
+<script src="/community.js"></script>
+</body>
+</html>

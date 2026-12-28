@@ -1,4 +1,4 @@
-// Screens. Everything is saved in this browser only; nothing is sent anywhere.
+// Screens. Play is saved in this browser. Nothing is sent unless the player joins the leaderboard.
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
@@ -142,7 +142,7 @@ function home() {
 // Only the browser option works today. The other two are shown so players know what is planned.
 function account() {
   const d = load();
-  screen(`<h1>Play without an account</h1><p class="soft">Nothing to sign up for. Scores, streak and friends are saved in this browser.</p>
+  screen(`<h1>Play without an account</h1><p class="soft">Nothing to sign up for. Scores, streak and friends are saved in this browser. If you join the <a href="/leaderboards/">leaderboard</a>, your nickname and number of games are shared.</p>
     <input id="name" maxlength="12" placeholder="Your nickname (optional)" aria-label="Your nickname" value="${esc(d.name)}">
     <p class="soft">Friends see your nickname on links you share.</p>
     <div class="box"><b>✅ Guest · on now</b><br>Free and instant. Clearing this browser or changing phone loses your history.</div>
@@ -175,6 +175,14 @@ function close(set) {
   } else d.next[lv] = ((d.next[lv] || 0) + Game.SET) % Game.POOL;
   save(d);
   useUp(lv);
+  if (set.daily) syncBoard(d);
+}
+// Keeps the public board up to date, only for players who joined it.
+function syncBoard(d) {
+  let who; try { who = JSON.parse(localStorage.getItem('qpc-community')); } catch {}
+  if (!who?.nick) return;
+  const played = Object.values(d.runs).reduce((n, day) => n + Object.keys(day).length, 0);
+  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'player', me: who.me, nick: who.nick, played }) }).catch(() => {});
 }
 const total = set => !set.daily ? extraResult(set) : set.friend ? versus(set.friend) : result(set.day, set.level, true);
 

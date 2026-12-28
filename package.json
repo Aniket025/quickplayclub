@@ -1,0 +1,11 @@
+{
+  "name": "quickplayclub",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node test/test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}

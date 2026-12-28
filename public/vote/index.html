@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vote for the next game · Quick Play Club</title>
+<meta name="description" content="Vote for the next game, or ask for your own.">
+<meta name="theme-color" content="#120d26">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="preview" id="preview" hidden>Local preview · saves to a test space, not the live site</div>
+<nav><div class="wrap">
+  <a class="logo" href="/"><i>▶</i>Quick Play Club</a>
+  <div class="links"><a href="/#games">Games</a><a href="/leaderboards/">Leaderboards</a><a href="/vote/" aria-current=page>Vote</a><a href="/build/">Build with us</a><a class="btn small" href="/photocopier/">Play now</a></div>
+</div></nav>
+<main class="wrap page">
+<h1>What should we build?</h1>
+<p class="sub">Vote for any you like. Tap again to take a vote back.</p>
+<div class="grid" id="ideas">
+<article class="card"><div class="art" style="background:linear-gradient(135deg,#10b981,#0e7490)"><div class="pin">📍</div></div><div class="txt"><span class="tag soon">Coming soon</span><h3>Pakka Local</h3><p>How well do you really know your own city?</p><button class="vote" data-idea="pakka" aria-pressed="false">▲ Vote</button></div></article>
+<article class="card"><div class="art" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><div class="timer"></div></div><div class="txt"><span class="tag soon">Coming soon</span><h3>Dead on Ten</h3><p>Stop the clock at exactly ten seconds. No peeking.</p><button class="vote" data-idea="ten" aria-pressed="false">▲ Vote</button></div></article>
+<article class="card"><div class="art" style="background:linear-gradient(135deg,#ec4899,#be185d)"><div class="dots" id="dots"></div></div><div class="txt"><span class="tag soon">Coming soon</span><h3>Blink Count</h3><p>A flash of dots. How many did you see?</p><button class="vote" data-idea="blink" aria-pressed="false">▲ Vote</button></div></article>
+</div>
+<section id="request" class="two">
+  <div><h2>Request a game</h2><p class="sub">Requests show up for voting after we read them.</p></div>
+  <div class="panel"><form id="ask">
+    <label>Name of the game<input name="title" maxlength="40" required></label>
+    <label>How would it work?<textarea name="how" rows="3" maxlength="300" required></textarea></label>
+    <label>Your name or ID (optional)<input name="who" maxlength="30"></label>
+    <label>Your phone number or email, so we can get back to you<input name="contact" maxlength="80" required></label>
+    <label class="tick">Only we see it. It is never shown on the site.</label>
+    <p role="alert"></p>
+    <button class="btn">Send request</button><a href="/privacy/"><u>What we keep</u></a></form></div>
+</section>
+<footer>© 2026 Quick Play Club</footer>
+</main>
+<script src="/community.js"></script>
+</body>
+</html>
