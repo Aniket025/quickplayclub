@@ -89,7 +89,13 @@ module.exports = handler(async (req, res, q) => {
     const game = String(b.game || 'photocopier'); // pages opened before games had names send none
     if (!me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
     if (!await allow(q, req, 'score', 30)) return busy();
-    const result = SCORERS[game].score(day, level, b);
+    let submission = b;
+    if (game === 'recall') {
+      const [run] = await q(`select state from $S.recall_runs where day = $1 and visitor = $2`, [day, me]);
+      if (!run || 'score' in b || 'rounds' in b || 'hints' in b) return bad(SCORERS.recall.incomplete);
+      submission = run.state;
+    }
+    const result = SCORERS[game].score(day, level, submission);
     if (result === null) return bad(SCORERS[game].incomplete);
     await player(q, me, b.nick);
     await q(`insert into $S.scores (day, level, visitor, score) values ($1, $2, $3, $4) on conflict do nothing`, [day, boardKey(game, level), me, result]);

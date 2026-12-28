@@ -50,7 +50,10 @@ function scores() {
   if (!board.top.length) note($('scores'), 'Nobody yet today. Be the first.');
 }
 async function boards() {
-  data = await load();
+  const selected = game;
+  const response = await load();
+  if (selected !== game) return;
+  data = response;
   scores();
   $('builders').replaceChildren();
   const games = Object.values(GAMES), only = games.length === 1 ? games[0].name : 'All games';
@@ -65,7 +68,8 @@ async function boards() {
 }
 if ($('players')) {
   save();
-  pick(boardGames()[0]);
+  const requested = new URLSearchParams(location.search).get('game');
+  pick(boardGames().includes(requested) ? requested : boardGames()[0]);
   boards();
   $('levels').onclick = e => { if (e.target.dataset.level) { shown = e.target.dataset.level; scores(); } };
   $('which').onclick = e => { if (e.target.dataset.game) { pick(e.target.dataset.game); data = null; boards(); } };

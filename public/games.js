@@ -15,6 +15,10 @@
       levels: { daily: 'Today' },
       note: '10 balls',
       points: true // board scores are points, not percentages
+    },
+    recall: {
+      name: 'Logo Recall', path: '/recall/', plays: 0,
+      levels: { daily: 'Daily' }, note: '3 logos'
     }
   };
   // Ideas that can be voted on. Each needs a card in vote/index.html.

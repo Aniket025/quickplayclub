@@ -65,6 +65,71 @@ for (const day of ['2026-12-29', '2027-01-02', '2027-03-15']) {
 }
 console.log('umpire ok');
 
+// Check every daily set and the minimum gap between appearances.
+const lastSeen = new Map();
+const lineups = new Set();
+for (let i = 0; i < 10626; i++) {
+  const day = Game.isoDay(i);
+  const logos = scorers.recall.daily(day);
+  lineups.add(logos.map(logo => logo.name).join('/'));
+  const rounds = logos.map(logo => [...logo.answers]);
+  for (const logo of logos) {
+    assert.strictEqual(logo.paths.length, logo.answers.length);
+    assert(logo.answers.every(color => Recall.palette.includes(color)));
+    if (lastSeen.has(logo.name)) assert(i - lastSeen.get(logo.name) >= 21);
+    lastSeen.set(logo.name, i);
+  }
+  const score = () => scorers.recall.score(day, 'daily', { rounds });
+  assert.strictEqual(score(), 100);
+  rounds[0][0] = Recall.palette.find(color => color !== rounds[0][0]);
+  assert.strictEqual(score(), Math.round(1000 * (1 - 1 / rounds.flat().length)) / 10);
+  rounds[0][0] = 'invalid';
+  assert.strictEqual(score(), null);
+  rounds.pop();
+  assert.strictEqual(score(), null);
+}
+assert.strictEqual(lineups.size, 10626);
+assert.strictEqual(lastSeen.size, 66);
+
+const recallDay = Game.isoDay(0);
+const recallLogos = scorers.recall.daily(recallDay);
+for (const color of Recall.palette) {
+  const rounds = recallLogos.map(logo => logo.answers.map(() => color));
+  assert.notStrictEqual(scorers.recall.score(recallDay, 'daily', { rounds }), null);
+}
+
+const perfect = recallLogos.map(logo => logo.answers);
+const missed = perfect.map(row => row.map(answer => answer === 'Red' ? 'Blue' : 'Red'));
+const hintedScore = (rounds, hints) => scorers.recall.score(recallDay, 'daily', { rounds, hints });
+assert.strictEqual(hintedScore(perfect, 1), 95);
+assert.strictEqual(hintedScore(perfect, 3), 85);
+assert.strictEqual(hintedScore(missed, 3), 0);
+for (const hints of [-1, 0.5, 4, '1', null]) assert.strictEqual(hintedScore(perfect, hints), null);
+
+// A hint is charged once. Only locked answers may appear in the JSON response.
+const { advance, view } = scorers.recall;
+let run = { rounds: [], hints: 0, hint: false };
+const change = request => advance(recallLogos, run, request);
+const snapshot = () => JSON.parse(JSON.stringify(view(recallDay, run)));
+assert(snapshot().logos.every(logo => !('answers' in logo)));
+assert.strictEqual(change({ action: 'lock', index: 1, picks: perfect[1] }), null);
+assert.strictEqual(change({ action: 'lock', index: 0, picks: ['invalid'] }), null);
+const hint = { action: 'hint', index: 0 };
+run = change(hint);
+assert.strictEqual(change(hint), run);
+assert.strictEqual(run.hints, 1);
+assert.deepStrictEqual(snapshot().clue, Recall.palette.filter(color => perfect[0].includes(color)));
+assert(snapshot().logos.every(logo => !('answers' in logo)));
+for (const [index, picks] of perfect.entries()) {
+  run = change({ action: 'lock', index, picks, hints: 0, score: 100 });
+  assert.strictEqual(change({ action: 'lock', index, picks: missed[index] }), run);
+  const response = snapshot();
+  assert.deepStrictEqual(response.clue, []);
+  assert.deepStrictEqual(response.logos[index].answers, picks);
+  assert(response.logos.slice(index + 1).every(logo => !('answers' in logo)));
+  assert.strictEqual(response.percent, index === 2 ? 95 : null);
+}
+
 // Every page counts its views.
 for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('.html')))
   assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
