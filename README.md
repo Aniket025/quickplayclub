@@ -19,50 +19,49 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 </div>
 
 ## Contents
-- [Human Photocopier](#human-photocopier)
+- [Games](#games)
+- [Add your own game](#add-your-own-game)
 - [Features](#features)
 - [Quick start](#quick-start)
 - [How it is built](#how-it-is-built)
 - [Contributor access](#contributor-access)
-- [Add your own game](#add-your-own-game)
 - [Privacy and security](#privacy-and-security)
 - [What is next](#what-is-next)
 - [Licence](#licence)
 
-## Human Photocopier
+## Games
 
-<a href="https://quickplayclub.com/photocopier/"><img src="docs/game.png" alt="Human Photocopier start screen: Can you copy yourself?" width="260" align="right"></a>
+| | Game | What you do |
+|---|---|---|
+| <a href="https://quickplayclub.com/photocopier/"><img src="docs/game.png" alt="Human Photocopier" width="90"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** · live | See a shape, then draw it from memory |
 
-Look at a shape. It disappears. Draw it from memory with one line.
+The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
-1. **Pick a level.** The level sets how long you get to look.
+## Add your own game
 
-   | Level | Time to look |
-   |---|---|
-   | Easy | 3 seconds |
-   | Medium | 4 seconds |
-   | Hard | 6 seconds, for harder shapes |
+A game is a folder in `public/` and an entry in `public/games.js`. Player names, play counts and daily leaderboards are already there, so you only build the game.
 
-2. **Draw five shapes.** You get two attempts at each, and the closer one counts.
-3. **Get your score.** Each line is compared with the original: how close it runs and how much of the shape it covers. Size and position do not matter.
-4. **Challenge a friend** with a link or a code, and see who got closer.
+```js
+ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
+```
 
-New shapes arrive every day, with picture shapes at weekends.
+1. Make `public/ten/index.html`.
+2. Add it to `public/games.js`, as above, and give it a card on the homepage.
+3. Call `Club.played('ten', playId)` when a round starts.
+4. Want a daily leaderboard? Add one scoring file in `api/_games/`.
+5. Run `npm test`, then open a pull request.
 
-**[Play it →](https://quickplayclub.com/photocopier/)**
-
-<br clear="all">
+The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example, read [`public/photocopier/`](public/photocopier/).
 
 ## Features
 
 | Feature | What you get |
 |---|---|
-| 🎯 **Daily challenge** | Everyone gets the same shapes each day |
-| 🌍 **Public boards** | Today's best scores per level, and most games played |
-| 👥 **Friend challenges** | Share a link or a code |
+| 🎯 **Daily leaderboards** | A fresh board every day for games that score |
+| 🌍 **Public boards** | Best scores of the day, and most games played |
 | 🎲 **No accounts** | A random name you can change, saved in your browser |
 | 🗳️ **Players choose** | Vote for the next game or request your own |
-| 📱 **Made for phones** | Draw with a finger, or a mouse on a computer |
+| 📱 **Made for phones** | Also works with a mouse on a computer |
 
 ## Quick start
 
@@ -121,16 +120,6 @@ The code is public and anyone can contribute. You do not need to ask first.
 - **You never need a password or key.** Database access is not shared.
 
 Good first contributions: trying the game on your phone and reporting what felt wrong, accessibility fixes, new shapes, and small new games.
-
-## Add your own game
-
-A game is a folder in `public/` and an entry in `public/games.js`. Player names, play counts and daily boards are shared, so you only build the game.
-
-```js
-ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
-```
-
-Follow the steps in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy and security
 
