@@ -6,14 +6,29 @@ async function call(data = {}) {
   const out = await r.json();
   $('error').textContent = out.error || '';
   if (!r.ok) return;
-  $('visits').textContent = 'Real traffic: ' + (out.visits.map(v => `${v.game}: ${v.people} unique visitors, ${v.opens} visits`).join(', ') || 'none yet');
-  $('visits').textContent += ' · Games played: ' + (out.plays.map(p => `${p.game}: ${p.plays} by ${p.players} people`).join(', ') || 'none yet');
+  const { totals, games, browsers } = out;
+  $('totals').textContent = `${totals.browsers} browsers opened a game · ${totals.played} played · ${totals.returned} came back on another day · ${totals.fresh} new today`;
+  table(games, browsers);
   list('requests', out.requests, x => [`${x.title} (${x.status})`, `${x.how} · From: ${x.who || 'no name'} · ${x.contact}`], x => [
     ['Approve', { action: 'request', id: x.id, status: 'approved' }], ['Reject', { action: 'request', id: x.id, status: 'rejected' }], ['Delete', { action: 'delete', table: 'requests', id: x.id }]]);
   list('builders', out.builders, x => [`${x.name} · ${x.handle} (${x.status})`, `Wants to ${x.kind}: ${x.about} ${x.link}${x.credit ? ' · Credit: ' + x.credit : ''}`], x => [
     ['Approve', () => { const credit = prompt('What should the board say they helped with?', x.credit || ''); return credit === null ? null : { action: 'builder', id: x.id, status: 'approved', credit }; }],
     ['Reject', { action: 'builder', id: x.id, status: 'rejected', credit: '' }], ['Delete', { action: 'delete', table: 'builders', id: x.id }]]);
-  list('players', out.players, x => [x.nick, x.played + ' played'], x => [['Hide', { action: 'hide', player: x.id }]]);
+}
+
+// Dates arrive as 2026-12-28.
+const nice = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function table(games, rows) {
+  const line = (tag, cells) => { const tr = el('tr'); tr.append(...cells.map(c => el(tag, '', c))); return tr; };
+  const head = line('th', ['Player', 'Device code', 'First seen', 'Last seen', 'Days', ...games.map(g => g.name), '']);
+  $('browsers').replaceChildren(head, ...rows.map(b => {
+    const tr = line('td', [b.nick || 'Has not played', b.code, nice(b.first), nice(b.last), b.days, ...games.map(g => b.played[g.id] || 0)]);
+    const last = el('td'), hide = el('button', 'vote', 'Hide');
+    hide.onclick = () => { if (confirm('Hide this browser from the boards and these figures?')) call({ action: 'hide', player: b.id }); };
+    if (b.nick) last.append(hide);
+    tr.append(last);
+    return tr;
+  }));
 }
 
 function list(id, rows, words, buttons) {

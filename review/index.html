@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Review · Quick Play Club</title>
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/review.css">
 </head>
 <body>
 <main class="wrap page">
@@ -13,10 +14,13 @@
 <p class="sub">Live entries. This page runs only on your Mac.</p>
 <p role="alert" id="error"></p>
 <div id="lists">
-  <p class="sub" id="visits"></p>
+  <div class="panel"><h2>Who is playing</h2>
+    <p id="totals"></p>
+    <div class="scroll"><table id="browsers"></table></div>
+    <p class="note">One row is one browser, not one person: a second device, a private window or cleared data shows as a new row. The device code tells two rows apart. “Days” counts first opens and days played. Third Umpire practice overs are counted as games. Hide removes a browser from the public boards and from these figures.</p>
+  </div><br>
   <div class="panel"><h2>Game requests</h2><ol id="requests"></ol></div><br>
-  <div class="panel"><h2>Builders</h2><ol id="builders"></ol></div><br>
-  <div class="panel"><h2>Players</h2><ol id="players"></ol></div>
+  <div class="panel"><h2>Builders</h2><ol id="builders"></ol></div>
 </div>
 </main>
 <script src="/admin.js"></script>

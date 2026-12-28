@@ -69,3 +69,16 @@ console.log('umpire ok');
 for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('.html')))
   assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
 console.log('analytics ok');
+
+// The owner's review page: one line per browser.
+const summarise = require('../review/stats');
+const at = d => d + 'T12:00:00';
+const seen = summarise({
+  players: [{ id: 'aaaa-1', nick: 'SwiftBail', hidden: false }, { id: 'cccc-3', nick: 'Gone', hidden: true }],
+  visits: [{ visitor: 'aaaa-1', game: 'umpire', at: at('2026-12-28'), opens: 3 }, { visitor: 'bbbb-2', game: 'umpire', at: at('2026-12-30'), opens: 1 }, { visitor: 'cccc-3', game: 'umpire', at: at('2026-12-28'), opens: 1 }],
+  plays: [{ visitor: 'aaaa-1', game: 'umpire', at: at('2026-12-28') }, { visitor: 'aaaa-1', game: 'photocopier', at: at('2026-12-30') }]
+}, '2026-12-30');
+assert.deepStrictEqual(seen.totals, { browsers: 2, played: 1, returned: 1, fresh: 1 });
+const swift = seen.browsers.find(b => b.code === 'aaaa');
+assert.deepStrictEqual([swift.first, swift.last, swift.days, swift.played], ['2026-12-28', '2026-12-30', 2, { umpire: 1, photocopier: 1 }]);
+console.log('review ok');

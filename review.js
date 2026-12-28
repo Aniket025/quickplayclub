@@ -4,6 +4,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 process.loadEnvFile(path.join(__dirname, '.env.live'));
 process.env.DB_SCHEMA ||= 'public';
 const { handler, body, text } = require('./api/_db');
+const summarise = require('./review/stats');
+require('./public/games.js');
 
 const api = handler(async (req, res, q) => {
   const b = req.method === 'POST' && body(req);
@@ -13,18 +15,19 @@ const api = handler(async (req, res, q) => {
   if (b.action === 'builder' && ['approved', 'rejected'].includes(b.status)) await q(`update $S.builders set status = $1, credit = $2 where id = $3`, [b.status, text(b.credit, 80), item]);
   if (b.action === 'delete' && ['requests', 'builders'].includes(b.table)) await q(`delete from $S.${b.table} where id = $1`, [item]);
   if (b.action === 'hide') await q(`update $S.players set hidden = true where id = $1`, [text(b.player, 40)]);
-  const [requests, builders, players] = await Promise.all([
+  const [requests, builders, players, visits, plays] = await Promise.all([
     q(`select id, title, how, who, contact, status from $S.requests order by created desc limit 200`),
     q(`select id, name, handle, kind, about, link, credit, status from $S.builders order by created desc limit 200`),
-    q(`select p.id, p.nick, (select count(*)::int from $S.plays x where x.visitor = p.id) as played from $S.players p where not hidden order by updated desc limit 200`),
+    q(`select id, nick, hidden from $S.players`),
+    // Real figures, without the starting number shown on the site.
+    q(`select visitor, game, at, opens from $S.visits`),
+    q(`select visitor, game, at from $S.plays`),
   ]);
-  // Real figures, without the starting number shown on the site.
-  const visits = await q(`select game, count(*)::int as people, sum(opens)::int as opens from $S.visits group by game`);
-  const plays = await q(`select game, count(*)::int as plays, count(distinct visitor)::int as players from $S.plays group by game`);
-  res.status(200).json({ requests, builders, players, visits, plays });
+  const games = Object.entries(GAMES).map(([id, game]) => ({ id, name: game.name }));
+  res.status(200).json({ requests, builders, games, ...summarise({ players, visits, plays }) });
 });
 
-const files = { '/': ['review/index.html', 'text/html'], '/admin.js': ['review/admin.js', 'text/javascript'], '/site.css': ['public/site.css', 'text/css'] };
+const files = { '/': ['review/index.html', 'text/html'], '/admin.js': ['review/admin.js', 'text/javascript'], '/site.css': ['public/site.css', 'text/css'], '/review.css': ['review/review.css', 'text/css'] };
 const port = 4180;
 http.createServer((req, res) => {
   // Refuse anything that is not addressed to this Mac by name.
