@@ -1,26 +1,32 @@
 # Quick Play Club
 
-Small games at [quickplayclub.com](https://quickplayclub.com). Plain HTML, CSS and JavaScript with no build step, a few server functions in `api/`, and a Postgres database (Neon), all on Vercel.
+Small games you can finish in under a minute, live at [quickplayclub.com](https://quickplayclub.com). No sign-up, no download.
 
-**A push or merge to `main` publishes the site at once.**
+The first game is **Human Photocopier**: see a shape, then draw it from memory.
 
-| Path | What |
+## Contributor access
+
+The code is public and anyone can contribute. You do not need to ask first.
+
+| You want to | How |
 |---|---|
-| `public/` | Everything the browser gets: homepage, leaderboards, vote, build, privacy |
-| `public/games.js` | The list of games, read by the pages and the server |
-| `public/club.js` | Shared by all games: player ID and name, play counts, daily boards |
-| `public/<game>/` | One folder per game |
-| `api/community.js` | Server: boards, votes, forms |
-| `api/_games/` | One file per game that scores results for its board |
-| `review.js`, `review/` | The owner's review tool; runs only on the owner's computer |
-| `test/` | `npm test` |
+| Fix something or add a game | Fork this repository and open a pull request |
+| Suggest a game without writing code | Use [Vote](https://quickplayclub.com/vote/) on the site |
+| Be listed as a builder | Fill in [Build with us](https://quickplayclub.com/build/) |
+| Get invited as a regular contributor | Open an issue saying what you have built or want to build |
 
-To add a game or change one, read [CONTRIBUTING.md](CONTRIBUTING.md).
+- **`main` is the live site.** It is locked: changes come in through a pull request that the owner approves.
+- **You never need a password or key.** Games run on your computer without any setup. Database access is not shared.
 
-## Run it on your computer
+## Run it
 ```bash
-node dev.js
+git clone https://github.com/Aniket025/quickplayclub.git
 ```
-Then open http://localhost:4175. Games work without any setup. Play counts, boards and forms need the database, which is private to the owner.
+```bash
+cd quickplayclub && node dev.js
+```
+Open http://localhost:4175. Play counts, boards and forms stay empty without a database; that is expected.
 
-The owner's preview uses a separate test database (`DATABASE_URL` in `.env.local`). `npm run review` reads the live one from `.env.live`. Neither file is ever committed.
+## Guides
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to send a change and how to add a game
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the site is put together
