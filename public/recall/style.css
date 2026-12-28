@@ -1,0 +1,31 @@
+main.wrap { max-width: 480px; text-align: center; padding-bottom: 28px }
+h1 { font-size: clamp(34px, 6vw, 46px); margin: 22px 0 8px }
+#progress, #status, .board-link { color: var(--soft); font-size: 15px }
+section.panel { margin: 15px 0; padding: 18px 16px 24px }
+#title:focus { outline: none }
+#canvas { background: #f6f4ee; color: var(--bg); border-radius: 20px; padding: 12px; font-weight: 800 }
+svg { display: block; width: 100%; max-height: clamp(150px, 28svh, 250px); margin: auto }
+path { stroke: #15112d; stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd }
+path[role] { cursor: pointer; touch-action: manipulation }
+path[role]:focus-visible { stroke: var(--pink); stroke-width: 3; outline: none }
+button { font: inherit; cursor: pointer; border: 0; touch-action: manipulation }
+#palette { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin-top: 16px }
+#palette:empty { display: none }
+#palette button { flex: 1; max-width: 66px; min-width: 38px; background: none; color: var(--soft); font-size: 12px; font-weight: 700 }
+#palette span { background: var(--paint); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; margin: 4px auto 6px; border: 1px solid #ffffff47 }
+#palette [aria-pressed=true] { color: white }
+[aria-pressed=true] span { outline: 3px solid var(--yellow); outline-offset: 2px }
+[aria-pressed=true] span::after { content: '✓'; font-size: 20px; color: white; text-shadow: 0 1px 3px black, 0 0 3px black }
+#status { margin: 13px 0 }
+#action { min-width: 190px; padding: 11px 28px }
+#action:disabled { opacity: .5; cursor: default; transform: none }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px }
+.pair + .pair { border-top: 1px solid #15112d26; padding-top: 8px; margin-top: 8px }
+.pair svg { max-height: 145px }
+.summary svg { max-height: 90px }
+.board-link:hover { color: white }
+@media (max-width: 380px) {
+  main.wrap { width: calc(100% - 20px) }
+  #palette { gap: 2px }
+  #palette span { width: 32px; height: 32px }
+}

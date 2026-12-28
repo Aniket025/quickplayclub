@@ -7,6 +7,10 @@
       plays: 25, // the public play count starts here; every game played is added on top
       levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, // one daily board per level; {} for no boards
       note: '5 shapes' // shown under a name on the daily board
+    },
+    recall: {
+      name: 'Logo Recall', path: '/recall/', plays: 0,
+      levels: { daily: 'Daily' }, note: '3 logos'
     }
   };
   // Ideas that can be voted on. Each needs a card in vote/index.html.

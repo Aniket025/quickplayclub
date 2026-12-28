@@ -44,3 +44,25 @@ for (const level of ['easy', 'medium', 'hard']) {
   }
   console.log(level, 'different shapes', new Set(all.map(s => JSON.stringify(s))).size, '| avg score: whole', avg(full), 'shaky', avg(shaky), 'two-thirds', avg(part), 'circle', avg(round), '| whole marked complete', fullComplete, '/30, part flagged', partFlagged, '/30');
 }
+
+// The three logo pools rotate through all combinations every 210 days.
+const lineups = new Set();
+for (let i = 0; i < 210; i++) {
+  const day = Game.isoDay(i);
+  const logos = Recall.daily(day);
+  lineups.add(logos.map(logo => logo.name).join('/'));
+  const rounds = logos.map(logo => [...logo.answers]);
+  for (const logo of logos) {
+    assert.strictEqual(logo.paths.length, logo.answers.length);
+    assert(logo.options.every(color => Recall.colors[color]));
+  }
+  const score = () => scorers.recall.score(day, 'daily', { rounds });
+  assert.strictEqual(score(), 100);
+  rounds[0][0] = logos[0].options.find(color => color !== rounds[0][0]);
+  assert.strictEqual(score(), Math.round(1000 * (1 - 1 / rounds.flat().length)) / 10);
+  rounds[0][0] = 'invalid';
+  assert.strictEqual(score(), null);
+  rounds.pop();
+  assert.strictEqual(score(), null);
+}
+assert.strictEqual(lineups.size, 210);
