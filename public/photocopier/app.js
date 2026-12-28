@@ -124,7 +124,7 @@ function countVisit() {
   fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visit', game: 'photocopier', me: who.me }) })
     .then(r => r.ok ? r.json() : null).then(d => { if (d) { visitorCount = d.visitors; showVisitors(); } }).catch(() => {});
 }
-function showVisitors() { const spot = $('visitors'); if (spot && visitorCount) spot.textContent = `👀 ${visitorCount} visitors`; }
+function showVisitors() { const spot = $('visitors'); if (spot && visitorCount) spot.textContent = `👀 ${visitorCount} visits`; }
 const allGames = '<a class="games" href="/">🎮 All games</a>';
 
 // ---------- home ----------

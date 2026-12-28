@@ -1,9 +1,9 @@
 const { handler, allow, body, text } = require('./_db');
 
 const IDEAS = ['pakka', 'ten', 'blink'];
-// Each game's visitor count starts here (owner's choice); real visitors are added on top.
+// Each game's visit count starts here (owner's choice); every real opening is added on top.
 const START = { photocopier: 25 };
-const visitors = async (q, game) => START[game] + (await q(`select count(*)::int as n from $S.visits where game = $1`, [game]))[0].n;
+const visitors = async (q, game) => START[game] + (await q(`select coalesce(sum(opens), 0)::int as n from $S.visits where game = $1`, [game]))[0].n;
 const id = v => /^[a-z0-9-]{16,40}$/.test(v) ? v : '';
 const nickname = v => text(v, 40).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
 const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, '')));
@@ -31,8 +31,8 @@ module.exports = handler(async (req, res, q) => {
   if (b.action === 'visit') {
     const me = id(b.me), game = String(b.game);
     if (!me || !Object.hasOwn(START, game)) return bad('Unknown visit.');
-    // One per browser. A flood from one address stops adding but still gets the number.
-    if (await allow(q, req, 'visit', 60)) await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict do nothing`, [game, me]);
+    // Every opening counts. A flood from one address stops adding but still gets the number.
+    if (await allow(q, req, 'visit', 60)) await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict (game, visitor) do update set opens = $S.visits.opens + 1`, [game, me]);
     return res.status(200).json({ visitors: await visitors(q, game) });
   }
   if (b.action === 'vote') {
