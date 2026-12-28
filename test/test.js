@@ -8,6 +8,14 @@ for (const level of ['easy', 'medium', 'hard']) {
   assert(Game.looksLike(t, t), 'the shape itself must count');
 }
 assert.strictEqual(Game.decode('nonsense'), null);
+// Every listed game has its page, and every game with daily boards can be scored by the server.
+require('../public/games.js');
+const fs = require('fs'), path = require('path'), scorers = require('../api/_games');
+for (const [id, game] of Object.entries(GAMES)) {
+  assert(/^[a-z]{2,20}$/.test(id) && game.name && Number.isInteger(game.plays), id + ': check its entry in games.js');
+  assert(fs.existsSync(path.join(__dirname, '../public', game.path, 'index.html')), id + ': no page at ' + game.path);
+  if (Object.keys(game.levels).length) assert(scorers[id]?.score && scorers[id].incomplete, id + ': add api/_games/' + id + '.js');
+}
 console.log('ok');
 
 // Sets, the extra library and the missed-part review.

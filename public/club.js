@@ -1,0 +1,34 @@
+// What every game shares: a random ID and name for this browser, play counts and the daily boards.
+(function () {
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const keep = w => { try { localStorage.setItem('qpc-community', JSON.stringify(w)); } catch {} };
+  function who() {
+    const w = read('qpc-community');
+    if (!w.me && crypto.randomUUID) { w.me = crypto.randomUUID(); keep(w); }
+    return w;
+  }
+  // The name the player picked. Older Human Photocopier players have it in the game's own data.
+  const chosen = () => who().nick || read('photocopier').name || '';
+  const post = data => fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: chosen() }) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  async function count(action, game, play) {
+    if (!who().me) return null;
+    const out = await post({ action, game, play });
+    if (out) keep({ ...who(), shown: out.you });
+    return out; // { plays, you }
+  }
+  window.Club = {
+    chosen,
+    placeholder: () => who().shown || 'Your nickname',
+    name: () => chosen() || who().shown || 'Guest',
+    rename: nick => keep({ ...who(), nick }),
+    saveName: () => post({ action: 'player' }),
+    visit: game => count('visit', game),
+    // Call when a game starts. `play` identifies this one game, so a reload is not counted twice.
+    played: (game, play) => count('play', game, play),
+    // Today's result. The server scores `data` itself with api/_games/<game>.js. Returns { rank, of }.
+    score: (game, day, level, data) => who().me ? post({ ...data, action: 'score', game, day, level }) : Promise.resolve(null),
+    board: (game, day) => fetch(`/api/community/?me=${who().me}&game=${game}&day=${day}`).then(r => r.ok ? r.json() : null)
+      .then(d => d?.scores || null).catch(() => null)
+  };
+})();

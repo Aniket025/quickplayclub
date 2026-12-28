@@ -17,7 +17,7 @@ async function send(data) {
   return (await r?.json().catch(() => null))?.error || 'Could not reach us. Check your connection and try again.';
 }
 const today = new Date().toLocaleDateString('en-CA');
-const load = () => fetch(`/api/community/?me=${mine.me}&day=${today}`).then(r => r.ok ? r.json() : null).catch(() => null);
+const load = () => fetch(`/api/community/?me=${mine.me}&day=${today}${game ? '&game=' + game : ''}`).then(r => r.ok ? r.json() : null).catch(() => null);
 
 function row(list, place, name, note, value, me) {
   const li = el('li', me ? 'rank me' : 'rank'), mid = el('span', '', name);
@@ -27,32 +27,48 @@ function row(list, place, name, note, value, me) {
 }
 const note = (list, message) => list.replaceChildren(el('li', 'rank', message));
 
-let data, shown = 'medium';
+// The daily board on show. A game appears here once games.js gives it levels.
+let data, game, shown;
+const boardGames = () => Object.keys(GAMES).filter(g => Object.keys(GAMES[g].levels).length);
+function pick(id) {
+  game = id;
+  const levels = Object.keys(GAMES[game].levels);
+  shown = levels[Math.floor(levels.length / 2)]; // the middle level
+  const button = (key, value, label) => { const b = el('button', 'vote', label); b.dataset[key] = value; b.setAttribute('aria-pressed', value === game); return b; };
+  $('which').hidden = boardGames().length < 2;
+  $('which').replaceChildren(...boardGames().flatMap(g => [button('game', g, GAMES[g].name), ' ']));
+  $('levels').replaceChildren(...levels.flatMap(l => [button('level', l, GAMES[game].levels[l]), ' ']));
+  $('boardName').textContent = GAMES[game].name;
+  $('boardPlay').href = GAMES[game].path;
+}
 function scores() {
   const board = data?.scores?.[shown];
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === shown));
   if (!board) return note($('scores'), 'The board could not be loaded. Try again soon.');
   $('scores').replaceChildren();
-  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, '5 shapes', r.score.toFixed(1) + '%', r.me));
+  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, GAMES[game].note, r.score.toFixed(1) + '%', r.me));
   if (!board.top.length) note($('scores'), 'Nobody yet today. Be the first.');
 }
 async function boards() {
   data = await load();
   scores();
   $('builders').replaceChildren();
-  row($('builders'), 0, 'Quick Play Club team', 'Human Photocopier', '1 game');
+  const games = Object.values(GAMES), only = games.length === 1 ? games[0].name : 'All games';
+  row($('builders'), 0, 'Quick Play Club team', only, games.length === 1 ? '1 game' : games.length + ' games');
   if (!data) return note($('players'), 'The board could not be loaded. Try again soon.');
   const box = $('nick').elements.nick;
   box.value = mine.nick || ''; box.placeholder = data.you;
   data.builders.forEach((b, i) => row($('builders'), i + 1, b.name, b.credit || 'Joined the builders', ''));
   $('players').replaceChildren();
-  data.players.forEach((p, i) => row($('players'), i, p.me ? p.nick + ' (you)' : p.nick, 'Human Photocopier', p.played + ' played', p.me));
+  data.players.forEach((p, i) => row($('players'), i, p.me ? p.nick + ' (you)' : p.nick, only, p.played + ' played', p.me));
   if (!data.players.length) note($('players'), 'Nobody yet. Be the first.');
 }
 if ($('players')) {
   save();
+  pick(boardGames()[0]);
   boards();
   $('levels').onclick = e => { if (e.target.dataset.level) { shown = e.target.dataset.level; scores(); } };
+  $('which').onclick = e => { if (e.target.dataset.game) { pick(e.target.dataset.game); data = null; boards(); } };
   $('nick').onsubmit = async e => {
     e.preventDefault();
     const nick = e.target.elements.nick.value.trim().slice(0, 12);

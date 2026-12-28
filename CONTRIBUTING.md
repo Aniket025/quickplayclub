@@ -1,0 +1,39 @@
+# Contributing
+
+## How changes get in
+1. Fork the repository (or branch, if you have been invited).
+2. Make your change on a new branch. Never push to `main`: it publishes the site.
+3. Run `npm test` and try it with `node dev.js`, on a phone-sized window.
+4. Open a pull request saying what it does and how you tried it. The owner reviews and merges.
+
+## Add a game
+Say the game is called `ten` (lowercase letters only).
+
+1. **Page:** `public/ten/index.html` and its scripts. Link `/site.css` for the shared look if you like.
+2. **List it** in `public/games.js`:
+   ```js
+   ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
+   ```
+3. **Homepage:** add its card in `public/index.html`. For a play count, put `<span data-plays="ten" hidden></span>` in the card.
+4. **Count plays:** load `/club.js` in your page and call `Club.played('ten', playId)` when a game starts. `playId` is 5 to 40 characters of `a-z 0-9 : -`, different for each game played.
+
+### Daily leaderboard (optional)
+1. Give the game levels in `games.js`, for example `levels: { normal: 'Normal' }`, and a `note` to show under names.
+2. Add `api/_games/ten.js` and list it in `api/_games/index.js`:
+   ```js
+   module.exports = {
+     incomplete: 'Finish the round to get on the board.',
+     // `data` is what the page sent. Work out the score here; return null if it is not complete or valid.
+     score(day, level, data) { return null; }
+   };
+   ```
+3. When a round ends, call `Club.score('ten', day, level, data)`. It returns `{ rank, of }`.
+
+Higher scores rank first. The first result per browser per day counts. Send what the player did, not a finished score.
+
+## Rules
+- No outside scripts, fonts, images or trackers. The site's security policy blocks them.
+- No build step, and no new packages without asking first.
+- Never commit passwords, keys, `.env` files or anything about real people.
+- If your game sends or keeps anything new about players, say so in the pull request and update `public/privacy/`.
+- Use only art, names and music you made or have the right to use.

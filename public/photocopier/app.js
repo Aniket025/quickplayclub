@@ -114,39 +114,26 @@ function learn(next) {
 }
 
 // ---------- you, as others see you ----------
-// A random number stands for this browser. The server gives it a random name, which the player can change.
-function who() {
-  let w = {}; try { w = JSON.parse(localStorage.getItem('qpc-community')) || {}; } catch {}
-  if (!w.me && crypto.randomUUID) { w.me = crypto.randomUUID(); keepWho(w); }
-  return w;
-}
-const keepWho = w => { try { localStorage.setItem('qpc-community', JSON.stringify(w)); } catch {} };
-const chosenName = () => who().nick || load().name;
-const myName = () => chosenName() || who().shown || 'Guest';
-const post = data => fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: data.nick ?? chosenName() }) })
-  .then(r => r.ok ? r.json() : null).catch(() => null);
+// The ID, name, play count and boards are shared by all games: see /club.js.
 // Keeps the typed name in this browser and, once typing stops, on the board.
 function nameBox() {
   const box = $('name');
-  box.value = chosenName(); box.placeholder = who().shown || 'Your nickname';
-  box.oninput = () => { const d = load(), name = cleanName(box.value); d.name = name; save(d); keepWho({ ...who(), nick: name }); };
-  box.onchange = () => post({ action: 'player' });
+  box.value = Club.chosen(); box.placeholder = Club.placeholder();
+  box.oninput = () => { const d = load(), name = cleanName(box.value); d.name = name; save(d); Club.rename(name); };
+  box.onchange = () => Club.saveName();
 }
 
 // ---------- play count and public board ----------
 let playCount = 0;
 async function tell(action, play) {
-  if (!who().me) return;
-  const out = await post({ action, game: 'photocopier', play });
-  if (!out) return;
-  keepWho({ ...who(), shown: out.you });
-  playCount = out.plays; showPlays();
+  const out = await (action === 'play' ? Club.played('photocopier', play) : Club.visit('photocopier'));
+  if (out) { playCount = out.plays; showPlays(); }
 }
 // Today's finished set goes on the public board; the server works out the score from the drawings.
 async function submit(day, lv) {
   const run = load().runs[day]?.[lv];
-  if (!run || run.board || day !== today() || run.rounds?.length !== Game.SET || !who().me) return;
-  const out = await post({ action: 'score', day, level: lv, rounds: run.rounds.map(r => r.strokes) });
+  if (!run || run.board || day !== today() || run.rounds?.length !== Game.SET) return;
+  const out = await Club.score('photocopier', day, lv, { rounds: run.rounds.map(r => r.strokes) });
   if (!out) return;
   const d = load(); d.runs[day][lv].board = { rank: out.rank, of: out.of }; save(d);
   showRank(day, lv);
@@ -154,7 +141,7 @@ async function submit(day, lv) {
 function showRank(day, lv) {
   const spot = $('rank'), run = load().runs[day]?.[lv];
   if (!spot || !run) return;
-  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on today’s board as ${myName()}`
+  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on today’s board as ${Club.name()}`
     : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on today’s board.' : day === today() ? 'Adding you to today’s board…' : '';
 }
 // At most 200 points per line, so the server scores exactly what was scored here.
@@ -167,7 +154,7 @@ function home() {
   const d = load(), day = today(), runs = d.runs[day] || {}, mine = runs[level], h = played(d, level);
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
   const more = usedUp(level) ? '<p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p>' : '<button class="q" data-do="more">Play 5 more shapes</button>';
-  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${esc(myName())}</span><span>›</span></button>${allGames}</div>
+  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${esc(Club.name())}</span><span>›</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
     <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
     ${chips()}
@@ -419,10 +406,10 @@ function friends() {
 const entry = (i, name, score, me) => `<div class="li ${me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(name)}</span><span>${pct(score)}</span></div>`;
 async function everyone(day, lv) {
   await submit(day, lv);
-  const data = await fetch(`/api/community/?me=${who().me}&day=${day}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const boards = await Club.board('photocopier', day);
   const spot = $('everyone');
   if (!spot || lv !== level) return;
-  const board = data?.scores?.[lv];
+  const board = boards?.[lv];
   if (!board) return void (spot.innerHTML = '<p class="soft">The board could not be loaded.</p>');
   spot.innerHTML = (board.top.map((r, i) => entry(i, r.me ? `${r.nick} (you)` : r.nick, r.score, r.me)).join('') || '<p class="soft">Nobody yet. Be the first.</p>')
     + (board.rank > 20 ? `<p class="soft">You are #${board.rank} of ${board.of}.</p>` : '');

@@ -1,18 +1,24 @@
 # Quick Play Club
 
-Small games at quickplayclub.com. Only `public/` is published; no build step.
+Small games at [quickplayclub.com](https://quickplayclub.com). Plain HTML, CSS and JavaScript with no build step, a few server functions in `api/`, and a Postgres database (Neon), all on Vercel.
+
+**A push or merge to `main` publishes the site at once.**
 
 | Path | What |
 |---|---|
-| `public/` | Homepage |
-| `public/photocopier/` | Human Photocopier |
-| `test/` | Game rule checks: `node test/test.js` |
+| `public/` | Everything the browser gets: homepage, leaderboards, vote, build, privacy |
+| `public/games.js` | The list of games, read by the pages and the server |
+| `public/club.js` | Shared by all games: player ID and name, play counts, daily boards |
+| `public/<game>/` | One folder per game |
+| `api/community.js` | Server: boards, votes, forms |
+| `api/_games/` | One file per game that scores results for its board |
+| `review.js`, `review/` | The owner's review tool; runs only on the owner's computer |
+| `test/` | `npm test` |
 
-Players are guests: everything is saved in their browser. No accounts, tracking or server yet.
-Never commit secrets or customer data.
+To add a game or change one, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Local preview with the database
-`npm install`, `vercel env pull .env.local`, then `npm run dev`. The preview uses the `dev` schema, so it does not touch live data.
-
-## Reviewing what people send
-`npm run review`, then open http://localhost:4180. It runs only on your Mac and reads the **live** entries. It is deliberately not part of the website.
+## Run it on your computer
+```bash
+node dev.js
+```
+Then open http://localhost:4175. Games work without any setup. Play counts, boards and forms need the database, which is private to the owner.
