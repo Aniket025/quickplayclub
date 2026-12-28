@@ -134,7 +134,8 @@ function review(ball, label, record, next, nextLabel, balls, calls, i) {
       if (!opened) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    buttons.forEach(b => b.onpointerdown = b.onclick = () => {
+    // On click only: acting on touch-down let the same tap also press "Next ball" and skip the answer.
+    buttons.forEach(b => b.onclick = () => {
       if (opened) finish([Number(b.dataset.call), Math.min(Math.round(performance.now() - opened), LIMIT)]);
     });
   };
