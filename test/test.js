@@ -81,7 +81,8 @@ for (let i = 0; i < 10626; i++) {
   }
   const score = () => scorers.recall.score(day, 'daily', { rounds });
   assert.strictEqual(score(), 100);
-  rounds[0][0] = Recall.palette.find(color => color !== rounds[0][0]);
+  const answer = rounds[0][0];
+  rounds[0][0] = Recall.palette.find(color => !Recall.credit(color, answer));
   assert.strictEqual(score(), Math.round(1000 * (1 - 1 / rounds.flat().length)) / 10);
   rounds[0][0] = 'invalid';
   assert.strictEqual(score(), null);
@@ -99,7 +100,16 @@ for (const color of Recall.palette) {
 }
 
 const perfect = recallLogos.map(logo => logo.answers);
-const missed = perfect.map(row => row.map(answer => answer === 'Red' ? 'Blue' : 'Red'));
+const missed = perfect.map(row => row.map(answer => Recall.palette.find(color => !Recall.credit(color, answer))));
+// Close colors earn half marks, both ways round; far ones earn nothing.
+assert.strictEqual(Recall.credit('Orange', 'Red'), 0.5);
+assert.strictEqual(Recall.credit('Red', 'Orange'), 0.5);
+assert.strictEqual(Recall.credit('Green', 'Red'), 0);
+assert.strictEqual(Recall.credit('White', 'Black'), 0);
+const nearly = perfect.map(row => [...row]);
+const part = nearly.flat().length;
+nearly[0][0] = Recall.palette.find(color => Recall.credit(color, perfect[0][0]) === 0.5) || nearly[0][0];
+if (nearly[0][0] !== perfect[0][0]) assert.strictEqual(scorers.recall.score(recallDay, 'daily', { rounds: nearly }), Math.round(1000 * (part - 0.5) / part) / 10);
 const hintedScore = (rounds, hints) => scorers.recall.score(recallDay, 'daily', { rounds, hints });
 assert.strictEqual(hintedScore(perfect, 1), 95);
 assert.strictEqual(hintedScore(perfect, 3), 85);

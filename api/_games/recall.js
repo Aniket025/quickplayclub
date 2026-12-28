@@ -1,5 +1,5 @@
 require('../../public/recall/game.js');
-const { palette, hintCost } = globalThis.Recall;
+const { palette, hintCost, credit } = globalThis.Recall;
 
 const circle = (x, y, r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 
@@ -239,7 +239,7 @@ function score(day, level, { rounds, hints = 0 }) {
     if (!Array.isArray(picks) || picks.length !== logo.answers.length) return null;
     for (const [j, answer] of logo.answers.entries()) {
       if (!palette.includes(picks[j])) return null;
-      if (answer === picks[j]) hits++;
+      hits += credit(picks[j], answer);
       total++;
     }
   }

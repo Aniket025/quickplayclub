@@ -102,7 +102,7 @@ function play() {
   $('progress').textContent = `Logo ${index + 1} of 3`;
   const picks = logo.paths.map((_, i) => Recall.palette.includes(state.draft?.[i]) ? state.draft[i] : null);
   let selected = Recall.palette[0];
-  screen(logo.name, 'Pick a color, then tap a part to paint it.', 'Lock in', () => request('lock'));
+  screen(logo.name, 'Pick a color, then tap a part to paint it. Close colors earn half marks.', 'Lock in', () => request('lock'));
 
   async function request(kind) {
     if (today() !== day) return location.reload();
@@ -183,9 +183,11 @@ function comparison(i) {
 function reveal() {
   const i = state.rounds.length - 1;
   const logo = logos[i];
-  const hits = logo.answers.filter((color, j) => state.rounds[i][j] === color).length;
+  const marks = logo.answers.map((color, j) => Recall.credit(state.rounds[i][j], color));
+  const hits = marks.filter(mark => mark === 1).length;
+  const near = marks.filter(mark => mark === 0.5).length;
   $('progress').textContent = `Logo ${i + 1} of 3`;
-  screen(logo.name, `${hits} of ${logo.answers.length} correct`, i === 2 ? 'See my score' : 'Next logo', () => {
+  screen(logo.name, `${hits} of ${logo.answers.length} correct${near ? ` · ${near} close (half marks)` : ''}`, i === 2 ? 'See my score' : 'Next logo', () => {
     state.reveal = false;
     save();
     if (i === 2) results();

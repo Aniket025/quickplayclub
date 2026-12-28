@@ -33,7 +33,9 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 
 | | Game | What you do |
 |---|---|---|
-| <a href="https://quickplayclub.com/photocopier/"><img src="docs/game.png" alt="Human Photocopier" width="90"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** · live | See a shape, then draw it from memory |
+| <a href="https://quickplayclub.com/photocopier/"><img src="docs/photocopier.png" alt="Human Photocopier" width="120"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** | See a shape, then draw it from memory. New shapes daily, three levels |
+| <a href="https://quickplayclub.com/umpire/"><img src="docs/umpire.png" alt="Third Umpire" width="120"></a> | **[Third Umpire](https://quickplayclub.com/umpire/)** | Call 10 tight cricket moments: judge them, or guess what happens next |
+| <a href="https://quickplayclub.com/recall/"><img src="docs/recall.png" alt="Logo Recall" width="120"></a> | **[Logo Recall](https://quickplayclub.com/recall/)** | Color 3 famous logos from memory. Close colors earn half marks. By [flingo777](https://github.com/flingo777) |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
@@ -97,12 +99,12 @@ flowchart LR
 public/            what the browser gets
   games.js         the list of games
   club.js          shared: player name, play counts, daily boards
-  photocopier/     one folder per game
+  photocopier/     one folder per game (also umpire/, recall/)
 api/               server code and per-game scoring
 test/              game checks
 ```
 
-Scores on the public boards are worked out on the server from what you drew, so a typed-in number is never trusted. More detail is in [ARCHITECTURE.md](ARCHITECTURE.md).
+Scores on the public boards are worked out on the server from what you did in the game, so a typed-in number is never trusted. More detail is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Contributor access
 
@@ -138,7 +140,7 @@ Ideas being considered. [Vote for the one you want](https://quickplayclub.com/vo
 
 ## Licence
 
-No open-source licence has been chosen yet, so all rights are reserved. You are welcome to read the code and send pull requests. Please ask before using it elsewhere.
+No open-source licence has been chosen yet, so all rights are reserved. You are welcome to read the code and send pull requests. Please ask before using it elsewhere. Brand names and logos in Logo Recall belong to their owners.
 
 ---
 
