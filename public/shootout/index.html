@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shootout · Quick Play Club</title>
-<meta name="description" content="Five penalties a day. Pick your spot and beat the keeper.">
+<meta name="description" content="Five penalties a day. Aim, power up and beat the keeper.">
 <meta name="theme-color" content="#120d26">
 <link rel="icon" href="/art/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/art/logo-180.png">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/quickgame.css">
+<link rel="stylesheet" href="style.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -18,9 +19,14 @@
   <a class="games" href="/">🎮 All games</a>
 </div></nav>
 <main class="wrap">
-  <h1>Shootout</h1>
-  <p class="soft" id="progress"></p>
-  <section class="panel" id="panel"></section>
+  <h1 class="sr">Shootout</h1>
+  <div id="game">
+    <div class="hud"><b id="mode">Shootout</b><ol id="pips" aria-label="Your five kicks"></ol><span><b id="points">0</b> pts</span>
+      <button id="sound" type="button" aria-label="Sound"></button></div>
+    <canvas id="pitch" tabindex="0" aria-label="Penalty kick. Press and hold on the goal, then release to shoot. With a keyboard, aim with the arrows and hold space."></canvas>
+    <p class="soft" id="say" role="status"></p>
+  </div>
+  <section class="panel" id="panel" hidden></section>
   <a class="board-link" href="/leaderboards/?game=shootout">Today’s leaderboard →</a>
 </main>
 <script src="/games.js"></script>
