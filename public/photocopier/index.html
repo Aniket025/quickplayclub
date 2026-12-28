@@ -4,61 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Human Photocopier · Quick Play Club</title>
+<meta name="theme-color" content="#120d26">
 <meta name="description" content="Draw a shape twice from memory. How alike are your two copies?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
 <style>
-  :root{--bg:#f6f4ee;--card:#fff;--ink:#17161a;--soft:#6b6872;--line:#e4e0d6;--accent:#ffd23f}
-  @media (prefers-color-scheme:dark){:root{--bg:#141318;--card:#1f1e25;--ink:#f4f2ee;--soft:#a9a6b2;--line:#35333e}}
+  :root{--bg:#120d26;--card:#1d1640;--ink:#fff;--soft:#bdb6e0;--line:#ffffff1f;--accent:#ffd23f;--pink:#ff4f8b;--cyan:#33e1ed;--violet:#8b5cf6;--green:#3ddc84}
   *{box-sizing:border-box}
-  body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none;text-align:center}
+  html{background:var(--bg)}
+  body{margin:0;font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;text-align:center;
+    background:radial-gradient(520px 340px at 0% 0%,#8b5cf655,transparent 70%),radial-gradient(460px 340px at 100% 30%,#ff4f8b33,transparent 70%),radial-gradient(500px 360px at 30% 100%,#33e1ed22,transparent 70%),var(--bg);background-attachment:fixed}
   #app{max-width:440px;height:100dvh;margin:0 auto;display:flex;flex-direction:column}
   header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:8px 8px 0}
-  header b{font-size:15px}
-  header button{background:none;min-height:44px;font-size:20px;color:var(--soft);padding:0}
-  main{flex:1;overflow:auto;padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px}
-  main>*{flex:none}
-  h1{font-size:24px;line-height:1.2;margin:0}
+  header b{font-size:16px;font-weight:900;letter-spacing:.01em}
+  header button{background:#ffffff14;min-height:40px;width:40px;margin:auto;font-size:18px;color:var(--ink);padding:0;box-shadow:none}
+  main{flex:1;overflow:auto;padding:10px 20px 18px;display:flex;flex-direction:column;gap:11px}
+  main>*{flex:none;animation:rise .35s both}
+  main>.board{animation-name:fade}
+  @keyframes rise{from{opacity:0;translate:0 14px}}
+  @keyframes fade{from{opacity:0}}
+  h1{font-size:28px;line-height:1.15;margin:0;font-weight:900;letter-spacing:-.02em}
   p{margin:0}
+  main a{color:inherit}
   .soft{color:var(--soft);font-size:14px}
-  .big{font-size:58px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  .emoji{font-size:56px}
+  .big{font-size:66px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--accent),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}
+  @keyframes pop{from{opacity:0;scale:.6}}
+  .emoji{font-size:64px;animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{translate:0 -10px;rotate:6deg}}
   .push{margin-top:auto}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;font-size:14px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 15px;text-align:left;font-size:14px}
   .center{text-align:center}
-  .board{width:min(100%,46dvh);aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+  .board{width:min(100%,46dvh);aspect-ratio:1;margin:0 auto;background:#fff;border:4px solid #ffffff26;border-radius:26px;overflow:hidden;position:relative;color:#17161a;box-shadow:0 18px 40px #0006}
   .board.small{width:min(100%,22dvh)}
-  .board.live{border-color:var(--accent);box-shadow:0 0 0 4px rgb(255 210 63/.35)}
+  .board.live{border-color:var(--accent);animation:glow 1.6s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 3px #ffd23f33,0 0 24px #ffd23f55}50%{box-shadow:0 0 0 7px #ffd23f22,0 0 44px #ffd23f88}}
   .board.live canvas{touch-action:none;cursor:crosshair}
   canvas{display:block;width:100%;height:100%}
-  .board span{position:absolute;inset:0;display:grid;place-items:center;color:#a5a2ac;pointer-events:none;padding:24px}
-  button{font:inherit;font-weight:700;min-height:48px;border-radius:999px;border:0;background:var(--accent);color:#17161a;cursor:pointer;padding:8px 16px}
-  button.q{background:transparent;color:var(--ink);border:2px solid var(--line)}
-  button.link{background:none;min-height:32px;font-weight:500;text-decoration:underline;color:var(--soft);font-size:14px}
-  button:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-  input{font:inherit;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
-  input.code,.code{font:800 28px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;-webkit-user-select:all;user-select:all}
-  .row,.stats,.dots,.levels{display:flex;gap:6px}
-  .levels button{flex:1;border-radius:12px;background:var(--card);color:var(--ink);border:2px solid var(--line);line-height:1.2;font-size:15px}
-  .levels button small{display:block;font-weight:400;font-size:11px}
-  .levels button.on{background:var(--accent);color:#17161a;border-color:#17161a}
-  .stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:12px;color:var(--soft)}
-  .stats b{display:block;font-size:19px;color:var(--ink)}
-  .li{display:flex;justify-content:space-between;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:400;min-height:44px}
-  .li.me{border:2px solid var(--accent);font-weight:700}
-  .bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:6px}
-  .bars i{flex:1;background:var(--accent);border-radius:5px 5px 0 0}
+  .board span{position:absolute;inset:0;display:grid;place-items:center;color:#9b95b5;font-weight:700;pointer-events:none;padding:24px}
+  button{font:inherit;font-weight:900;min-height:50px;border-radius:999px;border:0;background:var(--accent);color:#120d26;cursor:pointer;padding:8px 16px;box-shadow:0 5px 0 #b98f12;transition:transform .12s,box-shadow .12s}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #b98f12}
+  button.q{background:#ffffff0f;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+  button.link{background:none;box-shadow:none;min-height:32px;font-weight:600;text-decoration:underline;color:var(--soft);font-size:14px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  input{font:inherit;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
+  input.code,.code{font:900 30px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;-webkit-user-select:all;user-select:all;color:var(--accent)}
+  .row,.stats,.dots,.levels{display:flex;gap:8px}
+  .levels button{--c:var(--accent);flex:1;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);line-height:1.2;font-size:16px;padding:10px 4px}
+  .levels button[data-level=easy]{--c:var(--green)}
+  .levels button[data-level=hard]{--c:var(--pink)}
+  .levels button::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--c);margin:0 auto 5px}
+  .levels button small{display:block;font-weight:600;font-size:11px;opacity:.75}
+  .levels button.on{background:var(--c);color:#120d26;box-shadow:0 5px 0 color-mix(in srgb,var(--c),#000 35%)}
+  .levels button.on::before{background:#120d26}
+  .stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 2px;font-size:12px;color:var(--soft)}
+  .stats b{display:block;font-size:21px;color:var(--ink)}
+  .li{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);color:var(--ink);border-radius:16px;padding:11px 15px;font-weight:600;min-height:46px;box-shadow:inset 0 0 0 1px var(--line)}
+  .li:active{transform:none;box-shadow:inset 0 0 0 1px var(--line)}
+  .li.me{box-shadow:inset 0 0 0 2px var(--accent);background:#ffd23f1c;font-weight:900}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:84px;margin-top:8px}
+  .bars i{flex:1;background:linear-gradient(var(--pink),var(--violet));border-radius:7px 7px 2px 2px}
   .bars i.none{background:var(--line)}
-  .dots i{flex:1;height:5px;border-radius:9px;background:var(--line)}
-  .dots i.on{background:var(--accent)}
-  .key i{display:inline-block;width:14px;height:4px;border-radius:4px;vertical-align:middle;margin:0 6px 0 12px}
-  nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;background:none;color:var(--soft);border-radius:0;font-size:12px;font-weight:500;line-height:1.3}
-  nav button.on{color:var(--ink);font-weight:700}
-  dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:24px;max-width:320px;text-align:center}
-  dialog::backdrop{background:rgb(0 0 0/.55)}
-  dialog button{width:100%;margin-top:10px}
-  main a{color:inherit}
+  .dots i{flex:1;height:7px;border-radius:9px;background:#ffffff1c}
+  .dots i.on{background:linear-gradient(90deg,var(--accent),var(--pink))}
+  .key i{display:inline-block;width:16px;height:5px;border-radius:4px;vertical-align:middle;margin:0 6px 0 12px}
+  nav{display:flex;border-top:1px solid var(--line);background:#1a1338e6;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;box-shadow:none;color:var(--soft);border-radius:0;font-size:12px;font-weight:600;line-height:1.35}
+  nav button:active{box-shadow:none;transform:none}
+  nav button.on{color:var(--accent);font-weight:900;background:#ffd23f14}
+  dialog{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:26px;max-width:320px;text-align:center}
+  dialog::backdrop{background:#070413cc}
+  dialog button{width:100%;margin-top:13px}
   [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
