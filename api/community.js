@@ -1,9 +1,9 @@
 const { handler, allow, body, text } = require('./_db');
 
 const IDEAS = ['pakka', 'ten', 'blink'];
-// Each game's visit count starts here (owner's choice); every real opening is added on top.
+// Each game's play count starts here (owner's choice); every game played is added on top.
 const START = { photocopier: 25 };
-const visitors = async (q, game) => START[game] + (await q(`select coalesce(sum(opens), 0)::int as n from $S.visits where game = $1`, [game]))[0].n;
+const plays = async (q, game) => START[game] + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;
 const id = v => /^[a-z0-9-]{16,40}$/.test(v) ? v : '';
 const nickname = v => text(v, 40).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
 const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, '')));
@@ -11,15 +11,15 @@ const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$
 module.exports = handler(async (req, res, q) => {
   if (req.method === 'GET') {
     const me = id(new URL(req.url, 'http://x').searchParams.get('me') || '');
-    const [players, builders, votes, requests, seen] = await Promise.all([
+    const [players, builders, votes, requests, count] = await Promise.all([
       q(`select id = $1 as me, nick, played from $S.players where not hidden order by played desc, updated limit 50`, [me]),
       // Contact details and IDs stay private; only the credited name and work are public.
       q(`select name, credit from $S.builders where status = 'approved' order by created limit 100`),
       q(`select idea, count(*)::int as n, bool_or(voter = $1) as mine from $S.votes group by idea`, [me]),
       q(`select id, title, how from $S.requests where status = 'approved' order by created limit 30`),
-      visitors(q, 'photocopier'),
+      plays(q, 'photocopier'),
     ]);
-    return res.status(200).json({ players, builders, votes, requests, visitors: { photocopier: seen } });
+    return res.status(200).json({ players, builders, votes, requests, plays: { photocopier: count } });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req);
@@ -28,12 +28,17 @@ module.exports = handler(async (req, res, q) => {
   const busy = () => res.status(429).json({ error: 'Too many tries. Please come back later.' });
   const done = () => res.status(200).json({ ok: true });
 
-  if (b.action === 'visit') {
-    const me = id(b.me), game = String(b.game);
+  if (b.action === 'visit' || b.action === 'play') {
+    const me = id(b.me), game = String(b.game), play = String(b.play ?? '');
     if (!me || !Object.hasOwn(START, game)) return bad('Unknown visit.');
-    // Every opening counts. A flood from one address stops adding but still gets the number.
-    if (await allow(q, req, 'visit', 60)) await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict (game, visitor) do update set opens = $S.visits.opens + 1`, [game, me]);
-    return res.status(200).json({ visitors: await visitors(q, game) });
+    if (b.action === 'play' && !/^[a-z0-9:-]{5,40}$/.test(play)) return bad('Unknown game.');
+    // A flood from one address stops adding but still gets the number.
+    if (await allow(q, req, b.action, 60)) {
+      // Visits are only for the owner's review; the public number is games played.
+      if (b.action === 'visit') await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict (game, visitor) do update set opens = $S.visits.opens + 1`, [game, me]);
+      else await q(`insert into $S.plays (game, visitor, play) values ($1, $2, $3) on conflict do nothing`, [game, me, play]);
+    }
+    return res.status(200).json({ plays: await plays(q, game) });
   }
   if (b.action === 'vote') {
     const me = id(b.me), idea = String(b.idea);

@@ -20,7 +20,8 @@ const api = handler(async (req, res, q) => {
   ]);
   // Real figures, without the starting number shown on the site.
   const visits = await q(`select game, count(*)::int as people, sum(opens)::int as opens from $S.visits group by game`);
-  res.status(200).json({ requests, builders, players, visits });
+  const plays = await q(`select game, count(*)::int as plays, count(distinct visitor)::int as players from $S.plays group by game`);
+  res.status(200).json({ requests, builders, players, visits, plays });
 });
 
 const files = { '/': ['review/index.html', 'text/html'], '/admin.js': ['review/admin.js', 'text/javascript'], '/site.css': ['public/site.css', 'text/css'] };

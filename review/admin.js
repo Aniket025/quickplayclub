@@ -7,6 +7,7 @@ async function call(data = {}) {
   $('error').textContent = out.error || '';
   if (!r.ok) return;
   $('visits').textContent = 'Real traffic: ' + (out.visits.map(v => `${v.game}: ${v.people} unique visitors, ${v.opens} visits`).join(', ') || 'none yet');
+  $('visits').textContent += ' · Games played: ' + (out.plays.map(p => `${p.game}: ${p.plays} by ${p.players} people`).join(', ') || 'none yet');
   list('requests', out.requests, x => [`${x.title} (${x.status})`, `${x.how} · From: ${x.who || 'no name'} · ${x.contact}`], x => [
     ['Approve', { action: 'request', id: x.id, status: 'approved' }], ['Reject', { action: 'request', id: x.id, status: 'rejected' }], ['Delete', { action: 'delete', table: 'requests', id: x.id }]]);
   list('builders', out.builders, x => [`${x.name} · ${x.handle} (${x.status})`, `Wants to ${x.kind}: ${x.about} ${x.link}${x.credit ? ' · Credit: ' + x.credit : ''}`], x => [

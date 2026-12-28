@@ -18,6 +18,8 @@ function db() {
       `create table if not exists $S.visits (game text not null, visitor text not null, at timestamptz not null default now(), primary key (game, visitor))`,
       // One row per browser (unique visitors); opens adds up every time it comes back.
       `alter table $S.visits add column if not exists opens int not null default 1`,
+      // One row per game played: a set of shapes, however many are drawn.
+      `create table if not exists $S.plays (game text not null, visitor text not null, play text not null, at timestamptz not null default now(), primary key (game, visitor, play))`,
       `create table if not exists $S.hits (who text not null, at timestamptz not null default now())`,
     ]) await q(sql);
   })().catch(e => { ready = null; throw e; });

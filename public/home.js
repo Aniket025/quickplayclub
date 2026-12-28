@@ -48,9 +48,9 @@ sticky.observe(document.querySelector('.band'));
 if (calm) { $('say').textContent = 'Draw it from memory'; $('shape').style.opacity = 0; $('score').textContent = '87.6%'; }
 else demo();
 
-// Visitor count for the live game; stays hidden if it cannot be loaded.
+// Play count for the live game; stays hidden if it cannot be loaded.
 fetch('/api/community/').then(r => r.ok ? r.json() : null).then(d => {
-  if (!d?.visitors) return;
-  $('visitors').textContent = `👀 ${d.visitors.photocopier} visits`;
-  $('visitors').hidden = false;
+  if (!d?.plays) return;
+  $('plays').textContent = `▶ ${d.plays.photocopier} plays`;
+  $('plays').hidden = false;
 }).catch(() => {});

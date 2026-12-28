@@ -1,4 +1,4 @@
-// Screens. Play is saved in this browser. Only a visit count is sent, plus the board entry if the player joins.
+// Screens. Play is saved in this browser. Only visit and play counts are sent, plus the board entry if the player joins.
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
@@ -113,18 +113,18 @@ function learn(next) {
   });
 }
 
-// ---------- visitors ----------
-// Counts this browser once, using the same random number as the leaderboard.
-let visitorCount = 0;
-function countVisit() {
+// ---------- play count ----------
+// Uses the same random number as the leaderboard. Opening the page is noted for the owner; playing is what's shown.
+let playCount = 0;
+function tell(action, play) {
   let who = {}; try { who = JSON.parse(localStorage.getItem('qpc-community')) || {}; } catch {}
   who.me ||= crypto.randomUUID?.();
   if (!who.me) return;
   try { localStorage.setItem('qpc-community', JSON.stringify(who)); } catch {}
-  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visit', game: 'photocopier', me: who.me }) })
-    .then(r => r.ok ? r.json() : null).then(d => { if (d) { visitorCount = d.visitors; showVisitors(); } }).catch(() => {});
+  fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, game: 'photocopier', me: who.me, play }) })
+    .then(r => r.ok ? r.json() : null).then(d => { if (d) { playCount = d.plays; showPlays(); } }).catch(() => {});
 }
-function showVisitors() { const spot = $('visitors'); if (spot && visitorCount) spot.textContent = `👀 ${visitorCount} visits`; }
+function showPlays() { const spot = $('plays'); if (spot && playCount) spot.textContent = `▶ ${playCount} plays`; }
 const allGames = '<a class="games" href="/">🎮 All games</a>';
 
 // ---------- home ----------
@@ -140,10 +140,10 @@ function home() {
       ? `<p class="soft">Today’s score</p><p class="big">${pct(mine.score)}</p><button data-do="see">See result and share</button>${more}`
       : `${board('small', '? ? ?')}<button data-do="play">${sofar ? `Continue · shape ${sofar + 1} of 5` : `Play today’s 5 · ${LEVELS[level].name}`}</button>`}
     <button class="link" data-do="code">Have a friend’s code?</button>
-    <p class="soft" id="visitors"></p>
+    <p class="soft" id="plays"></p>
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${before ? Math.round(before.score) + '%' : '–'}</b>last time</div><div><b>${h.length ? Math.round(Math.max(...h.map(r => r.score))) + '%' : '–'}</b>best</div></div>`,
     { tab: 'home', help: true });
-  showVisitors();
+  showPlays();
   on({
     level: el => { level = el.dataset.level; home(); },
     see: () => result(day, level),
@@ -220,6 +220,8 @@ function playSet(set) {
   const d = load(), from = d.next[set.level] || 0;
   set.shapes = set.daily ? Game.set(set.day, set.level) : Array.from({ length: Game.SET }, (_, i) => Game.pool(set.level, from + i));
   set.rounds = set.daily ? [...(d.progress[set.day]?.[set.level] || [])] : [];
+  // One game, one play: resuming or restarting the same set is not counted again.
+  if (!set.rounds.length) tell('play', set.daily ? `${set.day}:${set.level}` : `${today()}:${set.level}:x${from}`);
   round(set);
 }
 
@@ -417,6 +419,6 @@ function start() {
   }
   load().seen ? home() : welcome();
 }
-countVisit();
+tell('visit');
 addEventListener('hashchange', () => { if (location.hash && !inRound) start(); });
 start();
