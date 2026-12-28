@@ -17,5 +17,5 @@ button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
 .goal g,.goal .ball{transition:transform .45s ease-out}
 .meter{height:16px;border-radius:99px;margin-top:14px;position:relative;background:linear-gradient(90deg,#33e1ed,#3ddc84 45%,#ffd23f 75%,#ff4f6d)}
 .meter i{position:absolute;top:-4px;left:0;width:6px;height:24px;border-radius:4px;background:#fff;box-shadow:0 0 4px #000}
-@media (max-width:760px){nav .wrap{flex-wrap:nowrap;height:64px;padding:0}}
+@media (max-width:760px){nav .wrap{flex-wrap:nowrap;height:64px;padding:0}nav .wrap::after{display:none}}
 @media (max-width:410px){nav .wrap{width:calc(100% - 20px);gap:4px}.logo{font-size:15px;gap:6px}.games{font-size:14px;padding:0 10px}}

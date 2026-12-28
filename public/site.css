@@ -129,6 +129,7 @@
     .links a:not(.btn)[aria-current]{color:var(--yellow)}
     .links a:not(.btn):first-child{display:none}
     .links a.btn{order:1}
+    nav .wrap::after{content:'';order:1;flex-basis:100%} /* the page links always start their own row */
   }
 
 /* Continents and flags */
