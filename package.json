@@ -2,7 +2,7 @@
   "name": "quickplayclub",
   "private": true,
   "scripts": {
-    "dev": "node dev.js",
+    "dev": "node dev.js", "review": "node review.js",
     "test": "node test/test.js"
   },
   "dependencies": {
