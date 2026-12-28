@@ -1,27 +1,34 @@
 const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('en-CA');
 const day = today();
-const logos = Recall.daily(day);
-const lineup = logos.map(logo => logo.name).join('/');
+let logos, state;
 const key = 'qpc-recall';
-const state = restore();
-state.hints ??= 0;
 const canvas = $('canvas');
 const action = $('action');
 const palette = $('palette');
 
-function restore() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.day === day && saved.lineup === lineup && Array.isArray(saved.rounds) && saved.rounds.length <= logos.length &&
-        saved.rounds.every((row, i) => Array.isArray(row) && row.length === logos[i].paths.length &&
-          row.every(color => Recall.palette.includes(color)))) return saved;
-  } catch {}
-  return { day, lineup, rounds: [] };
+function save() {
+  const { draft, reveal, rounds } = state;
+  try { localStorage.setItem(key, JSON.stringify({ day, draft, reveal, index: rounds.length })); } catch {}
 }
 
-function save() {
-  try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+async function load() {
+  screen('Loading today’s logos…', '', 'Loading…', load);
+  action.disabled = true;
+  const run = await Club.recall(day, 'load');
+  if (!run) return screen('Couldn’t load today’s logos', 'Check your connection and try again.', 'Retry', load);
+  state = run;
+  logos = run.logos;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.day === day && saved.index === state.rounds.length) {
+      state.draft = saved.draft;
+      state.reveal = saved.reveal;
+    }
+  } catch {}
+  if (state.reveal && state.rounds.length) reveal();
+  else if (state.rounds.length === logos.length) results();
+  else play();
 }
 
 function artwork(logo, picks, paint) {
@@ -95,29 +102,41 @@ function play() {
   $('progress').textContent = `Logo ${index + 1} of 3`;
   const picks = logo.paths.map((_, i) => Recall.palette.includes(state.draft?.[i]) ? state.draft[i] : null);
   let selected = Recall.palette[0];
-  screen(logo.name, 'Pick a color, then tap a part to paint it.', 'Lock in', () => {
+  screen(logo.name, 'Pick a color, then tap a part to paint it.', 'Lock in', () => request('lock'));
+
+  async function request(kind) {
     if (today() !== day) return location.reload();
-    state.rounds.push(picks);
-    delete state.draft;
-    delete state.hint;
-    state.reveal = true;
+    action.disabled = true;
+    $('clue').disabled = true;
+    $('status').textContent = kind === 'hint' ? 'Getting colors…' : 'Checking colors…';
+    const run = await Club.recall(day, kind, { index, picks: kind === 'lock' ? picks : undefined });
+    $('clue').disabled = false;
+    if (!run) {
+      update();
+      $('status').textContent = 'Couldn’t connect. Please try again.';
+      return;
+    }
+    state = run;
+    logos = run.logos;
+    if (run.rounds.length > index) {
+      state.reveal = true;
+      save();
+      return reveal();
+    }
+    state.draft = picks;
     save();
-    reveal();
-  });
+    showColors();
+    update();
+  }
+
   function showColors() {
     $('clue').hidden = true;
-    $('clueColors').textContent = Recall.palette.filter(color => logo.answers.includes(color)).join(' · ');
+    $('clueColors').textContent = state.clue.join(' · ');
   }
   $('clue').textContent = `Show colors (−${Recall.hintCost} points)`;
   if (state.hint) showColors();
   else $('clue').hidden = false;
-  $('clue').onclick = () => {
-    if (state.hint) return;
-    state.hint = true;
-    state.hints++;
-    save();
-    showColors();
-  };
+  $('clue').onclick = () => request('hint');
 
   function update() {
     const left = picks.filter(color => !color).length;
@@ -126,7 +145,8 @@ function play() {
   }
   canvas.append(artwork(logo, picks, (path, i) => {
     if (today() !== day) return location.reload();
-    if (!state.draft && !index) Club.played('recall', day);
+    if ($('clue').disabled) return;
+    if (!picks.some(Boolean) && !index) Club.played('recall', day);
     picks[i] = selected;
     state.draft = picks;
     save();
@@ -178,10 +198,9 @@ function reveal() {
 let pending;
 function submit() {
   if (!pending && !state.rank) {
-    pending = Club.score('recall', day, 'daily', { rounds: state.rounds, hints: state.hints }).then(board => {
+    pending = Club.score('recall', day, 'daily', {}).then(board => {
       if (board?.rank && day === today()) {
         state.rank = `#${board.rank} of ${board.of} today`;
-        save();
       }
     });
   }
@@ -189,7 +208,7 @@ function submit() {
 }
 
 async function results() {
-  const percent = Recall.score(day, state.rounds, state.hints);
+  const percent = state.percent;
   const detail = state.hints
     ? `${state.hints} ${state.hints === 1 ? 'hint' : 'hints'} used · −${state.hints * Recall.hintCost} points`
     : 'Three new logos tomorrow.';
@@ -212,9 +231,7 @@ async function results() {
 }
 
 Club.visit('recall');
-if (state.reveal && state.rounds.length) reveal();
-else if (state.rounds.length === 3) results();
-else play();
+load();
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && today() !== day) location.reload();

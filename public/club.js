@@ -9,7 +9,7 @@
   }
   // The name the player picked. Older Human Photocopier players have it in the game's own data.
   const chosen = () => who().nick || read('photocopier').name || '';
-  const post = data => fetch('/api/community/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: chosen() }) })
+  const post = (data, url = '/api/community/') => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: chosen() }) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
   async function count(action, game, play) {
     if (!who().me) return null;
@@ -19,6 +19,7 @@
   }
   window.Club = {
     chosen,
+    recall: (day, action, data) => post({ ...data, day, action }, '/api/recall/'),
     placeholder: () => who().shown || 'Your nickname',
     name: () => chosen() || who().shown || 'Guest',
     rename: nick => keep({ ...who(), nick }),

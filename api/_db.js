@@ -20,6 +20,7 @@ function db() {
       `alter table $S.visits add column if not exists opens int not null default 1`,
       // One row per game played: a set of shapes, however many are drawn.
       `create table if not exists $S.plays (game text not null, visitor text not null, play text not null, at timestamptz not null default now(), primary key (game, visitor, play))`,
+      `create table if not exists $S.recall_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       // One score per browser, level and day: the first one counts.
       `create table if not exists $S.scores (day text not null, level text not null, visitor text not null, score real not null, at timestamptz not null default now(), primary key (day, level, visitor))`,
       `create table if not exists $S.hits (who text not null, at timestamptz not null default now())`,

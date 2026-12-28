@@ -70,7 +70,7 @@ const lastSeen = new Map();
 const lineups = new Set();
 for (let i = 0; i < 10626; i++) {
   const day = Game.isoDay(i);
-  const logos = Recall.daily(day);
+  const logos = scorers.recall.daily(day);
   lineups.add(logos.map(logo => logo.name).join('/'));
   const rounds = logos.map(logo => [...logo.answers]);
   for (const logo of logos) {
@@ -92,7 +92,7 @@ assert.strictEqual(lineups.size, 10626);
 assert.strictEqual(lastSeen.size, 66);
 
 const recallDay = Game.isoDay(0);
-const recallLogos = Recall.daily(recallDay);
+const recallLogos = scorers.recall.daily(recallDay);
 for (const color of Recall.palette) {
   const rounds = recallLogos.map(logo => logo.answers.map(() => color));
   assert.notStrictEqual(scorers.recall.score(recallDay, 'daily', { rounds }), null);
@@ -105,3 +105,27 @@ assert.strictEqual(hintedScore(perfect, 1), 95);
 assert.strictEqual(hintedScore(perfect, 3), 85);
 assert.strictEqual(hintedScore(missed, 3), 0);
 for (const hints of [-1, 0.5, 4, '1', null]) assert.strictEqual(hintedScore(perfect, hints), null);
+
+// A hint is charged once. Only locked answers may appear in the JSON response.
+const { advance, view } = scorers.recall;
+let run = { rounds: [], hints: 0, hint: false };
+const change = request => advance(recallLogos, run, request);
+const snapshot = () => JSON.parse(JSON.stringify(view(recallDay, run)));
+assert(snapshot().logos.every(logo => !('answers' in logo)));
+assert.strictEqual(change({ action: 'lock', index: 1, picks: perfect[1] }), null);
+assert.strictEqual(change({ action: 'lock', index: 0, picks: ['invalid'] }), null);
+const hint = { action: 'hint', index: 0 };
+run = change(hint);
+assert.strictEqual(change(hint), run);
+assert.strictEqual(run.hints, 1);
+assert.deepStrictEqual(snapshot().clue, Recall.palette.filter(color => perfect[0].includes(color)));
+assert(snapshot().logos.every(logo => !('answers' in logo)));
+for (const [index, picks] of perfect.entries()) {
+  run = change({ action: 'lock', index, picks, hints: 0, score: 100 });
+  assert.strictEqual(change({ action: 'lock', index, picks: missed[index] }), run);
+  const response = snapshot();
+  assert.deepStrictEqual(response.clue, []);
+  assert.deepStrictEqual(response.logos[index].answers, picks);
+  assert(response.logos.slice(index + 1).every(logo => !('answers' in logo)));
+  assert.strictEqual(response.percent, index === 2 ? 95 : null);
+}
