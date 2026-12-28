@@ -44,3 +44,23 @@ for (const level of ['easy', 'medium', 'hard']) {
   }
   console.log(level, 'different shapes', new Set(all.map(s => JSON.stringify(s))).size, '| avg score: whole', avg(full), 'shaky', avg(shaky), 'two-thirds', avg(part), 'circle', avg(round), '| whole marked complete', fullComplete, '/30, part flagged', partFlagged, '/30');
 }
+
+// Third Umpire: ten balls a day, the same for everyone, scored from the calls.
+require('../public/umpire/rules.js');
+for (const day of ['2026-12-29', '2027-01-02', '2027-03-15']) {
+  const balls = Umpire.set(day);
+  assert.deepStrictEqual(balls, Umpire.set(day), 'same day, same balls');
+  assert.notDeepStrictEqual(balls, Umpire.set(day, 1), 'practice differs');
+  assert.strictEqual(balls.length, 10);
+  assert.strictEqual(balls.filter(b => Umpire.KINDS[b.kind].type === 'next').length, 5, 'half are predictions');
+  assert(balls.every(b => b.answer >= 0 && b.answer < Umpire.KINDS[b.kind].options.length && b.margin >= 3));
+  const perfect = balls.map(b => [b.answer, 400]);
+  const wrong = balls.map(b => [(b.answer + 1) % Umpire.KINDS[b.kind].options.length, 400]);
+  assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: perfect }), 10000);
+  assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: wrong }), 0);
+  assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: perfect.map(([c]) => [c, 4000]) }), 5000);
+  assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: Array(10).fill(null) }), 0);
+  for (const bad of [perfect.slice(1), perfect.map(([c]) => [c, -5]), perfect.map(() => [3, 100]), 'x'])
+    assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: bad }), null);
+}
+console.log('umpire ok');

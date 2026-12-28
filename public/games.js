@@ -7,6 +7,14 @@
       plays: 25, // the public play count starts here; every game played is added on top
       levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, // one daily board per level; {} for no boards
       note: '5 shapes' // shown under a name on the daily board
+    },
+    umpire: {
+      name: 'Third Umpire',
+      path: '/umpire/',
+      plays: 0,
+      levels: { daily: 'Today' },
+      note: '10 balls',
+      points: true // board scores are points, not percentages
     }
   };
   // Ideas that can be voted on. Each needs a card in vote/index.html.
