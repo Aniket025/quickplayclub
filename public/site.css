@@ -8,8 +8,8 @@
   nav{position:sticky;top:0;z-index:9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#120d26c4;border-bottom:1px solid var(--line)}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;white-space:nowrap}
-  .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--yellow),var(--pink));display:grid;place-items:center;color:#120d26;font-style:normal;transform:rotate(-8deg);transition:transform .4s}
-  .logo:hover i{transform:rotate(352deg)}
+  .logo img{width:36px;height:36px;border-radius:11px;transition:transform .35s}
+  .logo:hover img{transform:rotate(-8deg) scale(1.08)}
   .links{display:flex;gap:26px;align-items:center;font-size:15px;color:var(--soft)}
   .links a{white-space:nowrap}
   .links a:hover{color:var(--ink)}
