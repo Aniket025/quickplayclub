@@ -12,6 +12,8 @@ function db() {
     for (const sql of [
       `create schema if not exists ${schema}`,
       `create table if not exists $S.players (id text primary key, nick text not null, played int not null default 0, hidden boolean not null default false, updated timestamptz not null default now())`,
+      `alter table $S.players add column if not exists continent text not null default ''`,
+      `create table if not exists $S.trivia_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       `create table if not exists $S.votes (idea text not null, voter text not null, primary key (idea, voter))`,
       `create table if not exists $S.requests (id serial primary key, title text not null, how text not null, who text not null, contact text not null, status text not null default 'new', created timestamptz not null default now())`,
       `create table if not exists $S.builders (id serial primary key, name text not null, handle text not null, kind text not null, about text not null, link text not null, credit text not null default '', status text not null default 'new', created timestamptz not null default now())`,

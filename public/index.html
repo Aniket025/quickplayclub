@@ -24,6 +24,7 @@
       <p class="lead">Play in under a minute, get a score, and dare your friends to beat it.</p>
       <div class="cta"><a class="btn" href="/photocopier/">▶ Play now</a><a class="btn ghost" href="#games">See the games</a><a class="btn ghost" href="https://github.com/Aniket025/quickplayclub">🛠️ Build with us</a></div>
       <div class="facts"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ No download</span></div>
+      <img class="flags" src="/art/flags.svg" alt="Flags of countries around the world" width="296" height="20">
     </div>
     <a class="phone" href="/photocopier/" aria-label="Play Human Photocopier">
       <span class="screen">
@@ -45,7 +46,8 @@
 <main class="wrap">
   <section id="games">
     <h2 class="reveal">Play now</h2>
-    <p class="sub reveal">Three quick games, with something new to beat every day.</p>
+    <p class="sub reveal">Quick games, with something new to beat every day.</p>
+    <div class="playfor reveal" id="playfor" role="group" aria-label="You play for"><span>You play for</span></div>
     <a class="feature reveal" href="/photocopier/">
       <div class="art"><svg viewBox="0 0 260 210" aria-hidden="true">
         <path class="loop" pathLength="1" stroke="#fff" d="M130 185 C40 125 35 55 85 45 C110 40 128 60 130 80 C132 60 150 40 175 45 C225 55 220 125 130 185 Z"/>
@@ -77,6 +79,20 @@
         <path stroke="#fff" d="M192 138V70M208 138V70M224 138V70"/><path stroke="#ffd23f" d="M186 58l16-14M212 54l22-6M40 80L142 134"/>
       </svg></div>
       <div class="info"><span class="tag">● New</span><span data-plays="umpire" hidden></span><h3>Third Umpire</h3><p>A cricket game: ten tight moments a day. Make the call, or guess what happens next.</p><span class="btn">Play free</span></div>
+    </a>
+  </section>
+
+  <section style="padding-top:18px">
+    <a class="feature reveal" href="/shootout/">
+      <div class="art" style="background:#15803d"><img src="/art/shootout.svg" alt="" width="400" height="300" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="info"><span class="tag">● New</span><span data-plays="shootout" hidden></span><h3>Shootout</h3><p>Five penalties a day. Pick your spot, time your power and beat the keeper.</p><span class="btn">Play free</span></div>
+    </a>
+  </section>
+
+  <section style="padding-top:18px">
+    <a class="feature reveal" href="/trivia/">
+      <div class="art" style="background:#1d4ed8"><img src="/art/trivia.svg" alt="" width="400" height="300" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="info"><span class="tag">● New</span><span data-plays="trivia" hidden></span><h3>Football Trivia</h3><p>Five questions a day, from the first World Cup onwards.</p><span class="btn">Play free</span></div>
     </a>
   </section>
 
@@ -115,6 +131,8 @@
   <footer>You play as a guest and your scores stay in this browser. Sign-in may come later, and will be optional.<br><a href="/privacy/"><u>Privacy</u></a> · © 2026 Quick Play Club</footer>
 </main>
 <div class="sticky off" id="sticky"><a class="btn" href="/photocopier/">▶ Play now</a></div>
+<script src="/games.js"></script>
+<script src="/club.js"></script>
 <script src="/home.js"></script>
 </body>
 </html>

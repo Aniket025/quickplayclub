@@ -1,0 +1,21 @@
+/* Shared by Shootout and Football Trivia */
+main.wrap{max-width:460px;text-align:center;padding-bottom:28px}
+h1{font-size:clamp(32px,6vw,44px);margin:18px 0 6px}
+.soft{color:var(--soft);font-size:15px}
+.panel{margin:14px 0;padding:18px 16px 22px}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.btn{margin-top:14px;min-width:200px}
+.btn[disabled]{opacity:.5;cursor:default}
+.big{font-size:64px;font-weight:900;color:var(--yellow);line-height:1.15}
+.games{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:99px;background:var(--cyan);color:#120d26;font-weight:900;box-shadow:0 4px 0 #168e99}
+.board-link{color:var(--soft);font-size:15px}
+.option{display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:#ffffff0a;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-weight:700}
+.option[disabled]{cursor:default}
+.option.right{background:#3ddc84;color:#08321c}
+.option.wrong{background:#ff4f6d;color:#2b0610}
+.goal{display:block;width:100%;border-radius:18px;touch-action:manipulation;cursor:crosshair}
+.goal g,.goal .ball{transition:transform .45s ease-out}
+.meter{height:16px;border-radius:99px;margin-top:14px;position:relative;background:linear-gradient(90deg,#33e1ed,#3ddc84 45%,#ffd23f 75%,#ff4f6d)}
+.meter i{position:absolute;top:-4px;left:0;width:6px;height:24px;border-radius:4px;background:#fff;box-shadow:0 0 4px #000}
+@media (max-width:760px){nav .wrap{flex-wrap:nowrap;height:64px;padding:0}}
+@media (max-width:410px){nav .wrap{width:calc(100% - 20px);gap:4px}.logo{font-size:15px;gap:6px}.games{font-size:14px;padding:0 10px}}

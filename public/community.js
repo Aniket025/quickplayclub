@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 const mine = { ...read('qpc-community') };
+let area = ''; // '' shows the whole world
 mine.me ||= crypto.randomUUID();
 const save = () => { try { localStorage.setItem('qpc-community', JSON.stringify(mine)); } catch {} };
 if ($('preview')) $('preview').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
@@ -46,8 +47,22 @@ function scores() {
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === shown));
   if (!board) return note($('scores'), 'The board could not be loaded. Try again soon.');
   $('scores').replaceChildren();
-  board.top.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, GAMES[game].note, GAMES[game].points ? r.score.toLocaleString('en-IN') : r.score.toFixed(1) + '%', r.me));
-  if (!board.top.length) note($('scores'), 'Nobody yet today. Be the first.');
+  document.querySelectorAll('#areas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.area === area));
+  const list = area ? board.regions?.[area] || [] : board.top;
+  list.forEach((r, i) => row($('scores'), i, r.me ? r.nick + ' (you)' : r.nick, [CONTINENTS[r.continent], GAMES[game].note].filter(Boolean).join(' · '), GAMES[game].points ? r.score.toLocaleString() : r.score.toFixed(1) + '%', r.me));
+  if (!list.length) note($('scores'), `Nobody ${area ? 'from ' + CONTINENTS[area] + ' ' : ''}yet today. Be the first.`);
+}
+// Which continent is playing most this week.
+function race() {
+  const most = Math.max(1, ...(data?.race || []).map(r => r.n));
+  $('race').replaceChildren(...(data?.race || []).map(r => {
+    const li = el('li', 'bar'), fill = el('i');
+    fill.style.width = Math.round(100 * r.n / most) + '%';
+    const track = el('span'); track.append(fill);
+    li.append(el('span', '', CONTINENTS[r.continent]), track, el('b', '', r.n));
+    return li;
+  }));
+  if (!data?.race?.length) note($('race'), 'No games yet this week.');
 }
 async function boards() {
   const selected = game;
@@ -55,6 +70,7 @@ async function boards() {
   if (selected !== game) return;
   data = response;
   scores();
+  race();
   $('builders').replaceChildren();
   const games = Object.values(GAMES), only = games.length === 1 ? games[0].name : 'All games';
   row($('builders'), 0, 'Quick Play Club team', only, games.length === 1 ? '1 game' : games.length + ' games');
@@ -71,6 +87,13 @@ if ($('players')) {
   const requested = new URLSearchParams(location.search).get('game');
   pick(boardGames().includes(requested) ? requested : boardGames()[0]);
   boards();
+  const tab = (code, label) => { const b = el('button', 'vote', label); b.dataset.area = code; b.setAttribute('aria-pressed', code === area); return b; };
+  $('areas').replaceChildren(...[['', '🌍 World'], ...Object.entries(CONTINENTS)].flatMap(([c, n]) => [tab(c, n), ' ']));
+  $('areas').onclick = e => { if ('area' in e.target.dataset) { area = e.target.dataset.area; scores(); } };
+  const home = $('nick').elements.continent;
+  home.replaceChildren(...Object.entries(CONTINENTS).map(([c, n]) => new Option(n, c)));
+  home.value = Club.continent();
+  home.onchange = async () => { mine.continent = home.value; await Club.setContinent(home.value); boards(); };
   $('levels').onclick = e => { if (e.target.dataset.level) { shown = e.target.dataset.level; scores(); } };
   $('which').onclick = e => { if (e.target.dataset.game) { pick(e.target.dataset.game); data = null; boards(); } };
   $('nick').onsubmit = async e => {

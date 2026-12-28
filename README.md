@@ -36,6 +36,8 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/photocopier/"><img src="docs/photocopier.png" alt="Human Photocopier" width="120"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** | See a shape, then draw it from memory. New shapes daily, three levels |
 | <a href="https://quickplayclub.com/umpire/"><img src="docs/umpire.png" alt="Third Umpire" width="120"></a> | **[Third Umpire](https://quickplayclub.com/umpire/)** | Call 10 tight cricket moments: judge them, or guess what happens next |
 | <a href="https://quickplayclub.com/recall/"><img src="docs/recall.png" alt="Logo Recall" width="120"></a> | **[Logo Recall](https://quickplayclub.com/recall/)** | Color 3 famous logos from memory. Close colors earn half marks. By [flingo777](https://github.com/flingo777) |
+| <a href="https://quickplayclub.com/shootout/"><img src="public/art/shootout.svg" alt="Shootout" width="120"></a> | **[Shootout](https://quickplayclub.com/shootout/)** | Five penalties a day against the keeper |
+| <a href="https://quickplayclub.com/trivia/"><img src="public/art/trivia.svg" alt="Football Trivia" width="120"></a> | **[Football Trivia](https://quickplayclub.com/trivia/)** | Five football questions a day |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 

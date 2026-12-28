@@ -19,11 +19,13 @@
 <main class="wrap page">
 <h1>Leaderboards</h1>
 <p class="sub">Who plays the most, and who helps build.</p>
-<form id="nick" class="panel" style="margin-bottom:18px"><label>Your name on the boards<input name="nick" maxlength="12"></label><button class="btn small">Save name</button><p role="status" id="nickError"></p><p style="font-size:13px">Everyone gets a random name. Names and scores are public. <a href="/privacy/"><u>What we keep</u></a></p></form>
+<form id="nick" class="panel" style="margin-bottom:18px"><label>Your name on the boards<input name="nick" maxlength="12"></label><label>You play for<select name="continent"></select></label><button class="btn small">Save name</button><p role="status" id="nickError"></p><p style="font-size:13px">Everyone gets a random name. Names and scores are public. <a href="/privacy/"><u>What we keep</u></a></p></form>
 <div class="panel" style="margin-bottom:18px"><h2>🌍 Today’s best</h2><p><span id="boardName"></span>. A new board every day.</p>
-  <div id="which" style="margin-bottom:8px" hidden></div>
+  <div id="which" class="tabs" style="margin-bottom:8px" hidden></div>
   <div id="levels"></div>
+  <div id="areas" class="tabs"></div>
   <ol id="scores" style="margin-top:14px"></ol><a class="btn small" id="boardPlay" href="/photocopier/">Play today’s game</a></div>
+<div class="panel" style="margin-bottom:18px"><h2>Continent race</h2><p>Games played in the last 7 days.</p><ol id="race"></ol></div>
 <div class="two">
   <div class="panel"><h2>🏆 Players</h2><p>Ranked by games played.</p><ol id="players"></ol></div>
   <div class="panel"><h2>🛠️ Builders</h2><p>People and the games they helped make.</p><ol id="builders"></ol><a class="btn small" href="/build/">Build with us</a></div>
@@ -31,6 +33,7 @@
 <footer>© 2026 Quick Play Club</footer>
 </main>
 <script src="/games.js"></script>
+<script src="/club.js"></script>
 <script src="/community.js"></script>
 </body>
 </html>

@@ -157,3 +157,30 @@ assert.deepStrictEqual(seen.totals, { browsers: 2, played: 1, returned: 1, fresh
 const swift = seen.browsers.find(b => b.code === 'aaaa');
 assert.deepStrictEqual([swift.first, swift.last, swift.days, swift.played], ['2026-12-28', '2026-12-30', 2, { umpire: 1, photocopier: 1 }]);
 console.log('review ok');
+
+// Shootout: the server replays the kicks; a typed-in score or a short shootout is refused.
+const kicks = require('../api/_games/shootout.js');
+const { kick } = globalThis.Shootout;
+const shot = (x, y, power) => ({ x, y, power });
+assert.strictEqual(kick('2026-12-29', 0, shot(.5, .5, 1)).ball[1] < .5, true, 'too hard rises');
+assert.strictEqual(kick('2026-12-29', 0, shot(0, .5, .7)).result, 'missed');
+const five = Array.from({ length: 5 }, () => shot(.1, .5, .75));
+assert.strictEqual(kicks.score('2026-12-29', 'daily', { kicks: five }), five.reduce((s, k, i) => s + kick('2026-12-29', i, k).points, 0));
+assert.strictEqual(kicks.score('2026-12-29', 'daily', { kicks: five.slice(1) }), null);
+assert.strictEqual(kicks.score('2026-12-29', 'daily', { score: 999 }), null);
+assert.strictEqual(kicks.score('2026-12-29', 'daily', { kicks: [...five.slice(1), shot(2, 0, 0)] }), null);
+console.log('shootout ok');
+
+// Football Trivia: every question is complete, and answers are only shown after answering.
+const trivia = require('../api/_games/trivia.js');
+assert.strictEqual(trivia.BANK.length, 40);
+assert(trivia.BANK.every(row => row.length === 6 && row.every(Boolean) && new Set(row.slice(1, 5)).size === 4));
+assert.strictEqual(new Set(trivia.BANK.map(row => row[0])).size, 40);
+const questions = trivia.daily('2026-12-29');
+assert(trivia.view('2026-12-29', { picks: [] }).questions.every(q => !('answer' in q) && !('fact' in q)));
+assert.strictEqual(trivia.advance(questions, { picks: [] }, { index: 1, pick: questions[1].answer }), null);
+let answered = { picks: [] };
+questions.forEach((q, index) => { answered = trivia.advance(questions, answered, { index, pick: q.answer }); });
+assert.strictEqual(trivia.score('2026-12-29', 'daily', answered), 500);
+assert.strictEqual(trivia.advance(questions, answered, { index: 0, pick: questions[0].options[0] }), answered);
+console.log('trivia ok');

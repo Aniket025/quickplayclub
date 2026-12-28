@@ -56,3 +56,14 @@ fetch('/api/community/').then(r => r.ok ? r.json() : null).then(d => {
     spot.hidden = false;
   });
 }).catch(() => {});
+
+// Pick who you play for. The choice stays on this device and goes with your scores.
+for (const [code, name] of Object.entries(CONTINENTS)) {
+  const b = document.createElement('button');
+  b.className = 'vote'; b.textContent = name; b.setAttribute('aria-pressed', code === Club.continent());
+  b.onclick = () => {
+    Club.setContinent(code);
+    document.querySelectorAll('#playfor button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  };
+  $('playfor').append(b);
+}

@@ -1,7 +1,10 @@
 const { handler, allow, body, text, hash } = require('./_db');
 require('../public/games.js');
 const SCORERS = require('./_games');
-const { GAMES, IDEAS } = globalThis;
+const { GAMES, IDEAS, CONTINENTS } = globalThis;
+const area = v => Object.hasOwn(CONTINENTS, String(v)) ? String(v) : '';
+// Games whose answers stay on the server: the score comes from the saved round.
+const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs' };
 const known = game => Object.hasOwn(GAMES, game);
 // A game's play count starts at its `plays` number; every game played is added on top.
 const plays = async (q, game) => GAMES[game].plays + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;
@@ -13,17 +16,18 @@ const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$
 
 // Everyone starts with a random name; it can be changed.
 const randomName = me => 'Player ' + hash(me).slice(0, 4).toUpperCase();
-async function player(q, me, nick) {
-  const [row] = await q(`insert into $S.players (id, nick) values ($1, $2) on conflict (id) do update set updated = now() returning nick`, [me, nickname(nick) || randomName(me)]);
+async function player(q, me, nick, continent) {
+  const [row] = await q(`insert into $S.players as p (id, nick, continent) values ($1, $2, $3) on conflict (id) do update set updated = now(), continent = coalesce(nullif(excluded.continent, ''), p.continent) returning nick`, [me, nickname(nick) || randomName(me), area(continent)]);
   return row.nick;
 }
 // Today, allowing for the player's time zone.
 const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Math.abs(Date.parse(v) - Date.parse(new Date().toISOString().slice(0, 10))) <= 86400000;
 async function top(q, game, day, level, me) {
-  const rows = await q(`select s.visitor = $3 as me, p.nick, s.score from $S.scores s join $S.players p on p.id = s.visitor
+  const rows = await q(`select s.visitor = $3 as me, p.nick, p.continent, s.score from $S.scores s join $S.players p on p.id = s.visitor
     where s.day = $1 and s.level = $2 and not p.hidden order by s.score desc, s.at limit 200`, [day, boardKey(game, level), me]);
   const at = rows.findIndex(r => r.me);
-  return { top: rows.slice(0, 20), rank: at < 0 ? 0 : at + 1, of: rows.length };
+  const regions = Object.fromEntries(Object.keys(CONTINENTS).map(c => [c, rows.filter(r => r.continent === c).slice(0, 20)]));
+  return { top: rows.slice(0, 20), regions, rank: at < 0 ? 0 : at + 1, of: rows.length };
 }
 
 module.exports = handler(async (req, res, q) => {
@@ -31,19 +35,20 @@ module.exports = handler(async (req, res, q) => {
     const params = new URL(req.url, 'http://x').searchParams;
     const me = id(params.get('me') || ''), day = params.get('day') || '';
     const asked = params.get('game'), game = known(asked) ? asked : 'photocopier';
-    const [players, builders, votes, requests, counts] = await Promise.all([
+    const [players, builders, votes, requests, counts, race] = await Promise.all([
       q(`select p.id = $1 as me, p.nick, count(*)::int as played from $S.players p join $S.plays x on x.visitor = p.id where not p.hidden group by p.id order by played desc, p.updated limit 50`, [me]),
       // Contact details and IDs stay private; only the credited name and work are public.
       q(`select name, credit from $S.builders where status = 'approved' order by created limit 100`),
       q(`select idea, count(*)::int as n, bool_or(voter = $1) as mine from $S.votes group by idea`, [me]),
       q(`select id, title, how from $S.requests where status = 'approved' order by created limit 30`),
       Promise.all(Object.keys(GAMES).map(async g => [g, await plays(q, g)])),
+      q(`select p.continent, count(*)::int as n from $S.plays x join $S.players p on p.id = x.visitor where p.continent <> '' and not p.hidden and x.at > now() - interval '7 days' group by p.continent order by n desc`),
     ]);
     const scores = {};
     if (isDay(day)) for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, day, level, me);
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
-    return res.status(200).json({ players, builders, votes, requests, scores, you, plays: Object.fromEntries(counts) });
+    return res.status(200).json({ players, builders, votes, requests, scores, you, race, plays: Object.fromEntries(counts) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req, 60000);
@@ -61,7 +66,7 @@ module.exports = handler(async (req, res, q) => {
       // Visits are only for the owner's review; the public number is games played.
       if (b.action === 'visit') await q(`insert into $S.visits (game, visitor) values ($1, $2) on conflict (game, visitor) do update set opens = $S.visits.opens + 1`, [game, me]);
       else {
-        await player(q, me, b.nick);
+        await player(q, me, b.nick, b.continent);
         await q(`insert into $S.plays (game, visitor, play) values ($1, $2, $3) on conflict do nothing`, [game, me, play]);
       }
     }
@@ -81,7 +86,7 @@ module.exports = handler(async (req, res, q) => {
     if (!me) return bad('Unknown player.');
     if (!await allow(q, req, 'player', 60)) return busy();
     const nick = nickname(b.nick) || randomName(me);
-    await q(`insert into $S.players (id, nick) values ($1, $2) on conflict (id) do update set nick = $2, updated = now()`, [me, nick]);
+    await q(`insert into $S.players as p (id, nick, continent) values ($1, $2, $3) on conflict (id) do update set nick = $2, updated = now(), continent = coalesce(nullif(excluded.continent, ''), p.continent)`, [me, nick, area(b.continent)]);
     return res.status(200).json({ ok: true, nick });
   }
   if (b.action === 'score') {
@@ -90,14 +95,14 @@ module.exports = handler(async (req, res, q) => {
     if (!me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
     if (!await allow(q, req, 'score', 30)) return busy();
     let submission = b;
-    if (game === 'recall') {
-      const [run] = await q(`select state from $S.recall_runs where day = $1 and visitor = $2`, [day, me]);
-      if (!run || 'score' in b || 'rounds' in b || 'hints' in b) return bad(SCORERS.recall.incomplete);
+    if (RUNS[game]) {
+      const [run] = await q(`select state from $S.${RUNS[game]} where day = $1 and visitor = $2`, [day, me]);
+      if (!run || 'score' in b || 'rounds' in b || 'hints' in b || 'picks' in b) return bad(SCORERS[game].incomplete);
       submission = run.state;
     }
     const result = SCORERS[game].score(day, level, submission);
     if (result === null) return bad(SCORERS[game].incomplete);
-    await player(q, me, b.nick);
+    await player(q, me, b.nick, b.continent);
     await q(`insert into $S.scores (day, level, visitor, score) values ($1, $2, $3, $4) on conflict do nothing`, [day, boardKey(game, level), me, result]);
     const { rank, of } = await top(q, game, day, level, me);
     return res.status(200).json({ ok: true, rank, of });

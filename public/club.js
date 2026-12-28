@@ -9,7 +9,16 @@
   }
   // The name the player picked. Older Human Photocopier players have it in the game's own data.
   const chosen = () => who().nick || read('photocopier').name || '';
-  const post = (data, url = '/api/community/') => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: chosen() }) })
+  // First guess from the device's time zone; the player can change it. No location is asked for.
+  function continent() {
+    if (who().continent) return who().continent;
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+    const area = zone.split('/')[0];
+    if (/^America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|Montevideo|La_Paz|Asuncion|Guayaquil|Guyana|Paramaribo|Cayenne|Manaus|Fortaleza|Recife|Bahia|Belem|Buenos_Aires|Cordoba)/.test(zone)) return 'sa';
+    return { Africa: 'af', Asia: 'as', Europe: 'eu', America: 'na', US: 'na', Canada: 'na', Australia: 'oc', Pacific: 'oc', Indian: 'as' }[area] || '';
+  }
+  const post = (data, url = '/api/community/') => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, me: who().me, nick: chosen(), continent: continent() }) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
   async function count(action, game, play) {
     if (!who().me) return null;
@@ -19,6 +28,9 @@
   }
   window.Club = {
     chosen,
+    continent,
+    setContinent: code => { keep({ ...who(), continent: code }); return post({ action: 'player' }); },
+    trivia: (day, action, data) => post({ ...data, day, action }, '/api/trivia/'),
     recall: (day, action, data) => post({ ...data, day, action }, '/api/recall/'),
     placeholder: () => who().shown || 'Your nickname',
     name: () => chosen() || who().shown || 'Guest',

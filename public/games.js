@@ -19,8 +19,18 @@
     recall: {
       name: 'Logo Recall', path: '/recall/', plays: 0,
       levels: { daily: 'Daily' }, note: '3 logos'
+    },
+    shootout: {
+      name: 'Shootout', path: '/shootout/', plays: 0,
+      levels: { daily: 'Today' }, note: '5 penalties', points: true
+    },
+    trivia: {
+      name: 'Football Trivia', path: '/trivia/', plays: 0,
+      levels: { daily: 'Today' }, note: '5 questions', points: true
     }
   };
+  // What a player plays for. Chosen on their device and changeable.
+  root.CONTINENTS = { af: 'Africa', as: 'Asia', eu: 'Europe', na: 'North America', sa: 'South America', oc: 'Oceania' };
   // Ideas that can be voted on. Each needs a card in vote/index.html.
   root.IDEAS = ['pakka', 'ten', 'blink'];
 })(typeof window === 'undefined' ? globalThis : window);

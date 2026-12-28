@@ -153,3 +153,16 @@
     .links a:not(.btn):first-child{display:none}
     .links a.btn{order:1}
   }
+
+/* Continents and flags */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tabs[hidden]{display:none}
+.tabs .vote{padding:6px 12px;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;list-style:none;margin-bottom:8px;font-size:14px}
+.bar>span:first-child{width:112px}
+.bar>span:nth-child(2){flex:1;height:10px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cyan)}
+.flags{display:block;width:min(360px,100%);height:auto;margin-top:18px}
+.playfor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 24px;font-size:14px;color:var(--soft)}
+.playfor .vote{margin:0;padding:6px 12px;font-size:13px}
+@media (max-width:760px){.flags{margin-left:auto;margin-right:auto}}
