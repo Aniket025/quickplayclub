@@ -64,3 +64,8 @@ for (const day of ['2026-12-29', '2027-01-02', '2027-03-15']) {
     assert.strictEqual(scorers.umpire.score(day, 'daily', { calls: bad }), null);
 }
 console.log('umpire ok');
+
+// Every page counts its views.
+for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('.html')))
+  assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
+console.log('analytics ok');
