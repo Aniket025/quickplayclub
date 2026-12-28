@@ -134,7 +134,7 @@ Good first contributions: trying the game on your phone and reporting what felt 
 
 Ideas being considered. [Vote for the one you want](https://quickplayclub.com/vote/).
 
-- **Pakka Local:** how well do you know your own city?
+- **Home Turf:** how well do you know your own city?
 - **Dead on Ten:** stop the clock at exactly ten seconds.
 - **Blink Count:** a flash of dots. How many did you see?
 

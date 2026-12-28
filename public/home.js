@@ -27,7 +27,6 @@ function countdown() {
   $('count').textContent = [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
 }
 
-for (let i = 0; i < 12; i++) { const d = document.createElement('i'); d.style.animationDelay = (i * 7 % 12) / 6 + 's'; $('dots').append(d); }
 countdown(); setInterval(countdown, 1000);
 
 // Cards slide in as they are scrolled to.

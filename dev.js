@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 for (const f of ['.env.local', '.env.admin.local']) if (fs.existsSync(path.join(__dirname, f))) process.loadEnvFile(path.join(__dirname, f));
 process.env.DB_SCHEMA ||= 'dev';
 const headers = require('./vercel.json').headers[0].headers;
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const root = path.join(__dirname, 'public');
 
 http.createServer((req, res) => {
