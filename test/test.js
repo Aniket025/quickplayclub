@@ -188,14 +188,16 @@ console.log('trivia ok');
 // Super Over: the server replays the over; no typed-in score, unfinished over or extra ball counts.
 const over = require('../api/_games/over.js');
 const { play, target, delivery } = globalThis.Over;
-const winning = day => { const shots = []; while (!play(day, shots).over) shots.push({ side: delivery(day, shots.length).line, t: 0 }); return shots; };
+const bestShot = (day, n) => { let top = { runs: -1 }; for (let a = -120; a <= 120; a += 10) for (const loft of [0, 1]) { const shot = { a, t: 0, loft }, out = globalThis.Over.hit(day, n, shot); if (!out.out && out.runs > top.runs) top = { runs: out.runs, shot }; } return top.shot; };
+const winning = day => { const shots = []; while (!play(day, shots).over) shots.push(bestShot(day, shots.length)); return shots; };
 const best = winning('2026-12-29');
 assert.strictEqual(play('2026-12-29', best).won, true);
 assert.strictEqual(over.score('2026-12-29', 'daily', { shots: best }), play('2026-12-29', best).points);
 assert.strictEqual(over.score('2026-12-29', 'daily', { shots: best.slice(1) }), null);
 assert.strictEqual(over.score('2026-12-29', 'daily', { shots: [...best, null] }), null);
 assert.strictEqual(over.score('2026-12-29', 'daily', { score: 9999 }), null);
-assert(target('2026-12-29') >= 10 && target('2026-12-29') <= 16);
+for (const bad of [{ side: 1, t: 0 }, { a: 1.5, t: 0, loft: 0 }, { a: 0, t: 0, loft: 2 }, { a: 200, t: 0, loft: 0 }, { a: 0, t: 'x', loft: 0 }]) assert.strictEqual(over.score('2026-12-29', 'daily', { shots: [bad, bad, bad, bad, bad, bad] }), null);
+for (let n = 0; n < 200; n++) { const goal = target(`day ${n}`); assert(goal >= 13 && goal <= 19); assert(play(`day ${n}`, winning(`day ${n}`)).won, 'every day can be won'); }
 console.log('over ok');
 
 // Country Cup: answers stay hidden, the server times them, and every day's five rounds are sound.

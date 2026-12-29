@@ -1,7 +1,7 @@
 main.wrap{max-width:520px;padding-bottom:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* The ground is 400 by 540; it shrinks so the game and its buttons stay on screen. */
-#game{width:min(100%,calc((100vh - 280px) * 400 / 540));width:min(100%,calc((100svh - 280px) * 400 / 540));min-width:290px;margin:10px auto 0}
+/* The ground is 400 by 600; it shrinks so the game stays on screen. */
+#game{width:min(100%,calc((100vh - 210px) * 400 / 600));width:min(100%,calc((100svh - 210px) * 400 / 600));min-width:280px;margin:10px auto 0}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:16px 16px 0 0;background:var(--card);font-size:14px}
 #pips{display:flex;gap:4px;list-style:none;margin:0;padding:0}
 #pips li{width:21px;height:21px;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;font-size:11px;font-weight:900}
@@ -11,10 +11,8 @@ main.wrap{max-width:520px;padding-bottom:20px}
 #pips li.wicket{background:#ff4f6d;border-color:#ff4f6d;color:#2b0610}
 #pips li.dot{background:#8a86a8;border-color:#8a86a8;color:#120d26}
 #sound{background:none;color:var(--ink);font-size:18px;padding:2px}
-#ground{display:block;width:100%;aspect-ratio:400/540;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.shots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.shots-row button{min-height:58px;border-radius:14px;background:var(--card);color:var(--ink);font-weight:900;box-shadow:0 4px 0 #00000055;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.shots-row button.down{background:var(--yellow);color:#120d26;transform:translateY(3px);box-shadow:0 1px 0 #00000055}
+#ground{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{display:block;width:100%;height:100%;background:#7a4a8a}
 #say{margin:8px 0;min-height:22px}
 .score{font-size:58px;font-weight:900;color:var(--yellow);line-height:1.15}
 .overballs{display:flex;justify-content:center;gap:8px;margin:10px 0}
@@ -23,3 +21,27 @@ main.wrap{max-width:520px;padding-bottom:20px}
 .ghost-btn{display:block;margin:12px auto 0;background:none;color:var(--cyan);font-weight:900;text-decoration:underline}
 #need,#wickets{white-space:nowrap}
 @media (max-width:420px){.hud{font-size:13px;gap:4px;padding:8px}#pips{gap:3px}#pips li{width:19px;height:19px}}
+.stage{position:relative;aspect-ratio:400/600;overflow:hidden;border-radius:0 0 16px 16px}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;background:#120d26d9;border-radius:0 0 16px 16px;text-align:center}
+#intro[hidden]{display:none}
+#intro h2{margin:0 0 10px;font-size:26px}
+#intro ul{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:12px}
+#intro li{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--soft)}
+#intro li b{display:block;color:var(--ink);font-size:16px}
+.flick{position:relative;flex:none;width:62px;height:62px;border-radius:14px;background:#2a9450;overflow:hidden}
+.flick::before{content:'';position:absolute;left:14px;bottom:12px;width:14px;height:14px;border-radius:50%;background:#fff;animation:flick-low 1.5s ease-out infinite}
+.flick.high::before{background:var(--yellow);animation-name:flick-high}
+.flick.tap::before{left:24px;bottom:24px;animation-name:flick-tap}
+@keyframes flick-low{0%,25%{transform:none;opacity:1}55%{transform:translate(14px,-14px);opacity:1}80%,to{transform:translate(14px,-14px);opacity:0}}
+@keyframes flick-high{0%,25%{transform:none;opacity:1}55%{transform:translate(34px,-36px);opacity:1}80%,to{transform:translate(34px,-36px);opacity:0}}
+@keyframes flick-tap{0%,30%{box-shadow:0 0 0 0 #ffffff99}80%,to{box-shadow:0 0 0 16px #ffffff00}}
+@media (prefers-reduced-motion:reduce){.flick::before{animation:none}}
+#say{min-height:44px;font-size:14px}
+/* Wider screens get a wide picture. */
+@media (min-width:800px){main.wrap{max-width:1100px}#game{width:min(100%,calc((100vh - 220px) * 1.6));width:min(100%,calc((100svh - 220px) * 1.6));min-width:560px}.stage{aspect-ratio:960/600}#panel{max-width:460px;margin-inline:auto}}
+/* Instructions for whatever is being used. */
+.for-keys,body:not([data-input=touch]) .for-touch{display:none!important}
+body:not([data-input=touch]) .for-keys{display:grid!important}
+.caps{flex:none;width:92px;display:flex;gap:4px;justify-content:center}
+.caps .flick{width:44px;height:44px;border-radius:10px}.caps .flick::before{left:6px;bottom:6px;width:10px;height:10px}
+kbd{font:900 14px/1 inherit;font-family:inherit;padding:8px 9px;border-radius:7px;background:#fff;color:#120d26;box-shadow:0 3px 0 #b9b4c9}

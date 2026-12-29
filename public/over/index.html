@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Super Over · Quick Play Club</title>
-<meta name="description" content="Six balls, one target. Time your shots and chase it down.">
+<meta name="description" content="Six balls, one target. Swipe to bat, find the gaps and chase it down.">
 <meta name="theme-color" content="#120d26">
 <link rel="icon" href="/art/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/art/logo-180.png">
@@ -23,8 +23,26 @@
   <div id="game">
     <div class="hud"><b id="need"></b><ol id="pips" aria-label="The six balls"></ol><span id="wickets" aria-label="Wickets left"></span>
       <button id="sound" type="button" aria-label="Sound"></button></div>
-    <canvas id="ground" tabindex="0" aria-label="Cricket. Press a side button, or the left, down or right arrow key, as the ball reaches the bat."></canvas>
-    <div class="shots-row"><button type="button" data-side="0">◀ Left</button><button type="button" data-side="1">Straight</button><button type="button" data-side="2">Right ▶</button></div>
+    <div class="stage">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <canvas id="ground" tabindex="0" aria-label="Cricket. Press Space to face the ball, then an arrow key as it arrives. Hold Shift to hit in the air; Space blocks. You can also swipe, click or use a game controller."></canvas>
+      <div id="intro" hidden>
+        <h2 id="chase"></h2>
+        <ul class="for-touch">
+          <li><i class="flick low"></i><span><b>Swipe where you want to hit</b>Short swipe: along the ground</span></li>
+          <li><i class="flick high"></i><span><b>Long swipe to go big</b>In the air, but it can be caught</span></li>
+          <li><i class="flick tap"></i><span><b>Tap to block</b>Swipe or tap as the ring closes</span></li>
+        </ul>
+        <ul class="for-keys">
+          <li><span class="caps"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd></span><span><b>Arrows or WASD to hit</b>As the ring closes. Two together: diagonal</span></li>
+          <li><span class="caps"><kbd>Shift</kbd></span><span><b>Hold Shift to go big</b>In the air, but it can be caught</span></li>
+          <li><span class="caps"><kbd>Space</kbd></span><span><b>Space to face, then to block</b>Enter works too</span></li>
+          <li><span class="caps"><i class="flick high"></i></span><span><b>Or use the mouse</b>Click where you want to hit. Drag long to go big</span></li>
+        </ul>
+        <button class="btn" id="go" type="button">Start the over</button>
+        <button class="ghost-btn" id="nets" type="button">Practise first</button>
+      </div>
+    </div>
     <p class="soft" id="say" role="status"></p>
   </div>
   <section class="panel" id="panel" hidden></section>
@@ -33,7 +51,7 @@
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="rules.js"></script>
-<script src="people.js"></script>
+<script src="stage.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
