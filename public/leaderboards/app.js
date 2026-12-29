@@ -90,7 +90,10 @@ async function refresh() {
   const box = $('nick').elements.nick;
   if (document.activeElement !== box) box.value = mine.nick || '';
   box.placeholder = data?.you || '';
-  $('builders').replaceChildren(el('li', '', 'Quick Play Club team'), ...(data?.builders || []).map(b => { const li = el('li', '', b.name); if (b.credit) li.append(el('small', '', b.credit)); return li; }));
+  const maker = el('li'), link = el('a', '', 'flingo777');
+  link.href = 'https://github.com/flingo777'; link.target = '_blank'; link.rel = 'noopener';
+  maker.append(link, el('small', '', 'Made Logo Recall'));
+  $('builders').replaceChildren(el('li', '', 'Quick Play Club team'), maker, ...(data?.builders || []).map(b => { const li = el('li', '', b.name); if (b.credit) li.append(el('small', '', b.credit)); return li; }));
 }
 
 save();
