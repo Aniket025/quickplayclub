@@ -40,6 +40,7 @@
     trivia: (day, action, data) => post({ ...data, day, action }, '/api/trivia/'),
     cup: (day, action, data) => post({ ...data, day, action }, '/api/cup/'),
     liar: (day, action, data) => post({ ...data, day, action }, '/api/liar/'),
+    safe: (day, action, data) => post({ ...data, day, action }, '/api/safe/'),
     recall: (day, action, data) => post({ ...data, day, action }, '/api/recall/'),
     placeholder: () => who().shown || 'Your nickname',
     name: () => chosen() || who().shown || 'Guest',

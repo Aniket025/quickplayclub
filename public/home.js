@@ -17,13 +17,15 @@ async function copy() {
 }
 // The other scenes move by themselves in site.css; these are their words before and after.
 const round = (before, after) => async () => { set(...before); await wait(1600); set(...after); await wait(2000); };
-const SCENES = {
-  photocopier: copy,
-  shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
-  umpire: round(['Is the batter home?', 'OUT or NOT?'], ['Just in time', 'NOT OUT']),
-  recall: round(['Which color is missing?', '?'], ['Got it', '100%']),
+const SCENES = { // the trending games first
+  liar: round(['Exactly one is lying', 'Who?'], ['Caught you, Ben', '+150']),
   trivia: round(['Question 1 of 5', '?'], ['Correct', '✓']),
-  liar: round(['Exactly one is lying', 'Who?'], ['Caught you, Ben', '+150'])
+  over: round(['8 to win', '1 ball'], ['Into the crowd!', 'SIX']),
+  safe: round(['Find the code', '? ? ?'], ['It opens!', '+150']),
+  shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
+  recall: round(['Which color is missing?', '?'], ['Got it', '100%']),
+  umpire: round(['Is the batter home?', 'OUT or NOT?'], ['Just in time', 'NOT OUT']),
+  photocopier: copy
 };
 function show(id) {
   document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.dataset.game === id));
@@ -35,11 +37,8 @@ async function demo() {
   for (;;) for (const [id, run] of Object.entries(SCENES)) { show(id); await run(); }
 }
 
-// Today's pick changes daily and takes the big card. Ticks show what this browser has already started today.
+// Ticks show what this browser has already started today. The page lists the trending three first; change them there.
 const cards = [...document.querySelectorAll('.game')];
-const pick = cards[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) % cards.length];
-pick.classList.add('featured');
-pick.querySelector('.kind').textContent = 'Today’s pick · ' + pick.querySelector('.kind').textContent;
 function progress() {
   const played = Club.playedToday();
   for (const card of cards) {
@@ -51,8 +50,8 @@ function progress() {
   const count = cards.filter(c => c.classList.contains('played')).length;
   $('done').textContent = `${count} of ${cards.length} played today`;
   $('ticks').replaceChildren(...cards.map((_, i) => Object.assign(document.createElement('i'), { className: i < count ? 'on' : '' })));
-  // The big buttons lead to the pick, or once that is played, to the next game still open.
-  const next = [pick, ...cards].find(c => !c.classList.contains('played')) || pick;
+  // The big buttons lead to the first game still open, trending ones first.
+  const next = cards.find(c => !c.classList.contains('played')) || cards[0];
   document.querySelectorAll('a.pick').forEach(a => { a.href = next.getAttribute('href'); });
 }
 progress();
@@ -66,8 +65,7 @@ const sticky = new IntersectionObserver(list => {
 });
 sticky.observe($('hero'));
 
-if (calm) { $('say').textContent = 'Draw it from memory'; $('shape').style.opacity = 0; $('score').textContent = '87.6%'; }
-else demo();
+if (!calm) demo();
 
 // Play counts on the game cards; they stay hidden if they cannot be loaded.
 fetch('/api/community/').then(r => r.ok ? r.json() : null).then(d => {

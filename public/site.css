@@ -159,6 +159,8 @@
 @keyframes slide-in{0%{transform:translateX(-22px)}45%,100%{transform:translateX(16px)}}
 .scene.on .bails{animation:light 3.6s both}
 @keyframes light{0%,35%{stroke:#ffd23f;transform:none}45%,100%{stroke:#ff3b3b;transform:translateY(-10px)}}
+.scene.on .six{animation:six 3.6s ease-in both}
+@keyframes six{0%{transform:translate(-36px,-66px) scale(.4)}40%{transform:none}75%,100%{transform:translate(50px,-128px) scale(.3)}}
 .scene.on .fill{animation:in 3.6s both}
 .scene.on .pick{animation:right 3.6s both}
 @keyframes in{0%,42%{opacity:0}48%,100%{opacity:1}}
@@ -167,9 +169,10 @@
 /* Homepage: today's games, then what's next */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .head .sub{margin:6px 0 0}
-.progress{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
-#ticks{display:flex;gap:5px}
-#ticks i{width:22px;height:8px;border-radius:9px;background:#ffffff1f}
+.progress b{white-space:nowrap}
+.progress{max-width:100%;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+#ticks{display:flex;gap:5px;min-width:0}
+#ticks i{flex:0 1 22px;width:22px;min-width:0;height:8px;border-radius:9px;background:#ffffff1f}
 #ticks i.on{background:var(--green)}
 .games-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .game{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:transform .2s,border-color .2s}
@@ -183,14 +186,11 @@
 .game .foot small{color:var(--soft);font-size:12px}
 .game .go{font-weight:800;font-size:14px;padding:6px 18px;border-radius:99px;background:var(--yellow);color:#120d26}
 .game.played .go{background:transparent;color:var(--green);padding-left:0}
-.game.featured{order:-1;grid-column:1/-1;flex-direction:row;border-color:#ffd23f66}
-.game.featured img{width:52%;aspect-ratio:16/9}
-.game.featured .body{justify-content:center;padding:32px;gap:12px}
-.game.featured h3{font-size:clamp(28px,3.6vw,40px)}
-.game.featured p{font-size:18px}
-.game.featured .foot{margin-top:4px;padding:0;justify-content:flex-start;gap:16px}
-.game.featured .go{font-size:17px;padding:11px 34px}
-.game.featured.played .go{padding-left:0}
+.trending .game{border-color:#ffd23f66}
+.trending .kind{color:var(--yellow)}
+.trending .game h3{font-size:24px}
+.trending .game p{font-size:15px}
+.more{font-size:22px;margin:30px 0 14px}
 .club{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding:16px 20px;border-radius:20px;background:#ffffff08;border:1px solid var(--line)}
 .club .playfor{margin:0}
 .club>a{font-weight:800;color:var(--yellow);font-size:15px}
@@ -204,16 +204,13 @@
 .join h2{font-size:28px}
 #games,#soon{padding-top:64px}
 #build{padding-top:48px}
-@media (max-width:980px){.games-grid{grid-template-columns:repeat(2,1fr)}.ideas{grid-template-columns:1fr}}
+@media (max-width:980px){.games-grid:not(.trending){grid-template-columns:repeat(2,1fr)}.ideas{grid-template-columns:1fr}}
 @media (max-width:620px){
   .games-grid{grid-template-columns:1fr;gap:12px}
-  .game:not(.featured){flex-direction:row}
-  .game:not(.featured) img{width:108px;height:auto;aspect-ratio:auto;align-self:stretch;flex:none}
-  .game:not(.featured) .body{padding:12px 14px;gap:3px;min-width:0}
-  .game:not(.featured) h3{font-size:18px}
-  .game.featured{flex-direction:column}
-  .game.featured img{width:100%;aspect-ratio:16/10}
-  .game.featured .body{padding:20px;gap:8px}
+  .game{flex-direction:row}
+  .game img{width:108px;height:auto;aspect-ratio:auto;align-self:stretch;flex:none}
+  .game .body{padding:12px 14px;gap:3px;min-width:0}
+  .game h3{font-size:18px}
   .club .playfor .vote{font-size:12px;padding:5px 10px}
   .join{padding:22px}
   #games,#soon{padding-top:44px}

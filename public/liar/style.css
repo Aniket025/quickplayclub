@@ -28,9 +28,10 @@ ul{list-style:none}
 @keyframes caught{from{transform:scale(.92)}}
 .tag-thief,.tag-liar{font-style:normal;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;border-radius:9px;padding:2px 8px;margin-left:7px;background:var(--green);color:#08321c}
 .tag-liar{background:var(--pink);color:#2b0610}
-.say{border-radius:17px;padding:11px 14px;margin-top:9px;background:#ffffff12;text-align:left;font-size:15px}
+.say{scroll-margin-bottom:100px;border-radius:17px;padding:11px 14px;margin-top:9px;background:#ffffff12;text-align:left;font-size:15px}
 .say b{display:block;font-size:18px}.good b{color:var(--green)}.bad b{color:#ff86ad}
 /* The button stays in reach under a long line-up. */
+body{overflow-x:clip} /* hidden would stop the button from sticking */
 .foot{position:sticky;bottom:0;display:grid;gap:9px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#120d2600,var(--bg) 14px)}
 .foot .btn{width:100%;margin:0}
 .crew{display:flex;justify-content:center;margin-top:8px}.crew svg{width:min(88px,20vw);margin:0 -5px}

@@ -14,7 +14,7 @@
 <body>
 <nav><div class="wrap">
   <a class="logo" href="/"><img src="/art/logo.svg" alt="" width="36" height="36">Quick Play Club</a>
-  <div class="links"><a href="#games">Games</a><a href="/leaderboards/">Leaderboards</a><a href="/vote/">Vote</a><a href="/build/">Build with us</a><a class="btn small" href="/photocopier/">Play now</a></div>
+  <div class="links"><a href="#games">Games</a><a href="/leaderboards/">Leaderboards</a><a href="/vote/">Vote</a><a href="/build/">Build with us</a><a class="btn small pick" href="/liar/">Play now</a></div>
 </div></nav>
 
 <header class="hero" id="hero">
@@ -24,23 +24,23 @@
       <h1>Tiny games.<span>Big bragging rights.</span></h1>
       <p class="lead">Play in under a minute, get a score, and dare your friends to beat it.</p>
       <div class="picks" aria-label="Jump into a game">
-        <a href="/photocopier/" data-game="photocopier"><img src="/art/photocopier.svg" alt="" width="400" height="300"><span>Draw</span></a>
+        <a href="/liar/" data-game="liar"><img src="/art/liar.svg" alt="" width="400" height="300"><span>Logic</span></a>
+        <a href="/trivia/" data-game="trivia"><img src="/art/trivia.svg" alt="" width="400" height="300"><span>Trivia</span></a>
+        <a href="/over/" data-game="over"><img src="/art/over.svg" alt="" width="400" height="300"><span>Cricket</span></a>
+        <a href="/safe/" data-game="safe"><img src="/art/safe.svg" alt="" width="400" height="300"><span>Safe</span></a>
         <a href="/shootout/" data-game="shootout"><img src="/art/shootout.svg" alt="" width="400" height="300"><span>Penalties</span></a>
         <a href="/recall/" data-game="recall"><img src="/art/recall.svg" alt="" width="400" height="300"><span>Logos</span></a>
-        <a href="/trivia/" data-game="trivia"><img src="/art/trivia.svg" alt="" width="400" height="300"><span>Trivia</span></a>
-        <a href="/umpire/" data-game="umpire"><img src="/art/umpire.svg" alt="" width="400" height="300"><span>Umpire</span></a>
-        <a href="/over/" data-game="over"><img src="/art/over.svg" alt="" width="400" height="300"><span>Cricket</span></a>
         <a href="/cup/" data-game="cup"><img src="/art/cup.svg" alt="" width="400" height="300"><span>World</span></a>
-        <a href="/liar/" data-game="liar"><img src="/art/liar.svg" alt="" width="400" height="300"><span>Logic</span></a>
+        <a href="/umpire/" data-game="umpire"><img src="/art/umpire.svg" alt="" width="400" height="300"><span>Umpire</span></a>
       </div>
-      <div class="cta"><a class="btn pick" href="/photocopier/">▶ Play now</a><a class="btn ghost" href="#games">All eight games</a></div>
+      <div class="cta"><a class="btn pick" href="/liar/">▶ Play now</a><a class="btn ghost" href="#games">All nine games</a></div>
       <div class="facts"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ No download</span></div>
       <img class="flags" src="/art/flags.svg" alt="Flags of countries around the world" width="296" height="20">
     </div>
-    <a class="phone" id="phone" href="/photocopier/" aria-label="Play Human Photocopier">
+    <a class="phone" id="phone" href="/liar/" aria-label="Play One Liar">
       <span class="screen">
-        <b class="t" id="say">Remember this shape</b>
-        <div class="board scene on" data-game="photocopier"><svg viewBox="0 0 260 210" aria-hidden="true">
+        <b class="t" id="say">Exactly one is lying</b>
+        <div class="board scene" data-game="photocopier"><svg viewBox="0 0 260 210" aria-hidden="true">
           <path id="shape" d="M40 105 C80 45 150 45 185 95 L225 60 L215 105 L225 150 L185 115 C150 165 80 165 40 105 Z"/>
           <path id="one" pathLength="1" d="M42 102 C84 40 152 48 186 93 L228 58 L214 104 L229 153 L184 118 C146 170 76 160 42 102 Z"/>
           <path id="two" pathLength="1" d="M37 108 C78 50 146 42 183 98 L222 64 L218 108 L221 147 L188 112 C154 162 84 170 37 108 Z"/>
@@ -58,12 +58,17 @@
         <div class="board scene" data-game="trivia"><svg viewBox="0 0 260 210" aria-hidden="true" font-weight="800" font-size="17" text-anchor="middle"><rect x="6" y="6" width="248" height="198" rx="16" fill="#1d4ed8"/>
           <text x="130" y="42" fill="#fff">First World Cup winner?</text><g fill="#fff"><rect x="26" y="62" width="208" height="36" rx="12"/><rect class="pick" x="26" y="108" width="208" height="36" rx="12"/><rect x="26" y="154" width="208" height="36" rx="12"/></g>
           <g fill="#17161a"><text x="130" y="86">Brazil</text><text x="130" y="132">Uruguay</text><text x="130" y="178">Italy</text></g></svg></div>
-        <div class="board scene" data-game="liar"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#e8553f"/>
+        <div class="board scene on" data-game="liar"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#e8553f"/>
           <g transform="translate(18 14) scale(.54)"><circle cx="22" cy="34" r="13" fill="#33c9d8"/><circle cx="78" cy="34" r="13" fill="#33c9d8"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#33c9d8"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 78Q50 95 81 78L83 89Q50 107 17 89Z" fill="#e11d48"/><path d="M60 86L77 84 78 100H62Z" fill="#be123c"/></g><rect class="pick" x="80" y="22" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="47" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">It was Eli.</text>
           <g transform="translate(18 78) scale(.54)"><path d="M20 44L24 14 46 28ZM80 44L76 14 54 28Z" fill="#6ee7a0"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#6ee7a0"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffffff66" stroke="#120d26" stroke-width="4"><circle cx="36" cy="54" r="12"/><circle cx="64" cy="54" r="12"/></g><path d="M48 54h4" stroke="#120d26" stroke-width="4"/></g><rect x="80" y="86" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="111" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">It was Ben.</text>
           <g transform="translate(18 142) scale(.54)"><circle cx="22" cy="34" r="13" fill="#d99a6c"/><circle cx="78" cy="34" r="13" fill="#d99a6c"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#d99a6c"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M31 27V8Q50 1 69 8V27Z" fill="#120d26" stroke="#fff" stroke-width="2.5"/><path d="M31 21H69" stroke="#ffd23f" stroke-width="6"/><rect x="17" y="25" width="66" height="8" rx="4" fill="#120d26" stroke="#fff" stroke-width="2.5"/></g><rect x="80" y="150" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="175" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">Ben is lying.</text></svg></div>
-        <div class="score" id="score">??.?%</div>
-        <small id="which">Human Photocopier · tap to play</small>
+        <div class="board scene" data-game="over"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#2a1c5e"/><path style="fill:#1f9d4d" d="M6 78H254V188a16 16 0 0 1-16 16H22a16 16 0 0 1-16-16Z"/><path style="fill:#d9b77c" d="M112 78H148L186 204H74Z"/>
+          <g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M118 176V136M130 176V136M142 176V136"/></g><path d="M150 188L196 132" stroke="#ffd23f" stroke-width="15" stroke-linecap="round"/><circle class="six" cx="166" cy="150" r="10" fill="#e11d48"/></svg></div>
+        <div class="board scene" data-game="safe"><svg viewBox="0 0 260 210" aria-hidden="true" font-weight="900" text-anchor="middle"><rect x="6" y="6" width="248" height="198" rx="16" fill="#0a4a63"/>
+          <text x="26" y="42" text-anchor="start" fill="#fff" font-size="22" letter-spacing="7">137</text><circle cx="140" cy="34" r="6" fill="none" stroke="#ffd23f" stroke-width="4"/><text x="26" y="70" text-anchor="start" fill="#fff" font-size="22" letter-spacing="7">026</text><circle cx="140" cy="62" r="8" fill="#3ddc84"/><circle cx="162" cy="62" r="6" fill="none" stroke="#ffd23f" stroke-width="4"/><text x="26" y="98" text-anchor="start" fill="#fff" font-size="22" letter-spacing="7">376</text><text x="134" y="98" text-anchor="start" fill="#bdb6e0" font-size="15">nothing right</text>
+          <rect x="26" y="108" width="208" height="74" rx="16" fill="#17a5b3"/><rect x="42" y="118" width="44" height="54" rx="11" fill="#fff"/><text x="64" y="155" font-size="30" fill="#17161a">0</text><rect x="92" y="118" width="44" height="54" rx="11" fill="#fff"/><text x="114" y="155" font-size="30" fill="#17161a">1</text><rect x="142" y="118" width="44" height="54" rx="11" fill="#fff"/><g class="pick"><text x="164" y="155" font-size="30" fill="#17161a">2</text></g><circle cx="210" cy="145" r="13" fill="none" stroke="#ffd23f" stroke-width="7"/></svg></div>
+        <div class="score" id="score">Who?</div>
+        <small id="which">One Liar · tap to play</small>
       </span>
     </a>
   </div>
@@ -72,24 +77,14 @@
 <main class="wrap">
   <section id="games">
     <div class="head">
-      <div><h2>Today’s games</h2><p class="sub">One quick round each. Then send a friend your score.</p></div>
-      <p class="progress"><span id="ticks" aria-hidden="true"></span><b id="done">0 of 5 played today</b></p>
+      <div><h2>🔥 Trending now</h2><p class="sub">One quick round each. Then send a friend your score.</p></div>
+      <p class="progress"><span id="ticks" aria-hidden="true"></span><b id="done">0 of 9 played today</b></p>
     </div>
-    <div class="games-grid" id="grid">
-      <a class="game" href="/photocopier/" data-game="photocopier">
-        <img src="/art/photocopier.svg" alt="" width="400" height="300">
-        <span class="body"><span class="kind">Drawing</span><h3>Human Photocopier</h3><p>See a shape, then draw it from memory.</p>
-          <span class="foot"><span class="go">Play</span><small data-plays="photocopier" hidden></small></span></span>
-      </a>
-      <a class="game" href="/shootout/" data-game="shootout">
-        <img src="/art/shootout.svg" alt="" width="400" height="300">
-        <span class="body"><span class="kind">Football</span><h3>Shootout</h3><p>Five penalties. Pick your spot and beat the keeper.</p>
-          <span class="foot"><span class="go">Play</span><small data-plays="shootout" hidden></small></span></span>
-      </a>
-      <a class="game" href="/recall/" data-game="recall">
-        <img src="/art/recall.svg" alt="" width="400" height="300">
-        <span class="body"><span class="kind">Memory</span><h3>Logo Recall</h3><p>Color three famous logos from memory.</p>
-          <span class="foot"><span class="go">Play</span><small data-plays="recall" hidden></small></span></span>
+    <div class="games-grid trending">
+      <a class="game" href="/liar/" data-game="liar">
+        <img src="/art/liar.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Logic</span><h3>One Liar</h3><p>Someone took the trophy. Work out who is lying.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="liar" hidden></small></span></span>
       </a>
       <a class="game" href="/trivia/" data-game="trivia">
         <img src="/art/trivia.svg" alt="" width="400" height="300">
@@ -101,20 +96,38 @@
         <span class="body"><span class="kind">Cricket</span><h3>Super Over</h3><p>Six balls, one target. Time your shots.</p>
           <span class="foot"><span class="go">Play</span><small data-plays="over" hidden></small></span></span>
       </a>
+    </div>
+    <h3 class="more">More games</h3>
+    <div class="games-grid">
+      <a class="game" href="/safe/" data-game="safe">
+        <img src="/art/safe.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Logic · New</span><h3>Crack the Safe</h3><p>A few clues, one code. Open it by logic, not luck.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="safe" hidden></small></span></span>
+      </a>
+      <a class="game" href="/shootout/" data-game="shootout">
+        <img src="/art/shootout.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Football</span><h3>Shootout</h3><p>Five penalties. Pick your spot and beat the keeper.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="shootout" hidden></small></span></span>
+      </a>
       <a class="game" href="/cup/" data-game="cup">
         <img src="/art/cup.svg" alt="" width="400" height="300">
         <span class="body"><span class="kind">World</span><h3>Country Cup</h3><p>Five quick rounds. Score for your country.</p>
           <span class="foot"><span class="go">Play</span><small data-plays="cup" hidden></small></span></span>
       </a>
-      <a class="game" href="/liar/" data-game="liar">
-        <img src="/art/liar.svg" alt="" width="400" height="300">
-        <span class="body"><span class="kind">Logic</span><h3>One Liar</h3><p>Someone took the trophy. Work out who is lying.</p>
-          <span class="foot"><span class="go">Play</span><small data-plays="liar" hidden></small></span></span>
+      <a class="game" href="/recall/" data-game="recall">
+        <img src="/art/recall.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Memory</span><h3>Logo Recall</h3><p>Color three famous logos from memory.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="recall" hidden></small></span></span>
       </a>
       <a class="game" href="/umpire/" data-game="umpire">
         <img src="/art/umpire.svg" alt="" width="400" height="300">
         <span class="body"><span class="kind">Cricket</span><h3>Third Umpire</h3><p>Ten tight calls. Out or not out?</p>
           <span class="foot"><span class="go">Play</span><small data-plays="umpire" hidden></small></span></span>
+      </a>
+      <a class="game" href="/photocopier/" data-game="photocopier">
+        <img src="/art/photocopier.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Drawing</span><h3>Human Photocopier</h3><p>See a shape, then draw it from memory.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="photocopier" hidden></small></span></span>
       </a>
     </div>
     <div class="club">
@@ -130,7 +143,6 @@
       <a class="idea" href="/vote/"><img src="/art/home-turf.svg" alt="A city skyline with landmarks from around the world" width="400" height="220"><span><h3>Home Turf</h3><p>How well do you know your own city?</p></span><span class="vote">▲ Vote</span></a>
       <a class="idea" href="/vote/"><img src="/art/dead-on-ten.svg" alt="A stopwatch just short of ten seconds" width="400" height="220"><span><h3>Dead on Ten</h3><p>Stop the clock at exactly ten seconds.</p></span><span class="vote">▲ Vote</span></a>
       <a class="idea" href="/vote/"><img src="/art/blink-count.svg" alt="An eye among scattered dots" width="400" height="220"><span><h3>Blink Count</h3><p>A flash of dots. How many did you see?</p></span><span class="vote">▲ Vote</span></a>
-      <a class="idea" href="/vote/"><img src="/art/crack-the-safe.svg" alt="A safe with a round dial" width="400" height="220"><span><h3>Crack the Safe</h3><p>Four clues, one code. Logic, not luck.</p></span><span class="vote">▲ Vote</span></a>
       <a class="idea" href="/vote/"><img src="/art/balance.svg" alt="Fruit on a pair of level scales" width="400" height="220"><span><h3>Balance</h3><p>What does each fruit weigh?</p></span><span class="vote">▲ Vote</span></a>
       <a class="idea" href="/vote/"><img src="/art/make-24.svg" alt="The numbers 3, 8, 6 and 5 around 24" width="400" height="220"><span><h3>Make 24</h3><p>Four numbers. Reach exactly 24.</p></span><span class="vote">▲ Vote</span></a>
     </div>
@@ -142,7 +154,7 @@
 
   <footer>Play as a guest. Your name and scores appear on the public boards. Sign-in may come later, and will be optional.<br><a href="/privacy/"><u>Privacy</u></a> · © 2026 Quick Play Club</footer>
 </main>
-<div class="sticky off" id="sticky"><a class="btn pick" href="/photocopier/">▶ Play now</a></div>
+<div class="sticky off" id="sticky"><a class="btn pick" href="/liar/">▶ Play now</a></div>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/home.js"></script>

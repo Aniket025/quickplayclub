@@ -1,0 +1,52 @@
+/* Crack the Safe */
+main.wrap{max-width:480px}
+#game{padding:0}
+h1{font-size:clamp(28px,6vw,40px);margin:14px 0 8px}
+#game h2.lead-in{font-size:30px;margin:14px 0 6px}
+ul,ol{list-style:none}
+.topline{margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft);font-weight:700;min-height:22px}
+.topline b{color:var(--ink)}
+.topline span{font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:5px}
+.pips i{width:30px;height:8px;border-radius:9px;background:#ffffff24}
+.pips .now{background:#fff}.pips .first{background:var(--green)}.pips .second{background:var(--yellow)}.pips .miss{background:var(--pink)}
+.rule{font-size:15px;color:var(--soft);margin:0 0 9px}.rule b{color:var(--yellow)}
+.clues{display:grid;gap:6px;text-align:left}
+.clues li{display:flex;align-items:center;gap:12px;padding:6px 12px 6px 7px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.digits{display:flex;gap:4px;flex:none}
+.digits b{width:32px;height:34px;display:grid;place-items:center;border-radius:9px;background:#ffffff14;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.digits .off{opacity:.3;text-decoration:line-through}
+.says{font-size:14px;line-height:1.25;color:var(--ink)}
+.lamps{display:flex;gap:4px}.lamps:not(:empty){margin-bottom:3px}
+.lamps i,.lamp{width:11px;height:11px;border-radius:50%;background:var(--green)}
+.lamps .near,.lamp.near{background:none;box-shadow:inset 0 0 0 3px var(--yellow)}
+/* The safe: a door on a hinge, with the prize behind it. */
+.safe{position:relative;margin:10px 0;border-radius:20px;background:#0a4a63;perspective:900px;box-shadow:inset 0 0 0 5px #0f8f9c}
+.gold{position:absolute;inset:5px;display:grid;place-items:center;font-size:44px;border-radius:15px;background:radial-gradient(#ffd23f88,#0000 65%),#0b2233;visibility:hidden}
+.face{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;padding:12px;border-radius:20px;background:linear-gradient(#17a5b3,#0d7f8d);box-shadow:inset 0 0 0 5px #0f8f9c,inset 0 0 0 7px #ffffff2e;transform-origin:0 50%}
+.wheels{display:flex;gap:7px}
+.wheel{width:50px;height:54px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(#cfd6e6,#fff 45%,#cfd6e6);color:#120d26;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;padding:0}
+.wheel.on{box-shadow:0 0 0 4px var(--yellow)}
+.handle{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle,#120d26 0 6px,var(--yellow) 7px 12px,#0000 13px),conic-gradient(var(--yellow) 0 8%,#0000 0 29%,var(--yellow) 0 37%,#0000 0 63%,var(--yellow) 0 71%,#0000 0 92%,var(--yellow) 0)}
+.open .gold{visibility:visible}.open .face{animation:swing 1.5s cubic-bezier(.5,0,.3,1) both}.open .handle{animation:turn .5s ease-in both}
+.shut .handle{animation:none}
+@keyframes turn{to{transform:rotate(200deg)}}
+@keyframes swing{0%,35%{transform:none}70%{transform:rotateY(-72deg)}100%{transform:rotateY(-64deg)}}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.key{height:48px;border-radius:13px;background:#2a2158;color:var(--ink);font-size:21px;font-weight:900;padding:0;box-shadow:inset 0 0 0 1px var(--line)}
+.key.in{background:var(--yellow);color:#120d26}
+.key.off{opacity:.38;text-decoration:line-through}
+.key.tool{background:#ffffff0d;color:var(--soft);font-size:18px}
+.key.tool.on{background:var(--pink);color:#2b0610}
+.key:focus-visible,.wheel:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.say{border-radius:17px;padding:10px 14px;margin:9px 0;background:#ffffff12;text-align:left;font-size:15px}
+.say b{display:block;font-size:18px}.good b{color:var(--green)}.bad b{color:#ff86ad}
+.foot{display:grid;gap:9px;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.foot .btn{width:100%;margin:0}
+.how{display:grid;gap:11px;text-align:left;margin:18px auto 10px;max-width:380px}
+.how li{display:flex;gap:14px;align-items:center;font-size:16px;line-height:1.35}.how i{font-style:normal;font-size:23px;flex:none;width:30px;text-align:center}
+.how .lamp{width:18px;height:18px;margin:0 6px}
+.rows{margin:14px 0 6px}.rows li{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;background:var(--card);margin-bottom:7px;font-size:15px}
+.rank-line{font-weight:800;margin:10px 0}
+@media (max-width:760px){h1{font-size:24px;margin:8px 0 6px}}
+@media (max-height:720px){main:has(.keys) h1{display:none}.topline{margin-top:8px}.clues{gap:4px}.clues li{padding:3px 10px 3px 5px}.safe{margin:7px 0}.face{padding:9px}.wheel{height:46px}.key{height:43px}}

@@ -260,4 +260,33 @@ run = step(run, 'accuse', 2, cases[2].thief, 999999);
 assert.strictEqual(liar.score('2026-12-30', 'daily', run), 525);
 assert.strictEqual(liar.score('2026-12-30', 'daily', { score: 900 }), null);
 console.log('liar ok');
+
+// Crack the Safe: one code fits, every clue is needed, and the server gives nothing away early.
+const safe = require('../api/_games/safe.js'), { make: lock, solve } = globalThis.Codes;
+for (let n = 0; n < 60; n++) for (const level of [0, 1, 2]) {
+  const s = lock('test ' + n, level);
+  assert.deepStrictEqual(solve(s.size, s.clues), [s.code], 'exactly one code fits');
+  assert(s.clues.every((_, i) => solve(s.size, s.clues.filter((_, j) => j !== i)).length > 1), 'no clue to spare');
+}
+const safes = safe.daily('2026-12-30'), turn = (state, action, index, pick, now) => safe.advance(safes, state, { action, index, pick }, now);
+const off = i => [...safes[i].code].reverse();
+let open = { safes: [] };
+assert.strictEqual(turn(open, 'try', 0, safes[0].code, 0), null, 'open it first');
+assert.strictEqual(turn(open, 'open', 1, null, 0), null, 'in order');
+open = turn(open, 'open', 0, null, 1000);
+assert.strictEqual(turn(open, 'open', 0, null, 9000), open, 'reopening does not reset the clock');
+for (const bad of [null, 'abc', [1, 2], [1, 1, 2], [1, 2, 10], [1, 2, '3'], [1, 2, 3, 4]]) assert.strictEqual(turn(open, 'try', 0, bad, 1000), null);
+assert(!('code' in safe.view(safes, open, 1000).safes[0]) && safe.view(safes, open, 1000).safes[1] === null);
+open = turn(open, 'try', 0, safes[0].code, 91000); // half the bonus is left after a minute and a half
+assert.strictEqual(open.safes[0].points, 125);
+open = turn(turn(open, 'open', 1, null, 0), 'try', 1, off(1), 1);
+assert(!('code' in safe.view(safes, open, 2).safes[1]), 'one wrong try gives nothing away');
+assert.strictEqual(turn(open, 'try', 1, off(1), 2), open, 'a double tap is not a second try');
+open = turn(open, 'try', 1, safes[1].code, 2);
+assert.strictEqual(open.safes[1].points, 100);
+assert.strictEqual(safe.score('2026-12-30', 'daily', open), null);
+open = turn(turn(open, 'open', 2, null, 0), 'try', 2, safes[2].code, 999999);
+assert.strictEqual(safe.score('2026-12-30', 'daily', open), 525);
+assert.strictEqual(safe.score('2026-12-30', 'daily', { score: 900 }), null);
+console.log('safe ok');
 }
