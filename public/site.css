@@ -234,11 +234,11 @@
 }
 
 /* Instagram and GitHub */
-.links .icon,.social a{display:inline-flex}
-.links .icon{align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;transition:transform .15s}
-.links a.icon:hover{color:#fff;transform:translateY(-2px)}
-.links .icon[aria-label=Instagram]{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)}
-.links .icon[aria-label=GitHub],.links .icon[aria-label=GitHub]:hover{background:#fff;color:#17161a}
+.icon,.social a{display:inline-flex}
+.icon{align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;transition:transform .15s}
+.links a.icon:hover,.follow .icon:hover{color:#fff;transform:translateY(-2px)}
+.icon[aria-label=Instagram]{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)}
+.icon[aria-label=GitHub],.links .icon[aria-label=GitHub]:hover,.follow .icon[aria-label=GitHub]:hover{background:#fff;color:#17161a}
 .links .icon+.icon{margin-left:-14px}
 .icon svg{width:23px;height:23px}
 .social{display:flex;gap:6px;margin:10px 0 0 -10px}
@@ -265,3 +265,6 @@
 .join>div:first-child{flex:1 1 320px}
 .join.code{margin:0 0 30px}
 .or{font-size:26px;margin:0 0 14px}
+.follow{display:flex;gap:12px;align-items:center}
+.follow .icon{width:54px;height:54px}
+.follow .icon svg{width:29px;height:29px}
