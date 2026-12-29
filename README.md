@@ -8,7 +8,7 @@
 
 Free browser games you can finish in under a minute. No sign-up, no download.
 
-[**Play now**](https://quickplayclub.com) · [Leaderboards](https://quickplayclub.com/leaderboards/) · [Vote for the next game](https://quickplayclub.com/vote/) · [Instagram](https://www.instagram.com/quickplayclub/) · [Contribute](#contributor-access)
+[**Play now**](https://quickplayclub.com) · [Leaderboards](https://quickplayclub.com/leaderboards/) · [Vote for the next game](https://quickplayclub.com/vote/) · [Instagram](https://www.instagram.com/quickplayclub/) · [Contributors](#contributors) · [Contribute](#contributor-access)
 
 [![Live site](https://img.shields.io/badge/live-quickplayclub.com-ffd23f?style=flat-square)](https://quickplayclub.com)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-3ee6ff?style=flat-square)](CONTRIBUTING.md)
@@ -20,6 +20,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 
 ## Contents
 - [Games](#games)
+- [Contributors](#contributors)
 - [Add your own game](#add-your-own-game)
 - [Features](#features)
 - [Quick start](#quick-start)
@@ -45,6 +46,23 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
+## Contributors
+
+The people who make the club. Thank you.
+
+| | Who | What they made |
+|---|---|---|
+| <a href="https://github.com/flingo777"><img src="https://github.com/flingo777.png?size=120" alt="flingo777" width="60"></a> | **[flingo777](https://github.com/flingo777)** | Built **[Logo Recall](https://quickplayclub.com/recall/)**, our first game from a contributor ([see the pull request](https://github.com/Aniket025/quickplayclub/pull/2)) |
+| <a href="https://github.com/Aniket025"><img src="https://github.com/Aniket025.png?size=120" alt="Aniket025" width="60"></a> | **[Aniket025](https://github.com/Aniket025)** | Started the club and looks after it |
+| ➕ | **You?** | [Add a game](#add-your-own-game), fix a bug or draw something |
+
+**What you get when your work is merged**
+- **Real players.** Your work goes live on [quickplayclub.com](https://quickplayclub.com), not into a demo folder.
+- **Your name on it.** You are listed here, and a game you build carries your name in the [games list](#games).
+- **Something to show.** A live link and a merged pull request for your portfolio.
+
+It does not have to be a whole game. Fixes, art and new questions count too.
+
 ## Add your own game
 
 A game is a folder in `public/` and an entry in `public/games.js`. Player names, play counts and daily leaderboards are already there, so you only build the game.
@@ -57,7 +75,7 @@ ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
 2. Add it to `public/games.js`, as above, and give it a card on the homepage.
 3. Call `Club.played('ten', playId)` when a round starts.
 4. Want a daily leaderboard? Add one scoring file in `api/_games/`.
-5. Run `npm test`, then open a pull request.
+5. Run `npm test`, add yourself to [Contributors](#contributors), then open a pull request.
 
 The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example, read [`public/photocopier/`](public/photocopier/).
 

@@ -6,7 +6,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the site fits together.
 1. Fork the repository (or make a branch, if you have been invited).
 2. Make your change on a new branch. `main` is locked, because it is the live site.
 3. Run `npm test` and try it with `node dev.js`, on a phone-sized window.
-4. Open a pull request saying what it does and how you tried it. The owner reviews and merges.
+4. Add yourself to the Contributors table in `README.md`, if you would like the credit.
+5. Open a pull request saying what it does and how you tried it. The owner reviews and merges.
 
 ## Add a game
 Say the game is called `ten` (lowercase letters only).
