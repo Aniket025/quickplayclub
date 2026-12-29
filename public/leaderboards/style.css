@@ -1,0 +1,72 @@
+/* The leaderboards page only. Shared pieces are in site.css. */
+main section{padding-top:0}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px;position:relative}
+.top .sub{margin:6px 0 0}
+.who{background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--soft);min-width:250px}
+.who summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 16px;cursor:pointer;list-style:none;border-radius:18px}
+.who summary::-webkit-details-marker{display:none}
+.who summary:focus-visible{outline:3px solid var(--cyan)}
+.who summary b{display:block;font-size:16px;color:var(--ink)}
+.edit{font-weight:800;color:var(--yellow)}
+.who form{padding:6px 16px 16px}
+.who[open]{position:absolute;right:0;top:0;z-index:5;width:320px;box-shadow:0 20px 50px #000a}
+#nickError:empty{display:none}
+
+.which{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:18px}
+.tile{font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;padding:0 0 10px;border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.tile img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px 18px 0 0}
+.tile b{font-size:14px;line-height:1.25;padding:9px 11px 2px}
+.tile small{font-size:13px;color:var(--soft);padding:0 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto}
+.tile[aria-pressed=true]{box-shadow:0 0 0 3px var(--yellow)}
+.tile i{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#120d26;display:grid;place-items:center;font:900 12px system-ui}
+
+.cols{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start}
+.cols aside{display:grid;gap:18px}
+aside .panel h2,.makers h2{font-size:20px}
+aside .panel>p{font-size:14px;margin:2px 0 14px}
+.board-top{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.board-top h2{font-size:30px}
+.board-top p{color:var(--soft);font-size:15px;margin-top:3px}
+.filters{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0 20px}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--bg)}
+.seg button{font:inherit;font-size:14px;font-weight:800;color:var(--soft);background:none;border:0;border-radius:99px;padding:6px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#ffffff24;color:var(--ink)}
+.area{flex-direction:row;align-items:center;gap:8px}
+.area select{width:auto;padding:7px 12px;font-size:14px;font-weight:700}
+
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;align-items:end;list-style:none;margin-bottom:12px}
+.podium li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:14px 8px;border-radius:18px;background:#ffffff0d;min-width:0}
+.podium li:nth-child(1){order:2;padding:22px 8px;background:linear-gradient(#ffd23f33,#ffd23f0f);box-shadow:inset 0 0 0 1px #ffd23f55}
+.podium li:nth-child(2){order:1}.podium li:nth-child(3){order:3}
+.medal{font-size:28px;line-height:1.2}.podium li:first-child .medal{font-size:38px}
+.podium b{max-width:100%;overflow-wrap:anywhere;line-height:1.25}
+.podium small{color:var(--soft);font-size:13px}
+.podium strong{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:4px}
+.podium li:first-child strong{font-size:26px;color:var(--yellow)}
+.podium .open{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.podium .open .medal{opacity:.45}.podium .open strong{color:var(--soft)!important}
+.podium .me{box-shadow:inset 0 0 0 2px var(--yellow)}
+.place{min-width:24px;text-align:center;color:var(--soft);font-weight:800}
+.rank b{font-variant-numeric:tabular-nums}
+aside .rank{padding:8px 12px;margin-bottom:6px;border-radius:12px}
+.empty{list-style:none;color:var(--soft);font-size:15px;padding:6px 0}
+.mine{font-size:15px;font-weight:700;margin-top:12px}
+.bar b{min-width:24px;text-align:right}
+#more{font-size:14px;padding:6px 16px}
+.makers{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+#builders{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:10px}
+#builders li{padding:6px 14px;border-radius:14px;background:#ffffff0d;font-size:14px;font-weight:700}
+#builders small{display:block;color:var(--soft);font-weight:400}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .top{flex-direction:column;gap:12px;margin-bottom:16px}
+  .who,.who[open]{position:static;width:100%;box-shadow:none}
+  /* Slides sideways; the cut-off tile shows there is more. */
+  .which{display:flex;position:relative;overflow-x:auto;margin:0 -20px 14px;padding:4px 20px 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+  .which::-webkit-scrollbar{display:none}
+  .tile{flex:0 0 124px;scroll-snap-align:start}
+  .panel{padding:18px;border-radius:22px}
+  .board-top h2{font-size:24px}
+  .podium{gap:7px}.podium li{padding-left:3px;padding-right:3px}.podium b{font-size:13px}.podium strong{font-size:17px}.podium li:first-child strong{font-size:21px}
+}

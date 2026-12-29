@@ -44,5 +44,5 @@
   // What a player plays for. Chosen on their device and changeable.
   root.CONTINENTS = { af: 'Africa', as: 'Asia', eu: 'Europe', na: 'North America', sa: 'South America', oc: 'Oceania' };
   // Ideas that can be voted on. Each needs a card in vote/index.html.
-  root.IDEAS = ['pakka', 'ten', 'blink'];
+  root.IDEAS = ['pakka', 'ten', 'blink', 'safe', 'balance', 'make24'];
 })(typeof window === 'undefined' ? globalThis : window);

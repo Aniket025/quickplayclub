@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Leaderboards · Quick Play Club</title>
-<meta name="description" content="Top players and the people who build the games.">
+<meta name="description" content="Today’s best scores in every game, and the continent race.">
 <meta name="theme-color" content="#120d26">
 <link rel="icon" href="/art/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/art/logo-180.png">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="style.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -18,23 +19,35 @@
   <div class="links"><a href="/#games">Games</a><a href="/leaderboards/" aria-current=page>Leaderboards</a><a href="/vote/">Vote</a><a href="/build/">Build with us</a><a class="btn small" href="/photocopier/">Play now</a></div>
 </div></nav>
 <main class="wrap page">
-<h1>Leaderboards</h1>
-<p class="sub">Who plays the most, and who helps build.</p>
-<form id="nick" class="panel" style="margin-bottom:18px"><label>Your name on the boards<input name="nick" maxlength="12"></label><label>You play for<select name="continent"></select></label><button class="btn small">Save name</button><p role="status" id="nickError"></p><p style="font-size:13px">Everyone gets a random name. Names and scores are public. <a href="/privacy/"><u>What we keep</u></a></p></form>
-<div class="panel" style="margin-bottom:18px"><h2>🌍 Today’s best</h2><p><span id="boardName"></span>. A new board every day.</p>
-  <div id="which" class="tabs" style="margin-bottom:8px" hidden></div>
-  <div id="levels"></div>
-  <div id="areas" class="tabs"></div>
-  <ol id="scores" style="margin-top:14px"></ol><a class="btn small" id="boardPlay" href="/photocopier/">Play today’s game</a></div>
-<div class="panel" style="margin-bottom:18px"><h2>Continent race</h2><p>Games played in the last 7 days.</p><ol id="race"></ol></div>
-<div class="two">
-  <div class="panel"><h2>🏆 Players</h2><p>Ranked by games played.</p><ol id="players"></ol></div>
-  <div class="panel"><h2>🛠️ Builders</h2><p>People and the games they helped make.</p><ol id="builders"></ol><a class="btn small" href="/build/">Build with us</a></div>
+<header class="top">
+  <div><h1>Leaderboards</h1><p class="sub">New boards every day. Your first try counts.</p></div>
+  <details class="who" id="who"><summary><span>Playing as<b id="you">…</b></span><span class="edit">Edit</span></summary>
+    <form id="nick"><label>Your name on the boards<input name="nick" maxlength="12" autocomplete="off"></label><label>You play for<select name="continent"></select></label><button class="btn small">Save</button><p role="status" id="nickError"></p><p>Names and scores are public. <a href="/privacy/"><u>What we keep</u></a></p></form>
+  </details>
+</header>
+
+<div class="which" id="which" role="group" aria-label="Choose a game"></div>
+
+<div class="cols">
+  <section class="panel board" aria-labelledby="boardName">
+    <div class="board-top"><div><h2 id="boardName"></h2><p id="boardNote"></p></div><a class="btn small" id="boardPlay" href="/photocopier/">Play</a></div>
+    <div class="filters"><div id="levels" class="seg" role="group" aria-label="Level"></div><label class="area"><span>From</span><select id="area"></select></label></div>
+    <ol id="podium" class="podium"></ol>
+    <ol id="scores"></ol>
+    <p id="mine" class="mine" role="status"></p>
+  </section>
+  <aside>
+    <section class="panel"><h2>Continent race</h2><p>Games played in the last 7 days</p><ol id="race"></ol></section>
+    <section class="panel"><h2>Most games played</h2><p>All games, all time</p><ol id="players"></ol><button class="vote" id="more" hidden></button></section>
+  </aside>
 </div>
+
+<section class="panel makers"><div><h2>The people who build the games</h2><ul id="builders"></ul></div><a class="btn small ghost" href="/build/">Build with us</a></section>
 <footer>© 2026 Quick Play Club</footer>
 </main>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/community.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -30,6 +30,17 @@ async function top(q, game, day, level, me) {
   return { top: rows.slice(0, 20), regions, rank: at < 0 ? 0 : at + 1, of: rows.length };
 }
 
+// Who is first in every game today, on the level each board opens with.
+async function leaders(q, day, me) {
+  const rows = await q(`select distinct on (s.level) s.level, s.visitor = $2 as me, p.nick, s.score from $S.scores s join $S.players p on p.id = s.visitor
+    where s.day = $1 and not p.hidden order by s.level, s.score desc, s.at`, [day, me]);
+  const first = Object.fromEntries(rows.map(({ level, ...r }) => [level, r]));
+  return Object.fromEntries(Object.keys(GAMES).map(g => {
+    const levels = Object.keys(GAMES[g].levels);
+    return [g, first[boardKey(g, levels[Math.floor(levels.length / 2)])]];
+  }).filter(([, r]) => r));
+}
+
 module.exports = handler(async (req, res, q) => {
   if (req.method === 'GET') {
     const params = new URL(req.url, 'http://x').searchParams;
@@ -46,9 +57,10 @@ module.exports = handler(async (req, res, q) => {
     ]);
     const scores = {};
     if (isDay(day)) for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, day, level, me);
+    const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me) : undefined;
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
-    return res.status(200).json({ players, builders, votes, requests, scores, you, race, plays: Object.fromEntries(counts) });
+    return res.status(200).json({ players, builders, votes, requests, scores, leaders: firsts, you, race, plays: Object.fromEntries(counts) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req, 60000);
