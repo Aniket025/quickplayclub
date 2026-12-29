@@ -1,0 +1,42 @@
+/* One Liar */
+main.wrap{max-width:480px}
+#game{padding:0}
+h1{font-size:clamp(28px,6vw,40px);margin:14px 0 8px}
+#game h2{font-size:23px}
+#game h2.lead-in{font-size:30px;margin:10px 0 6px}
+ul{list-style:none}
+.topline{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft);font-weight:700;margin-bottom:10px;min-height:22px}
+.topline b{color:var(--ink)}
+.topline span{font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:5px}
+.pips i{width:30px;height:8px;border-radius:9px;background:#ffffff24}
+.pips .now{background:#fff}.pips .first{background:var(--green)}.pips .second{background:var(--yellow)}.pips .miss{background:var(--pink)}
+.rule{font-size:15px;color:var(--soft);margin:3px 0 11px}.rule b{color:var(--yellow)}
+.lineup{display:grid;gap:7px;text-align:left}
+.lineup li{display:flex;align-items:center;border-radius:17px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:opacity .2s}
+.who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 6px;border-radius:17px;background:none;color:var(--ink);text-align:left;font-size:16px;line-height:1.3}
+.who svg{width:56px;height:56px;flex:none;display:block}
+.who b{display:block;font-size:13px;color:var(--soft)}
+.who:focus-visible,.x:focus-visible{outline:3px solid var(--cyan)}
+.x{flex:none;width:46px;height:52px;border-radius:14px;background:none;color:var(--soft);font-size:18px;font-weight:900}
+@media (hover:hover){.lineup:not(.shut) li:hover{background:#2a2158}.x:hover{color:var(--ink)}}
+.on{box-shadow:inset 0 0 0 3px var(--yellow)!important}
+.out .who{opacity:.38}
+.wrong{box-shadow:inset 0 0 0 2px var(--pink)!important}
+.lineup .lie{background:#5b1838}
+.lineup .thief{box-shadow:inset 0 0 0 3px var(--green)!important;animation:caught .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes caught{from{transform:scale(.92)}}
+.tag-thief,.tag-liar{font-style:normal;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;border-radius:9px;padding:2px 8px;margin-left:7px;background:var(--green);color:#08321c}
+.tag-liar{background:var(--pink);color:#2b0610}
+.say{border-radius:17px;padding:11px 14px;margin-top:9px;background:#ffffff12;text-align:left;font-size:15px}
+.say b{display:block;font-size:18px}.good b{color:var(--green)}.bad b{color:#ff86ad}
+/* The button stays in reach under a long line-up. */
+.foot{position:sticky;bottom:0;display:grid;gap:9px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#120d2600,var(--bg) 14px)}
+.foot .btn{width:100%;margin:0}
+.crew{display:flex;justify-content:center;margin-top:8px}.crew svg{width:min(88px,20vw);margin:0 -5px}
+.how{display:grid;gap:11px;text-align:left;margin:20px auto 10px;max-width:380px}
+.how li{display:flex;gap:14px;align-items:center;font-size:16px;line-height:1.35}.how i{font-style:normal;font-size:23px;flex:none;width:30px;text-align:center}
+.rows{margin:14px 0 6px}.rows li{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;background:var(--card);margin-bottom:7px;font-size:15px}
+.rank-line{font-weight:800;margin:10px 0}
+@media (max-width:760px){h1{font-size:24px;margin:8px 0 6px}}
+@media (max-height:720px){.who svg{width:48px;height:48px}.lineup{gap:5px}}

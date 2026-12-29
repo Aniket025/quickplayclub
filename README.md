@@ -40,6 +40,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/trivia/"><img src="public/art/trivia.svg" alt="Football Trivia" width="120"></a> | **[Football Trivia](https://quickplayclub.com/trivia/)** | Five football questions a day |
 | <a href="https://quickplayclub.com/over/"><img src="public/art/over.svg" alt="Super Over" width="120"></a> | **[Super Over](https://quickplayclub.com/over/)** | Chase a daily target in six balls |
 | <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
+| <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases a day: work out who took the trophy, when exactly one suspect is lying |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
@@ -104,7 +105,7 @@ flowchart LR
 public/            what the browser gets
   games.js         the list of games
   club.js          shared: player name, play counts, daily boards
-  photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/, over/, cup/)
+  photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/, over/, cup/, liar/)
   art/             game pictures and the mascot logo
 api/               server code and per-game scoring
 test/              game checks

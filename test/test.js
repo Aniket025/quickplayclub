@@ -224,3 +224,40 @@ assert.strictEqual(cup.score('2026-12-29', 'daily', run), 4 * 145, 'a late answe
 assert.strictEqual(cup.score('2026-12-29', 'daily', { picks: run.picks.slice(1) }), null);
 console.log('cup ok');
 }
+
+// One Liar: one possible answer per case, nothing given away early, and the server keeps time.
+{
+const liar = require('../api/_games/liar.js'), { make, lies } = globalThis.Cases;
+for (let n = 0; n < 400; n++) for (const level of [0, 1, 2]) {
+  const c = make('test ' + n, level);
+  assert.deepStrictEqual(c.people.flatMap((_, t) => lies(c, t).length === 1 ? [t] : []), [c.thief], 'exactly one suspect fits');
+  assert.strictEqual(new Set(c.people.map(p => p.name)).size, 4 + level);
+}
+const cases = liar.daily('2026-12-30'), wrong = i => (cases[i].thief + 1) % cases[i].people.length;
+assert.deepStrictEqual(liar.daily('2026-12-30'), cases, 'the same for everyone');
+const step = (state, action, index, pick, now) => liar.advance(cases, state, { action, index, pick }, now);
+let run = { cases: [] };
+assert.strictEqual(step(run, 'accuse', 0, cases[0].thief, 0), null, 'open it first');
+assert.strictEqual(step(run, 'open', 1, null, 0), null, 'in order');
+run = step(run, 'open', 0, null, 1000);
+assert.strictEqual(step(run, 'open', 0, null, 9000), run, 'reopening does not reset the clock');
+assert.strictEqual(step(run, 'open', 1, null, 1000), null, 'finish the first one first');
+const seen = liar.view(cases, run, 1000).cases;
+assert(!('thief' in seen[0]) && !('liar' in seen[0]) && seen[1] === null);
+assert.strictEqual(step(run, 'accuse', 0, 9, 1000), null);
+run = step(run, 'accuse', 0, cases[0].thief, 61000); // half the bonus is left after a minute
+assert.strictEqual(run.cases[0].points, 125);
+assert.strictEqual(step(run, 'accuse', 0, wrong(0), 62000), run, 'a closed case stays closed');
+run = step(run, 'open', 1, null, 0);
+run = step(run, 'accuse', 1, wrong(1), 1);
+assert(!('thief' in liar.view(cases, run, 2).cases[1]), 'one wrong guess gives nothing away');
+assert.strictEqual(step(run, 'accuse', 1, wrong(1), 2), run, 'a double tap is not a second guess');
+run = step(run, 'accuse', 1, cases[1].thief, 2);
+assert.strictEqual(run.cases[1].points, 100);
+assert.strictEqual(liar.score('2026-12-30', 'daily', run), null);
+run = step(run, 'open', 2, null, 0);
+run = step(run, 'accuse', 2, cases[2].thief, 999999);
+assert.strictEqual(liar.score('2026-12-30', 'daily', run), 525);
+assert.strictEqual(liar.score('2026-12-30', 'daily', { score: 900 }), null);
+console.log('liar ok');
+}

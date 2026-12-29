@@ -35,6 +35,10 @@
     cup: {
       name: 'Country Cup', path: '/cup/', plays: 0,
       levels: { daily: 'Today' }, note: '5 rounds', points: true
+    },
+    liar: {
+      name: 'One Liar', path: '/liar/', plays: 0,
+      levels: { daily: 'Today' }, note: '3 cases', points: true
     }
   };
   // What a player plays for. Chosen on their device and changeable.

@@ -31,8 +31,9 @@
         <a href="/umpire/" data-game="umpire"><img src="/art/umpire.svg" alt="" width="400" height="300"><span>Umpire</span></a>
         <a href="/over/" data-game="over"><img src="/art/over.svg" alt="" width="400" height="300"><span>Cricket</span></a>
         <a href="/cup/" data-game="cup"><img src="/art/cup.svg" alt="" width="400" height="300"><span>World</span></a>
+        <a href="/liar/" data-game="liar"><img src="/art/liar.svg" alt="" width="400" height="300"><span>Logic</span></a>
       </div>
-      <div class="cta"><a class="btn pick" href="/photocopier/">▶ Play now</a><a class="btn ghost" href="#games">All seven games</a></div>
+      <div class="cta"><a class="btn pick" href="/photocopier/">▶ Play now</a><a class="btn ghost" href="#games">All eight games</a></div>
       <div class="facts"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ No download</span></div>
       <img class="flags" src="/art/flags.svg" alt="Flags of countries around the world" width="296" height="20">
     </div>
@@ -57,6 +58,10 @@
         <div class="board scene" data-game="trivia"><svg viewBox="0 0 260 210" aria-hidden="true" font-weight="800" font-size="17" text-anchor="middle"><rect x="6" y="6" width="248" height="198" rx="16" fill="#1d4ed8"/>
           <text x="130" y="42" fill="#fff">First World Cup winner?</text><g fill="#fff"><rect x="26" y="62" width="208" height="36" rx="12"/><rect class="pick" x="26" y="108" width="208" height="36" rx="12"/><rect x="26" y="154" width="208" height="36" rx="12"/></g>
           <g fill="#17161a"><text x="130" y="86">Brazil</text><text x="130" y="132">Uruguay</text><text x="130" y="178">Italy</text></g></svg></div>
+        <div class="board scene" data-game="liar"><svg viewBox="0 0 260 210" aria-hidden="true"><rect x="6" y="6" width="248" height="198" rx="16" fill="#e8553f"/>
+          <g transform="translate(18 14) scale(.54)"><circle cx="22" cy="34" r="13" fill="#33c9d8"/><circle cx="78" cy="34" r="13" fill="#33c9d8"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#33c9d8"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 78Q50 95 81 78L83 89Q50 107 17 89Z" fill="#e11d48"/><path d="M60 86L77 84 78 100H62Z" fill="#be123c"/></g><rect class="pick" x="80" y="22" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="47" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">It was Eli.</text>
+          <g transform="translate(18 78) scale(.54)"><path d="M20 44L24 14 46 28ZM80 44L76 14 54 28Z" fill="#6ee7a0"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#6ee7a0"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffffff66" stroke="#120d26" stroke-width="4"><circle cx="36" cy="54" r="12"/><circle cx="64" cy="54" r="12"/></g><path d="M48 54h4" stroke="#120d26" stroke-width="4"/></g><rect x="80" y="86" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="111" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">It was Ben.</text>
+          <g transform="translate(18 142) scale(.54)"><circle cx="22" cy="34" r="13" fill="#d99a6c"/><circle cx="78" cy="34" r="13" fill="#d99a6c"/><ellipse cx="50" cy="56" rx="37" ry="35" fill="#d99a6c"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#fff" opacity=".45"/><circle cx="37" cy="54" r="4.5" fill="#120d26"/><circle cx="63" cy="54" r="4.5" fill="#120d26"/><path d="M42 68Q50 75 58 68" stroke="#120d26" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M31 27V8Q50 1 69 8V27Z" fill="#120d26" stroke="#fff" stroke-width="2.5"/><path d="M31 21H69" stroke="#ffd23f" stroke-width="6"/><rect x="17" y="25" width="66" height="8" rx="4" fill="#120d26" stroke="#fff" stroke-width="2.5"/></g><rect x="80" y="150" width="160" height="38" rx="12" fill="#fff"/><text x="160" y="175" text-anchor="middle" font-weight="800" font-size="17" fill="#17161a">Ben is lying.</text></svg></div>
         <div class="score" id="score">??.?%</div>
         <small id="which">Human Photocopier · tap to play</small>
       </span>
@@ -100,6 +105,11 @@
         <img src="/art/cup.svg" alt="" width="400" height="300">
         <span class="body"><span class="kind">World</span><h3>Country Cup</h3><p>Five quick rounds. Score for your country.</p>
           <span class="foot"><span class="go">Play</span><small data-plays="cup" hidden></small></span></span>
+      </a>
+      <a class="game" href="/liar/" data-game="liar">
+        <img src="/art/liar.svg" alt="" width="400" height="300">
+        <span class="body"><span class="kind">Logic</span><h3>One Liar</h3><p>Someone took the trophy. Work out who is lying.</p>
+          <span class="foot"><span class="go">Play</span><small data-plays="liar" hidden></small></span></span>
       </a>
       <a class="game" href="/umpire/" data-game="umpire">
         <img src="/art/umpire.svg" alt="" width="400" height="300">

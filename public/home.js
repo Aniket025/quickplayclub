@@ -22,7 +22,8 @@ const SCENES = {
   shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
   umpire: round(['Is the batter home?', 'OUT or NOT?'], ['Just in time', 'NOT OUT']),
   recall: round(['Which color is missing?', '?'], ['Got it', '100%']),
-  trivia: round(['Question 1 of 5', '?'], ['Correct', '✓'])
+  trivia: round(['Question 1 of 5', '?'], ['Correct', '✓']),
+  liar: round(['Exactly one is lying', 'Who?'], ['Caught you, Ben', '+150'])
 };
 function show(id) {
   document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.dataset.game === id));
