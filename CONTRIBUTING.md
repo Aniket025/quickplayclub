@@ -37,6 +37,7 @@ Higher scores rank first. The first result per browser per day counts. Send what
 ## Rules
 - No outside scripts, fonts, images or trackers. The site's security policy blocks them.
 - Every page includes `<script defer src="/_vercel/insights/script.js"></script>` to count views (Vercel Web Analytics). `npm test` checks it.
+- Every page has a title, description, canonical link and `og:` tags, and a line in `public/sitemap.xml`, so search engines can find it. Copy them from another game and change the words. `npm test` checks the main ones.
 - No build step, and no new packages without asking first.
 - Never commit passwords, keys, `.env` files or anything about real people.
 - If your game sends or keeps anything new about players, say so in the pull request and update `public/privacy/`.

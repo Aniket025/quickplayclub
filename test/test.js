@@ -145,6 +145,16 @@ for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive
   assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
 console.log('analytics ok');
 
+// Every page can be found: its own address and description, and a place in the sitemap.
+const sitemap = fs.readFileSync(path.join(__dirname, '../public/sitemap.xml'), 'utf8');
+for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('index.html'))) {
+  const url = 'https://quickplayclub.com/' + file.split(path.sep).join('/').replace('index.html', '');
+  const page = fs.readFileSync(path.join(__dirname, '../public', file), 'utf8');
+  assert(page.includes(`<link rel="canonical" href="${url}">`) && page.includes('<meta name="description"'), file + ': add the search tags (see CONTRIBUTING.md)');
+  assert(sitemap.includes(`<loc>${url}</loc>`), file + ': add it to public/sitemap.xml');
+}
+console.log('search ok');
+
 // The owner's review page: one line per browser.
 const summarise = require('../review/stats');
 const at = d => d + 'T12:00:00';
