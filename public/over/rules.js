@@ -15,11 +15,11 @@
 
   // ms: from the bowler's hand to the bat. land: how far in front of the batter it pitches. height: at the bat.
   const TYPES = {
-    length: { name: 'Good length', ms: 960, land: 6.5, height: .75 },
-    full: { name: 'Full', ms: 940, land: 3.2, height: .4 },
-    short: { name: 'Bouncer', ms: 900, land: 10, height: 1.35 },
-    yorker: { name: 'Yorker', ms: 900, land: 1.4, height: .12 },
-    slow: { name: 'Slower ball', ms: 1350, land: 5, height: .65 }
+    length: { name: 'Good length', ms: 1250, land: 6.5, height: .75 },
+    full: { name: 'Full', ms: 1230, land: 3.2, height: .4 },
+    short: { name: 'Bouncer', ms: 1180, land: 10, height: 1.35 },
+    yorker: { name: 'Yorker', ms: 1180, land: 1.4, height: .12 },
+    slow: { name: 'Slower ball', ms: 1650, land: 5, height: .65 }
   };
   // Fielders as [angle, distance]. Each field leaves a clear gap somewhere.
   const FIELDS = [
@@ -31,7 +31,7 @@
   const place = ([a, d]) => ({ x: d * sin(a), z: d * cos(a) });
   const crew = field => [{ x: .1, z: -9, role: 'keeper' }, { x: 1, z: 16.5, role: 'bowler' }, ...FIELDS[field].men.map(place)];
 
-  const target = day => 10 + hash(`${day}:chase`) % 6; // 10 to 15
+  const target = () => 15; // the same for every over
   function delivery(day, n) {
     const h = hash(`${day}:delivery:${n}`), g = hash(`${n}:field:${day}`);
     return {
@@ -44,8 +44,9 @@
 
   const zone = a => { const s = Math.abs(a); return s <= 20 ? 'straight' : s <= 62 ? 'drive' : s <= 118 ? 'square' : 'fine'; };
   const NAMES = {
-    straight: ['Straight drive', 'Straight drive'], drive: ['On drive', 'Cover drive'], square: ['Pull shot', 'Square cut'], fine: ['Sweep', 'Late cut']
+    straight: ['Straight drive', 'Straight drive'], drive: ['On drive', 'Cover drive'], square: ['Pull shot', 'Square cut'], fine: ['Leg glance', 'Late cut']
   };
+  const named = (a, loft) => { const z = zone(a), n = NAMES[z][a > 0 ? 1 : 0]; return !loft ? n : z === 'fine' && a < 0 ? 'Lofted sweep' : 'Lofted ' + n.toLowerCase(); };
   // How well each shot suits each ball.
   const SUITS = {
     length: { straight: .92, drive: .95, square: .86, fine: .7 },
@@ -118,8 +119,7 @@
       return { ...travel(8, ball.line * 14 + shot.t * .1, 1, .3, ball.field), timing: 'Solid', name: 'Blocked', ball, hit: true, quality: .3 };
     }
     if (t > EDGE) return miss(`Too ${when}`);
-    const loft = shot.loft ? 1 : 0, side = shot.a > 0 ? 1 : 0;
-    const name = (loft ? 'Lofted ' : '') + (loft ? NAMES[zone(shot.a)][side].toLowerCase() : NAMES[zone(shot.a)][side]);
+    const loft = shot.loft ? 1 : 0, name = named(shot.a, loft);
     if (t > OKAY) {
       if (shot.t > 0) { // late: it takes the outside edge and flies behind
         const thick = shot.t < 160;

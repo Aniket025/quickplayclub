@@ -44,7 +44,7 @@ function words(text, x, y, size, fill, outline) {
 // ---------- The camera ----------
 // Metres, as in rules.js. It sits low behind the stumps, then follows the ball.
 const FOCAL = 660, CENTRE = 262, HOME = { x: .16, y: 1.78, z: -5, yaw: 0, pitch: 2.4 * RAD };
-let cam = { ...HOME };
+let cam = { ...HOME }, lens = 1; // lens: above 1 the picture is zoomed in
 function toCamera(x, y, z) {
   const dx = x - cam.x, dy = y - cam.y, dz = z - cam.z, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), f = dx * s + dz * c;
   return [dx * c - dz * s, dy * Math.cos(cam.pitch) + f * Math.sin(cam.pitch), f * Math.cos(cam.pitch) - dy * Math.sin(cam.pitch)];
@@ -52,7 +52,8 @@ function toCamera(x, y, z) {
 // Where a point is on screen, and how many pixels a metre is there. Null when it is behind the camera.
 function spot(x, y, z) {
   const [r, u, d] = toCamera(x, y, z);
-  return d < .5 ? null : { x: W / 2 + FOCAL * r / d, y: CENTRE - FOCAL * u / d, m: FOCAL / d };
+  const f = FOCAL * lens;
+  return d < .5 ? null : { x: W / 2 + f * r / d, y: CENTRE - f * u / d, m: f / d };
 }
 const PARTY = ['#ffd23f', '#ff4f8b', '#33e1ed', '#ffffff', '#3ddc84', '#ff7a45', '#8b5cf6'];
 
@@ -69,11 +70,11 @@ function bowler(u, after) {
   const run = clamp(u / .72), steps = run * 21;
   const pose = after > 0 ? between([[0, POSES.release], [.4, POSES.follow], [1, POSES.ready]], after)
     : u <= 0 ? POSES.hold : u < .72 ? running(steps) : between([[.72, running(21)], [.81, POSES.gather], [.9, POSES.stride], [.955, POSES.arm], [1, POSES.release]], u);
-  return person(.75, lerp(30.5, 19.3, u < .72 ? run * .86 : .86 + (u - .72) / .28 * .14) - smooth(clamp(after)) * 1.7, 180, 1.12, pose, KITS.bowler);
+  return person(.75, lerp(30.5, 19.3, u < .72 ? run * .86 : .86 + (u - .72) / .28 * .14) - smooth(clamp(after)) * 1.7, 180, 1.42, pose, KITS.bowler);
 }
 const BAT = { x: -.5, z: .35 }; // where the batter stands
 function batter(now, lift, swing, shot, ballAt) {
-  const a = shot?.a ?? 0, kind = shot?.block ? 'defend' : a < -118 ? 'sweep' : a < -50 ? 'pull' : a > 50 ? 'cut' : 'drive';
+  const a = shot?.a ?? 0, kind = shot?.block ? 'defend' : a < -118 ? shot.loft ? 'sweep' : 'defend' : a < -50 ? 'pull' : a > 50 ? 'cut' : 'drive';
   let pose = blend(POSES.stance, POSES.backlift, lift);
   if (swing > 0) {
     const reach = { ...POSES[kind], ...Stage.meet([ballAt.x - BAT.x, ballAt.y, .8 - BAT.z], kind) };
@@ -119,7 +120,7 @@ const muteLabel = () => { $('sound').textContent = muted ? '🔇' : '🔊'; $('s
 $('sound').onclick = () => { muted = !muted; keep('qpc-over-muted', muted ? '1' : '0'); muteLabel(); };
 
 // ---------- The over ----------
-const RUN_UP = 1500, SWING = 150, SHOWN = 2300; // SWING: from the start of the swipe to bat on ball
+const RUN_UP = 1900, SWING = 150, SHOWN = 2300; // SWING: from the start of the swipe to bat on ball
 let round, state;
 const finger = { down: false, points: [] };
 function again() { saved = { day, round: (saved.round || 0) + 1, shots: [] }; keep('qpc-over', JSON.stringify(saved)); start(); }
@@ -233,9 +234,13 @@ function look(now) {
   if (state.phase !== 'play' && state.phase !== 'shown' || !state.out.hit) {
     // Creep forward and down as the bowler arrives, so that the ball comes straight at you.
     const u = calm ? 0 : state.phase === 'run' ? smooth(clamp((now - state.at) / RUN_UP)) : state.phase === 'ready' ? 0 : 1;
+    // Close in on the bowler's run, and be back before the ball is let go.
+    const run = state.phase === 'run' && !calm ? (now - state.at) / RUN_UP : 0;
+    lens = 1 + .8 * smooth(clamp(run / .22)) * (1 - smooth(clamp((run - .62) / .3)));
     cam = { ...HOME, y: HOME.y - .2 * u, z: HOME.z + .55 * u };
     return;
   }
+  lens = 1;
   const t = played(now), b = inPlay(t), end = state.out.path.at(-1), v = state.view;
   if (t < .1) return;
   const far = Math.hypot(b.x, b.z), way = Math.atan2(end[0], end[2]), from = Math.max(-5, far - 15), high = 2.6 + Math.min(4.5, far * .08) + b.y * .22;
@@ -255,7 +260,7 @@ function draw(now) {
   Stage.clear();
 
   // ---------- In the world ----------
-  const b = hitting && out.hit ? inPlay(t) : null, end = b && out.path.at(-1), big = p => { const m = spot(p.x, p.y, p.z)?.m || 60; return Math.max(phase === 'fly' ? .05 + .05 * clamp((m - 30) / 80) : .07, 2.9 / m); };
+  const b = hitting && out.hit ? inPlay(t) : null, end = b && out.path.at(-1), big = p => { const m = spot(p.x, p.y, p.z)?.m || 60; return Math.max(phase === 'fly' ? .1 : .07, (phase === 'fly' ? 5 : 2.9) / m); };
   const u = phase === 'run' ? clamp((now - state.at) / RUN_UP) : phase === 'ready' ? 0 : 1;
   let held = null;
   state.men.forEach((man, i) => {
@@ -294,7 +299,7 @@ function draw(now) {
   person(lerp(2.5, 1.5, clamp(along * 3)), lerp(19, .9, along), out1 ? 180 : 0, 1.05, off ? running(now / 70, true) : { ...POSES.stand, g: [.22, .9, .16], b: [.1, -1, .3] }, KITS.batter);
   if (lengths) person(-1.25, lerp(.9, 19, along), out1 ? 0 : 180, 1.03, off ? running(now / 70 + 2, true) : { ...POSES.stand, g: [.22, .9, .16], b: [.1, -1, .3] }, KITS.batter);
   else {
-    const lift = phase === 'run' ? smooth(clamp((now - state.at - 850) / 500)) : phase === 'ready' ? 0 : hitting && !state.swung ? clamp(1 - since * 3) : 1;
+    const lift = phase === 'run' ? smooth(clamp((now - state.at - RUN_UP + 650) / 500)) : phase === 'ready' ? 0 : hitting && !state.swung ? clamp(1 - since * 3) : 1;
     let swung = 0;
     if (state.swung) {
       const c = phase === 'fly' ? (Math.abs(state.swung.t) > Over.EDGE ? state.swung.at + SWING : contactAt()) : Math.min(state.at, state.swung.at + SWING * 1.6);
@@ -312,15 +317,16 @@ function draw(now) {
 
   let mark = [0, 0, 0, 0];
   if (phase === 'fly') { const d = delivered(delivered(0).lands), h = state.hand || { x: .65 }; mark = [d.x, d.z, h.x, state.landed ? clamp(1 - ((now - state.at) / flight() - d.lands) * 6) : clamp((now - state.at) / 120)]; }
-  Stage.render(cam, { W, H, focal: FOCAL, cy: CENTRE }, { time: calm ? 0 : now / 1000 % 1000, cheer: calm ? 0 : phase === 'shown' && out.runs >= 4 ? 1 : phase === 'play' && t > .5 && out.runs >= 4 ? .5 : .06, mark });
+  Stage.render(cam, { W, H, focal: FOCAL * lens, cy: CENTRE }, { time: calm ? 0 : now / 1000 % 1000, cheer: calm ? 0 : phase === 'shown' && out.runs >= 4 ? 1 : phase === 'play' && t > .5 && out.runs >= 4 ? .5 : .06, mark });
 
   // ---------- On top ----------
   ctx.clearRect(0, 0, W, H);
   const jolt = calm ? 0 : phase === 'play' && state.clean ? Math.max(0, 1 - since / .25) : phase === 'shown' && (out.runs === 6 || out.out) ? Math.max(0, 1 - shown / .4) : 0;
   $('stage').style.transform = jolt ? `translate(${Math.sin(now / 17) * 6 * jolt}px,${Math.cos(now / 23) * 5 * jolt}px) scale(1.02)` : '';
-  if (where && !calm) { // the streak behind the ball
-    const T = phase === 'fly' ? (now - state.at) / flight() : t, back = q => phase === 'fly' ? (T - q * .016 > 0 ? delivered(T - q * .016) : null) : b && t - q * .022 > 0 ? inPlay(t - q * .022) : null;
-    for (let i = 1; i < 15; i++) { const q = back(i), p = q && spot(q.x, q.y, q.z); if (p) disc(p.x, p.y, Math.max(1.6, big(q) * p.m * (1 - i / 16)), `rgba(255,${b && state.clean ? '214,80' : '255,255'},${.42 * (1 - i / 15)})`); }
+  if (phase === 'fly') flightPath((now - state.at) / flight(), where, big);
+  if (where && b && !calm) { // the streak behind the ball
+    const back = q => t - q * .022 > 0 ? inPlay(t - q * .022) : null;
+    for (let i = 1; i < 15; i++) { const q = back(i), p = q && spot(q.x, q.y, q.z); if (p) disc(p.x, p.y, Math.max(1.6, big(q) * p.m * (1 - i / 16)), `rgba(255,${state.clean ? '214,80' : '255,255'},${.42 * (1 - i / 15)})`); }
   }
   if (phase === 'fly') cue(now);
   if (phase === 'fly' && state.landed && !calm) { // dust where it pitches
@@ -332,7 +338,7 @@ function draw(now) {
   radar(now, b);
 
   const mid = W / 2;
-  if (phase === 'ready' && $('intro').hidden) banner(WORDS[input][0], 32, '#fff', 520);
+  if (phase === 'ready' && $('intro').hidden) banner(WORDS[input][0], 32, '#fff', 530);
   if (phase === 'fly' && now - state.at < 700) banner(`${Over.TYPES[state.ball.type].name.toUpperCase()} · ${speed()} km/h`, 19, '#ffd23f', 92);
   if (phase === 'play' && out.hit && since > .1) { banner(out.name.toUpperCase(), 26, '#fff', 92); banner(out.timing, 16, state.clean ? '#7df0a8' : '#ffd23f', 118); }
   if (phase === 'shown') {
@@ -345,8 +351,20 @@ function draw(now) {
   }
 }
 // Shown for colour: the speed that matches how long the ball takes.
-const speed = () => Math.round(lerp(150, 98, (flight() - 860) / 490)) + (state.ball.line + 1) * 2;
+const speed = () => Math.round(lerp(150, 98, (flight() - 1120) / 560)) + (state.ball.line + 1) * 2;
 function banner(text, size, colour, y) { words(text, W / 2, y, size, colour, '#17141f'); }
+
+// The line of the ball: solid where it has been, dots where it is going, and a mark where it will bounce.
+function flightPath(T, ball, big) {
+  const at = t => { const d = delivered(t); return spot(d.x, d.y, d.z); }, { lands } = delivered(0), pitch = delivered(lands);
+  const ring = Array.from({ length: 25 }, (_, i) => spot(pitch.x + Math.cos(i / 24 * 2 * Math.PI) * .4, .01, pitch.z + Math.sin(i / 24 * 2 * Math.PI) * .75)).map(p => [p.x, p.y]);
+  if (T < lands) { shape('#ffd23f66', () => ring.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); line(ring, '#17141f', 5); line(ring, '#ffd23f', 2.5); }
+  for (let t = Math.ceil(T / .04 + .5) * .04; t < 1; t += .04) { const p = at(t); if (p) { const r = clamp(p.m * .035, 2, 4); disc(p.x, p.y, r + 1, '#17141f88'); disc(p.x, p.y, r, '#ffffffcc'); } }
+  const been = []; for (let t = 0; t < T; t += .02) been.push(at(t)); been.push(at(T));
+  for (const [colour, extra] of [['#17141f', 3], ['#ff3b46', 0]]) for (let i = 1; i < been.length; i++) { const a = been[i - 1], b = been[i]; if (a && b) { ctx.globalAlpha = .7 + .3 * i / been.length; line([[a.x, a.y], [b.x, b.y]], colour, clamp(b.m * .1, 3.5, 10) * (.6 + .4 * i / been.length) + extra); } }
+  ctx.globalAlpha = 1;
+  const p = ball && spot(ball.x, ball.y, ball.z); if (p) shape(null, () => ctx.arc(p.x, p.y, big(ball) * p.m + 1, 0, 7), '#17141f', 2);
+}
 
 // A ring closes on the spot where bat meets ball. Swipe as it closes.
 function cue(now) {
@@ -367,17 +385,30 @@ function swipeTrail(now) {
   const [x, y] = pts.at(-1); words(a.loft ? 'IN THE AIR' : 'ALONG THE GROUND', clamp(x, 80, W - 80), clamp(y - 22, 20, H - 20), 13, colour, '#17141f');
   ctx.globalAlpha = 1;
 }
-// The field from above, turned the same way as the swipe. It is larger while you wait.
+// The field from above, turned the same way as the swipe. While you wait it is large and names the shot in each direction.
+const SHOTS = [[-180, -118, 'GLANCE'], [-118, -62, 'PULL'], [-62, -20, 'ON DRIVE'], [-20, 20, 'STRAIGHT'], [20, 62, 'COVER DRIVE'], [62, 118, 'CUT'], [118, 180, 'LATE CUT']];
 let zoom = 1;
 function radar(now, b) {
   zoom += ((state.phase === 'ready' ? 1 : 0) - zoom) * .14;
-  const r = lerp(38, 72, zoom), x = lerp(W - 48, 86, zoom), y = lerp(50, 88, zoom), k = r / 66, put = (px, pz) => [x + px * k, y - (pz - Over.MIDDLE) * k];
-  disc(x, y, r + 3, '#0d0928d0'); disc(x, y, r, '#2a9450'); shape(null, () => ctx.arc(x, y, Over.ROPE * k, 0, 7), '#ffffffcc', 1.4);
+  const r = lerp(38, 178, zoom), x = lerp(W - 48, W / 2, zoom), y = lerp(50, 262, zoom), k = r / 66, put = (px, pz) => [x + px * k, y - (pz - Over.MIDDLE) * k], [ox, oy] = put(0, 0);
+  const a = state.phase !== 'ready' && (state.shot && !state.shot.block ? state.shot : state.swung && (state.swung.key || finger.from && aim()));
+  disc(x, y, r + 3, '#0d0928d0');
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+  SHOTS.forEach(([from, to], i) => {
+    const picked = a && a.a >= from && (a.a < to || to === 180);
+    shape(picked ? '#e0a800' : i % 2 ? '#37a85d' : '#23834a', () => { ctx.moveTo(ox, oy); ctx.arc(ox, oy, r * 2, (from - 90) * RAD, (to - 90) * RAD); ctx.closePath(); }, `rgba(255,255,255,${.25 + .4 * zoom})`, lerp(.6, 1.5, zoom));
+  });
+  ctx.restore();
+  shape(null, () => ctx.arc(x, y, Over.ROPE * k, 0, 7), '#ffffffcc', 1.4);
   const [px, py] = put(0, 20); rect(px - 2.4 * k, py, 4.8 * k, 20 * k, '#e2c48b');
-  const a = state.phase !== 'ready' && (state.shot && !state.shot.block ? state.shot : finger.from && state.swung && aim());
-  if (a) { const o = put(0, 0); line([o, put(Math.sin(a.a * RAD) * 48, Math.cos(a.a * RAD) * 48)], a.loft ? '#ffd23f' : '#fff', 2); }
-  state.men.forEach((m, i) => { const [mx, my] = put(m.x, m.z); disc(mx, my, lerp(2.4, 4.2, zoom), i < 2 ? '#ffb3a6' : '#ef4a35'); });
-  disc(...put(0, 0), lerp(2.4, 4.2, zoom), '#3b82f6');
+  if (a) line([[ox, oy], put(Math.sin(a.a * RAD) * 48, Math.cos(a.a * RAD) * 48)], a.loft ? '#ffd23f' : '#fff', 2);
+  state.men.forEach((m, i) => { const [mx, my] = put(m.x, m.z), s = lerp(2.4, 6, zoom); if (zoom > .5) disc(mx, my, s + 1.5, '#17141f'); disc(mx, my, s, i < 2 ? '#ffb3a6' : '#ff4a35'); });
+  disc(ox, oy, lerp(2.4, 6, zoom), '#3b82f6');
+  if (zoom > .6) {
+    ctx.globalAlpha = clamp((zoom - .6) * 2.5);
+    for (const [from, to, name] of SHOTS) { const fine = Math.abs(from + to) > 200, m = (fine ? Math.sign(from + to) * 132 : (from + to) / 2) * RAD, far = fine ? 35 : 48, [tx, ty] = put(Math.sin(m) * far, Math.cos(m) * far); words(name, tx, ty, 14, '#fff', '#17141f'); }
+    ctx.globalAlpha = 1;
+  }
   if (b) disc(...put(b.x, b.z), 2.8, '#fff');
 }
 // How early or late the last swipe was.
@@ -488,7 +519,7 @@ function using(kind) {
   input = kind; document.body.dataset.input = kind;
   if (state?.phase === 'ready') $('say').textContent = facing();
 }
-const facing = () => `${Over.FIELDS[state.ball.field].name}. Find the gap, then ${WORDS[input][1]}.`;
+const facing = () => `${Over.FIELDS[state.ball.field].name}. Pick a shot that finds a gap, then ${WORDS[input][1]}.`;
 document.body.dataset.input = input;
 
 $('go').onclick = () => { $('intro').hidden = true; canvas.focus({ preventScroll: true }); bowl(); };

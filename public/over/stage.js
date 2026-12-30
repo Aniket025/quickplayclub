@@ -59,7 +59,7 @@
   const K = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' && v[0] === '#' ? hex(v) : v]));
   const KITS = {
     batter: K({ shirt: '#2f6bff', side: '#ffd23f', trouser: '#1f3fae', skin: '#a8693f', shoe: '#f4f4f4', head: 'helmet', lid: '#1a2f86', pad: '#f3f1ea', glove: '#f7f5ee' }),
-    bowler: K({ shirt: '#ff5a36', side: '#5b1a8f', trouser: '#d8401f', skin: '#7a4a2c', shoe: '#ffffff', hair: '#17100c', head: 'hair' }),
+    bowler: K({ shirt: '#ff6a3d', side: '#ffd23f', trouser: '#e24a24', skin: '#8f5a38', shoe: '#ffffff', hair: '#17100c', head: 'hair', band: '#ffffff' }),
     field: K({ shirt: '#ff5a36', side: '#5b1a8f', trouser: '#d8401f', skin: '#c98f63', shoe: '#ffffff', lid: '#5b1a8f', hair: '#2a1a10', head: 'cap' }),
     keeper: K({ shirt: '#ff5a36', side: '#5b1a8f', trouser: '#d8401f', skin: '#c98f63', shoe: '#ffffff', lid: '#5b1a8f', hair: '#2a1a10', head: 'cap', pad: '#f3f1ea', glove: '#ffd23f' }),
     umpire: K({ shirt: '#f3efe6', side: '#d8d2c4', trouser: '#22242e', skin: '#b67a50', shoe: '#1b1b1b', lid: '#f6f2e8', hair: '#8b8b8b', head: 'hat' })
@@ -182,6 +182,7 @@
     } else {
       mesh.ball(T(H(0, .012, -.014)), ax(across, .096), ax(crown, .126), ax(face, .108), kit.hair, 0, .5, 14, 6);
       mesh.ball(T(H(0, -.01, -.03)), ax(across, .094), ax(crown, .1), ax(face, .092), kit.hair, 0, .72, 12, 6);
+      if (kit.band) mesh.ball(T(H(0, .035, -.006)), ax(across, .102), ax(crown, .11), ax(face, .115), kit.band, .4, .55, 14, 3);
       if (kit.head === 'cap') { mesh.ball(T(H(0, .026, -.004)), ax(across, .104), ax(crown, .122), ax(face, .116), kit.lid, 0, .48, 14, 6); mesh.ball(T(H(0, .036, .125)), ax(across, .076), ax(crown, .01), ax(face, .075), kit.side, 0, 1, 12, 4); }
       if (kit.head === 'hat') { mesh.ball(T(H(0, .03, 0)), ax(across, .108), ax(crown, .125), ax(face, .118), kit.lid, 0, .5, 14, 6); mesh.ball(T(H(0, .045, 0)), ax(across, .19), ax(crown, .012), ax(face, .2), kit.lid, 0, 1, 16, 4); }
     }
@@ -262,7 +263,8 @@
   function boards() { // advertising boards: position, and texture place in the normal
     const m = new Mesh(4000);
     const strip = (r, y1, y2, row, skip) => { for (let a = 0; a < 360; a += 3.75) { const off = Math.abs((a + 1.875 + 180) % 360 - 180); if (skip && off < 11) continue; const u = a / 15, e = 1 / 4, p = [[ring(r, a, y1), u, 1], [ring(r, a + 3.75, y1), u + e, 1], [ring(r, a + 3.75, y2), u + e, 0], [ring(r, a, y2), u, 0]].map(([q, s, t]) => m.point(q, [s, (row + t) / 2, 0], [1, 1, 1])); m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]); } };
-    strip(66.4, 0, 1.45, 0); strip(75.7, 10.4, 12, 1, true);
+    strip(66.4, 0, 1.45, 0, true); // left open at the sightscreen, so that the bowler and ball stand out
+    strip(75.7, 10.4, 12, 1, true);
     return m;
   }
 
