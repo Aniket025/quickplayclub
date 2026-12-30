@@ -20,7 +20,9 @@ function show() {
   const options = q.options.map(option => button(option, async () => {
     options.forEach(b => { b.disabled = true; });
     if (at === 0) Club.played('trivia', day);
-    if (await ask('answer', { index: at, pick: option })) show();
+    if (!await ask('answer', { index: at, pick: option })) return;
+    show();
+    if (quiz.every(q => q.answer)) Club.score('trivia', day, 'daily', {}); // now, in case they leave before Full time
   }, 'option'));
   $('panel').replaceChildren(el('h2', '', q.question), ...options);
   if (!q.answer) return;

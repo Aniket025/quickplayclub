@@ -102,6 +102,7 @@ async function guess() {
   }
   if (!closed(safes[at])) { slots.fill(null); spot = 0; erasing = false; }
   show();
+  if (!practice && safes.every(closed)) Club.score('safe', day, 'daily', {}); // now, in case they leave before See my score
   box.querySelector('.say')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function verdict() {

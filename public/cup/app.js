@@ -42,7 +42,9 @@ function show() {
     sent = true; clearInterval(timer);
     options.forEach(b => { b.disabled = true; });
     if (at === 0) Club.played('cup', day);
-    if (await ask('answer', { index: at, pick })) show();
+    if (!await ask('answer', { index: at, pick })) return;
+    show();
+    if (at + 1 === game.total) Club.score('cup', day, 'daily', {}); // now, in case they leave before Final score
   };
   const options = round.options.map(option => button(option, e => {
     if (round.kind === 'choice') return send(option);

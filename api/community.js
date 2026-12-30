@@ -54,7 +54,7 @@ module.exports = handler(async (req, res, q) => {
     const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me, audience) : undefined;
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
-    return res.status(200).json({ players, builders, votes, requests, scores, leaders: firsts, you, race, plays: Object.fromEntries(counts) });
+    return res.status(200).json({ players, builders, votes, requests, scores, needs: SCORERS[game]?.incomplete, leaders: firsts, you, race, plays: Object.fromEntries(counts) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req, 60000);

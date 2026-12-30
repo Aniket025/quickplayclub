@@ -76,7 +76,7 @@ function board() {
   list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), area ? '' : CONTINENTS[r.continent], points(game, r.score), r.me));
   const when = game === 'celebrity' ? 'this set' : 'today';
   const where = game === 'celebrity' ? '' : ' in the world';
-  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} ${when}.` : on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}. You are not on this board yet.` : `Nobody has played yet ${when}. Be the first.`;
+  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} ${when}.` : `${on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}.` : `No scores yet ${when}.`} You are not on this board yet. ${data.needs || ''}`; // players leave halfway and wonder where their score is
 }
 function race() {
   const list = data?.race || [], most = Math.max(1, ...list.map(r => r.n));

@@ -89,6 +89,7 @@ async function guess() {
   }
   picked = null; out.add(who);
   show();
+  if (!practice && cases.every(closed)) Club.score('liar', day, 'daily', {}); // now, in case they leave before See my score
   box.querySelector('.say')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function verdict() {
