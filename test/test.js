@@ -144,6 +144,8 @@ for (const [index, picks] of perfect.entries()) {
 for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive: true }).filter(f => f.endsWith('.html')))
   assert(fs.readFileSync(path.join(__dirname, '../public', file), 'utf8').includes('/_vercel/insights/script.js'), file + ': add the analytics script');
 console.log('analytics ok');
+for (const [id, game] of Object.entries(GAMES)) assert(fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8').includes('/name.js'), id + ': load /name.js so players can change their name');
+console.log('names ok');
 
 // Every page can be found: its own address and description, and a place in the sitemap.
 const sitemap = fs.readFileSync(path.join(__dirname, '../public/sitemap.xml'), 'utf8');

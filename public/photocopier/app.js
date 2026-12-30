@@ -143,6 +143,7 @@ function showRank(day, lv) {
   if (!spot || !run) return;
   spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on today’s board as ${Club.name()}`
     : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on today’s board.' : day === today() ? 'Adding you to today’s board…' : '';
+  if (run.board) Names.ask(spot);
 }
 // At most 200 points per line, so the server scores exactly what was scored here.
 const thin = s => s.length <= 200 ? s : Array.from({ length: 200 }, (_, i) => s[Math.round(i * (s.length - 1) / 199)]);
@@ -154,7 +155,7 @@ function home() {
   const d = load(), day = today(), runs = d.runs[day] || {}, mine = runs[level], h = played(d, level);
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
   const more = usedUp(level) ? '<p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p>' : '<button class="q" data-do="more">Play 5 more shapes</button>';
-  screen(`<div class="row top"><button class="li" data-do="account"><span>👤 ${esc(Club.name())}</span><span>›</span></button>${allGames}</div>
+  screen(`<div class="row top"><button class="li" data-do="account"><span>${esc(Club.name())}</span><span class="edit">✏️ Edit</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
     <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
     ${chips()}

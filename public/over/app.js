@@ -517,6 +517,7 @@ async function result() {
   panel.append(rank, share, practise);
   const board = await Club.score('over', day, 'daily', { shots: saved.shots });
   rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  if (board?.rank) Names.ask(rank);
 }
 
 // A phone may take the graphics away while the page is in the background.

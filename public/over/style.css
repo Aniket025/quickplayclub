@@ -1,7 +1,7 @@
 main.wrap{max-width:520px;padding-bottom:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The ground is 400 by 600; it shrinks so the game stays on screen. */
-#game{width:min(100%,calc((100vh - 210px) * 400 / 600));width:min(100%,calc((100svh - 210px) * 400 / 600));min-width:280px;margin:10px auto 0}
+#game{width:min(100%,calc((100vh - 266px) * 400 / 600));width:min(100%,calc((100svh - 266px) * 400 / 600));min-width:280px;margin:10px auto 0}
 .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:16px 16px 0 0;background:var(--card);font-size:14px}
 #pips{display:flex;gap:4px;list-style:none;margin:0;padding:0}
 #pips li{width:21px;height:21px;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;font-size:11px;font-weight:900}
@@ -38,7 +38,7 @@ main.wrap{max-width:520px;padding-bottom:20px}
 @media (prefers-reduced-motion:reduce){.flick::before{animation:none}}
 #say{min-height:44px;font-size:14px}
 /* Wider screens get a wide picture. */
-@media (min-width:800px){main.wrap{max-width:1100px}#game{width:min(100%,calc((100vh - 220px) * 1.6));width:min(100%,calc((100svh - 220px) * 1.6));min-width:560px}.stage{aspect-ratio:960/600}#panel{max-width:460px;margin-inline:auto}}
+@media (min-width:800px){main.wrap{max-width:1100px}#game{width:min(100%,calc((100vh - 276px) * 1.6));width:min(100%,calc((100svh - 276px) * 1.6));min-width:560px}.stage{aspect-ratio:960/600}#panel{max-width:460px;margin-inline:auto}}
 /* Instructions for whatever is being used. */
 .for-keys,body:not([data-input=touch]) .for-touch{display:none!important}
 body:not([data-input=touch]) .for-keys{display:grid!important}

@@ -48,6 +48,7 @@ async function fullTime() {
     }));
   const board = await Club.score('trivia', day, 'daily', {});
   rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  if (board?.rank) Names.ask(rank);
 }
 
 async function start() {

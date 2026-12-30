@@ -229,7 +229,7 @@ async function results() {
   canvas.className = 'summary';
   logos.forEach((_, i) => comparison(i));
   await submit();
-  if (state.rank) $('status').textContent = state.rank;
+  if (state.rank) { $('status').textContent = state.rank; Names.ask($('status')); }
 }
 
 Club.visit('recall');

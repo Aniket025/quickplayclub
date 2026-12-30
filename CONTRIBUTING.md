@@ -18,7 +18,7 @@ Say the game is called `ten` (lowercase letters only).
    ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
    ```
 3. **Homepage:** add a picture at `public/art/ten.svg` (400 by 300), then copy one `<a class="game">` card in `public/index.html` and change the link, `data-game`, picture and words. Play counts and the played-today tick then work by themselves. A shortcut in `.picks` (phones) and a scene in the top phone (`public/home.js`) are optional.
-4. **Count plays:** load `/club.js` in your page and call `Club.played('ten', playId)` when a game starts. `playId` is 5 to 40 characters of `a-z 0-9 : -`, different for each game played.
+4. **Count plays:** load `/club.js` in your page and call `Club.played('ten', playId)` when a game starts. `playId` is 5 to 40 characters of `a-z 0-9 : -`, different for each game played. Also load `/name.css` and `/name.js`, and put `<div class="nametag" data-me></div>` under your title: players see and change their name there. Call `Names.ask(line)` after showing their rank.
 
 ### Daily leaderboard (optional)
 1. Give the game levels in `games.js`, for example `levels: { normal: 'Normal' }`, and a `note` to show under names.

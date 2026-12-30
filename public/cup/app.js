@@ -113,6 +113,7 @@ async function finish() {
   if (game.table.length) parts.push(el('h2', '', 'Countries today'), standings());
   parts.push(el('p', 'soft', `A country joins the table after ${game.needed} players. Five new rounds tomorrow.`));
   $('panel').replaceChildren(...parts);
+  if (board?.rank) Names.ask(rank);
 }
 
 async function start() {

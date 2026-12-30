@@ -91,10 +91,13 @@
   .tiles figcaption{font-weight:900;font-size:14px}
   .games{display:flex;align-items:center;justify-content:center;flex:none;min-height:46px;padding:0 18px;border-radius:99px;background:var(--cyan);color:#120d26;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #168e99}
   .row.top .li{flex:1;min-width:0}
+  .row.top .li{gap:6px;padding:8px 12px;font-size:15px}.row.top .li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row.top .edit{color:var(--cyan);font-size:13px;white-space:nowrap}
   #everyone,#most{display:flex;flex-direction:column;gap:8px}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/name.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -107,6 +110,7 @@
 <script src="score.js"></script>
 <script src="game.js"></script>
 <script src="/club.js"></script>
+<script src="/name.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
