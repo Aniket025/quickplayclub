@@ -9,7 +9,7 @@ async function play(req, res, q) {
   const utc = new Date().toISOString().slice(0, 10);
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !(Math.abs(Date.parse(day) - Date.parse(utc)) <= 86400000) ||
       new Date(day).toISOString().slice(0, 10) !== day) return bad();
-  if (!['load', 'open', 'accuse'].includes(action)) return bad();
+  if (!['load', 'open', 'pause', 'resume', 'accuse'].includes(action)) return bad();
   if (!await allow(q, req, 'liar', 240)) return res.status(429).json({ error: 'Try again later.' });
   if (action === 'load') await q(`delete from $S.liar_runs where day < current_date - 1`);
 

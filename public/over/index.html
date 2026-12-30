@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/quickgame.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/name.css">
+<link rel="stylesheet" href="/help.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -60,9 +61,27 @@
   <section class="panel" id="panel" hidden></section>
   <a class="board-link" href="/leaderboards/?game=over">Today’s leaderboard →</a>
 </main>
+<template id="rules">
+  <ul>
+    <li><i>🎯</i>Reach the target in six balls. Two wickets and you are out.</li>
+    <li><i>⭕</i>Play your shot as the ring closes on the ball.</li>
+  </ul>
+  <ul class="for-touch">
+    <li><i>↗</i>Swipe where you want to hit.</li>
+    <li><i>🚀</i>Long swipe goes in the air. It can be caught.</li>
+    <li><i>✋</i>Tap to block.</li>
+  </ul>
+  <ul class="for-keys">
+    <li><i>↗</i>Arrow keys or WASD to hit. Or click where you want it to go.</li>
+    <li><i>🚀</i>Hold Shift, or drag long, to go in the air. It can be caught.</li>
+    <li><i>✋</i>Space to block.</li>
+  </ul>
+  <p class="rules-eg"><b>Tip:</b> the small map shows the fielders as red dots. Hit into the gaps.</p>
+</template>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/name.js"></script>
+<script src="/help.js"></script>
 <script src="rules.js"></script>
 <script src="stage.js"></script>
 <script src="app.js"></script>

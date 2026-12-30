@@ -20,6 +20,30 @@ Say the game is called `ten` (lowercase letters only).
 3. **Homepage:** add a picture at `public/art/ten.svg` (400 by 300), then copy one `<a class="game">` card in `public/index.html` and change the link, `data-game`, picture and words. Play counts and the played-today tick then work by themselves. A shortcut in `.picks` (phones) and a scene in the top phone (`public/home.js`) are optional.
 4. **Count plays:** load `/club.js` in your page and call `Club.played('ten', playId)` when a game starts. `playId` is 5 to 40 characters of `a-z 0-9 : -`, different for each game played. Also load `/name.css` and `/name.js`, and put `<div class="nametag" data-me></div>` under your title: players see and change their name there. Call `Names.ask(line)` after showing their rank.
 
+5. **Rules:** decide if the game needs the rules popup, below.
+
+### Rules popup
+Add it only if a player can forget something mid-game that the screen no longer shows. First try to make the screen say it.
+
+1. Link `/help.css`. Before your scripts, add the rules: three to five lines and one example or tip.
+   ```html
+   <template id="rules">
+     <ul>
+       <li><i>⏱</i>Stop the clock at exactly ten seconds.</li>
+     </ul>
+     <p class="rules-eg"><b>Example:</b> 9.98 beats 10.05.</p>
+   </template>
+   ```
+2. Load `/help.js` after `/club.js` and before your game. It puts a Help button beside the player's name, so the page needs `<div class="nametag" data-me></div>`.
+3. Stop the game while the rules are open:
+   ```js
+   Help.on(() => { /* stop */ }, ms => { /* carry on; the rules were open for ms */ });
+   ```
+   `Help.open` says if they are open now. A game with nothing moving and no clock can skip this.
+4. If the server keeps the clock, use `Help.timed()` and `api/_games/_clock.js`, as in `public/liar/app.js` and `api/_games/liar.js`. The clock stops for 30 seconds a puzzle at most, so it cannot be used to think for free. If a pause would let people look up an answer, do not pause, and say so in the popup.
+
+For a reminder on the first round, show `<p class="remind">` with one short line, and add the class `gone` after the first move. One Liar does this.
+
 ### Daily leaderboard (optional)
 1. Give the game levels in `games.js`, for example `levels: { normal: 'Normal' }`, and a `note` to show under names.
 2. Add `api/_games/ten.js` and list it in `api/_games/index.js`:

@@ -45,6 +45,7 @@ ul,ol{list-style:none}
 .foot .btn{width:100%;margin:0}
 .how{display:grid;gap:11px;text-align:left;margin:18px auto 10px;max-width:380px}
 .how li{display:flex;gap:14px;align-items:center;font-size:16px;line-height:1.35}.how i{font-style:normal;font-size:23px;flex:none;width:30px;text-align:center}
+.rules-box .lamp{width:18px;height:18px;margin:0 6px}
 .how .lamp{width:18px;height:18px;margin:0 6px}
 .rows{margin:14px 0 6px}.rows li{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;background:var(--card);margin-bottom:7px;font-size:15px}
 .rank-line{font-weight:800;margin:10px 0}

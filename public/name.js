@@ -8,7 +8,8 @@
   function show(box, saved) {
     const picked = Club.chosen(), b = el('button', 'me-tag');
     b.type = 'button';
-    b.append(el('span', 'me-say', picked ? 'Playing as' : 'You’re'), el('b', 'me-name', Club.name()), el('span', 'me-edit', saved ? '✓ Saved' : picked ? '✏️ Edit' : '✏️ Change'));
+    b.append(el('span', 'me-say', picked ? 'Playing as' : 'You’re'), el('b', 'me-name', Club.name()), el('span', 'me-edit', saved ? '✓ Saved' : picked ? 'Edit' : 'Change'));
+    if (!saved) b.lastChild.prepend(el('span', 'me-pen', '✏️ '));
     b.onclick = () => edit(box);
     box.classList.toggle('me-new', !picked);
     box.replaceChildren(b);

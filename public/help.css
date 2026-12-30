@@ -1,0 +1,29 @@
+/* The Help button and rules popup from help.js. Help sits beside the player's name, on one line. */
+.me-line{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0}
+.me-line .nametag{margin:0;min-width:0}
+.me-line .me-tag{gap:7px;padding-left:14px;font-size:14px}
+.me-line .me-edit{padding:5px 11px;font-size:13px}
+.rules-ask{flex:none;min-height:44px;padding:0 16px;border:1px solid #33e1ed;border-radius:99px;background:#1d1640;color:#33e1ed;font:inherit;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.rules-ask:hover{background:#33e1ed;color:#120d26}
+.rules-ask:focus-visible,.rules-ok:focus-visible{outline:3px solid #33e1ed;outline-offset:2px}
+/* Changing the name needs the whole line. */
+.me-line:has(form) .nametag{flex:1}
+.me-line:has(form) .rules-ask{display:none}
+.rules-box{width:min(400px,100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:22px 20px 20px;overflow:auto;border:1px solid #ffffff2e;border-radius:24px;background:#1d1640;color:#fff;text-align:left;font-size:16px;line-height:1.4}
+/* Nothing shows through, so a paused puzzle cannot be worked on. */
+.rules-box::backdrop{background:#0b0720}
+.rules-box h2{margin:0 0 14px;font-size:24px}
+.rules-box ul{list-style:none;display:grid;gap:12px;margin:0;padding:0}
+.rules-box li{display:flex;align-items:center;gap:12px}
+.rules-box li>i{flex:none;width:30px;text-align:center;font-style:normal;font-size:21px}
+.rules-eg{margin:16px 0 0;padding:12px 14px;border-radius:16px;background:#ffffff12;font-size:15px}
+.rules-eg b{color:#ffd23f}
+.rules-note{margin:12px 0 0;color:#bdb6e0;font-size:14px;text-align:center}
+.rules-note:empty{display:none}
+.rules-ok{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:99px;background:#ffd23f;color:#120d26;font:inherit;font-weight:800;cursor:pointer}
+/* A one-line reminder of what to do, shown until the player's first move. */
+/* Hidden, not removed, so nothing jumps under the player's finger. */
+.remind.gone{visibility:hidden}
+.remind{margin:0 0 10px;color:#33e1ed;font-size:15px;font-weight:800}
+@media (max-width:430px){.me-line{gap:6px}.me-line .me-tag{gap:6px;padding-left:12px}.me-line .me-pen{display:none}.rules-ask{padding:0 13px}}
+@media (max-width:340px){.me-line .me-say{display:none}}

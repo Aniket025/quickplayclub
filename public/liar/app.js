@@ -68,6 +68,7 @@ function show() {
   accuse.disabled = picked == null || busy;
   box.replaceChildren(header(practice ? '' : clock(performance.now() - opened)),
     el('h2', '', 'Who took the trophy?'), el('p', 'rule', 'One thief. ', el('b', '', 'Exactly one of them is lying.')),
+    !at && miss == null ? el('p', 'remind' + (picked == null && !out.size ? '' : ' gone'), 'Tap the one you think took it.') : '',
     lineup(c),
     miss == null ? '' : el('div', 'say bad', el('b', '', `Not ${c.people[miss].name}`), `${why(c, miss)} One more try${practice ? '.' : ', for half.'}`),
     el('div', 'foot', accuse));
@@ -98,6 +99,11 @@ function verdict() {
   box.replaceChildren(header(practice ? '' : `+${c.points}`), lineup(c), say, el('div', 'foot', next, practice ? button('Back', start, 'btn ghost') : null));
   scrollTo({ top: 0 });
 }
+
+// Reading the rules stops the clock. Only the time is taken from the reply, so it cannot undo a guess.
+Help.timed(() => !practice && !busy && cases?.[at] && !closed(cases[at]) ? at : null,
+  (action, index) => Club.liar(day, action, { index }).then(r => r?.cases?.[index]),
+  (index, spent) => { if (index === at && !practice) opened = performance.now() - spent; });
 
 const fresh = () => { out = new Set(); picked = null; };
 async function open(i) {

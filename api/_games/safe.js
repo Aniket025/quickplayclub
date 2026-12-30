@@ -1,5 +1,5 @@
 // Crack the Safe: the code and the clock stay on the server until a safe is open or lost.
-const crypto = require('crypto');
+const crypto = require('crypto'), clock = require('./_clock');
 require('../../public/safe/codes.js');
 const { make } = globalThis.Codes;
 const WORTH = [100, 200, 300], FADE = 180000; // the speed bonus, up to half again, is gone after three minutes
@@ -17,12 +17,17 @@ function advance(safes, state, { action, index, pick }, now) {
   if (!Number.isInteger(index) || index < 0 || index >= safes.length || index > state.safes.length) return null;
   const s = state.safes[index], put = next => ({ safes: [...state.safes.slice(0, index), next] });
   if (action === 'open') return s ? state : index && !over(state.safes[index - 1]) ? null : put({ at: now, tries: [] });
+  if (action === 'pause' || action === 'resume') {
+    if (!s) return null;
+    const next = over(s) ? s : clock[action](s, now);
+    return next === s ? state : put(next);
+  }
   const { size, code } = safes[index];
   if (!s || !Array.isArray(pick) || pick.length !== size || new Set(pick).size !== size || !pick.every(d => Number.isInteger(d) && d >= 0 && d <= 9)) return null;
   if (over(s) || s.tries.some(t => same(t, pick))) return state;
   const tries = [...s.tries, pick], right = same(pick, code);
-  if (!right && tries.length < 2) return put({ ...s, tries });
-  const speed = Math.min(1, Math.max(0, 1 - (now - s.at) / FADE));
+  if (!right && tries.length < 2) return put({ ...clock.resume(s, now), tries });
+  const speed = Math.min(1, Math.max(0, 1 - clock.spent(s, now) / FADE));
   return put({ ...s, tries, points: !right ? 0 : tries.length === 2 ? WORTH[index] / 2 : Math.round(WORTH[index] * (1 + speed / 2)) });
 }
 // What the browser may see: only opened safes, and the code only once a safe is over.
@@ -30,7 +35,7 @@ function view(safes, state, now) {
   return { safes: safes.map(({ size, clues, code }, i) => {
     const s = state.safes[i];
     if (!s) return null;
-    return { size, clues, tries: s.tries, ...over(s) ? { code, points: s.points } : { spent: Math.max(0, now - s.at) } };
+    return { size, clues, tries: s.tries, ...over(s) ? { code, points: s.points } : { spent: clock.spent(s, now) } };
   }) };
 }
 function score(day, level, { safes }) {
