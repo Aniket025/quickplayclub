@@ -32,7 +32,22 @@
     const w = who(), today = w.today?.day === localDay() ? w.today : { day: localDay(), games: [] };
     if (!today.games.includes(game)) keep({ ...w, today: { ...today, games: [...today.games, game] } });
   }
+  const clean = s => String(s).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
+  function rename(nick) {
+    keep({ ...who(), nick });
+    // Human Photocopier keeps the name in its own data too.
+    const own = read('photocopier');
+    if (own.name !== undefined && own.name !== nick) try { localStorage.setItem('photocopier', JSON.stringify({ ...own, name: nick })); } catch {}
+  }
+  // The random name everyone starts with, worked out as the server does (api/community.js), so it can be shown before the first game.
+  const ready = (async () => {
+    const { me, shown } = who();
+    if (!me || shown || !crypto.subtle) return;
+    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(me)));
+    keep({ ...who(), shown: 'Player ' + [...sum.slice(0, 2)].map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase() });
+  })().catch(() => {});
   window.Club = {
+    ready, clean,
     playedToday: () => { const t = who().today; return t?.day === localDay() ? t.games : []; },
     chosen,
     continent,
@@ -44,7 +59,15 @@
     recall: (day, action, data) => post({ ...data, day, action }, '/api/recall/'),
     placeholder: () => who().shown || 'Your nickname',
     name: () => chosen() || who().shown || 'Guest',
-    rename: nick => keep({ ...who(), nick }),
+    rename,
+    // Saves a new name here and on the boards. If the boards cannot be reached, the old name stays.
+    async setName(nick) {
+      const before = chosen();
+      rename(clean(nick));
+      const out = await post({ action: 'player' });
+      if (!out) rename(before);
+      return Boolean(out);
+    },
     saveName: () => post({ action: 'player' }),
     visit: game => count('visit', game),
     // Call when a game starts. `play` identifies this one game, so a reload is not counted twice.

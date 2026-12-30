@@ -141,6 +141,7 @@ async function result() {
   scrollTo({ top: 0 });
   const board = await Club.score('liar', day, 'daily', {});
   rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  if (board?.rank) Names.ask(rank);
 }
 async function start() {
   if (!await ask('load')) return trouble(start);

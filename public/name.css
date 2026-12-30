@@ -1,0 +1,20 @@
+/* The name tag from name.js. Colors are written out because two games do not use site.css. */
+.nametag{margin:12px auto;text-align:center;max-width:420px}
+.nametag .me-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;width:auto;min-height:44px;margin:0;padding:5px 6px 5px 16px;border:1px solid #ffffff2e;border-radius:99px;background:#1d1640;color:#fff;box-shadow:none;font:inherit;font-size:15px;font-weight:400;cursor:pointer;touch-action:manipulation}
+.nametag .me-tag:hover{border-color:#33e1ed}
+.nametag button:focus-visible{outline:3px solid #33e1ed;outline-offset:2px}
+.nametag .me-say{color:#bdb6e0;white-space:nowrap}
+.nametag .me-name{font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nametag .me-edit{padding:5px 12px;border-radius:99px;background:#ffffff17;color:#33e1ed;font-size:14px;font-weight:800;white-space:nowrap}
+.nametag.me-new .me-tag{border-color:#ffd23f}
+.nametag.me-new .me-edit{background:#ffd23f;color:#120d26}
+.nametag .me-note{display:block;margin:6px 0 0;color:#bdb6e0;font-size:13px;line-height:1.4}
+.nametag .me-form{display:block;margin:0;padding:14px;border:1px solid #ffd23f;border-radius:20px;background:#1d1640;text-align:left}
+.nametag .me-title{display:block;margin:0 0 8px;color:#fff;font-size:15px;font-weight:800;line-height:1.35}
+.nametag .me-row{display:flex;gap:8px}
+.nametag .me-input{flex:1;width:0;min-width:0;margin:0;padding:10px 14px;border:2px solid #ffffff2e;border-radius:14px;background:#120d26;color:#fff;font:inherit;font-size:16px;text-align:left}
+.nametag .me-input:focus{outline:2px solid #33e1ed;outline-offset:0}
+.nametag .me-save{flex:none;width:auto;min-width:0;margin:0;padding:10px 20px;border:0;border-radius:14px;background:#ffd23f;color:#120d26;box-shadow:none;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.nametag .me-save:disabled{opacity:.6}
+@media (max-width:760px){.hero .nametag{margin:14px auto}}
+@media (min-width:761px){.hero .nametag{margin:0 0 18px;text-align:left}}

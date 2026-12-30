@@ -47,12 +47,9 @@ function home() {
       ? `<p class="soft">Today’s score</p><p class="big">${num(mine.done.score)}</p><button data-do="see">See result and share</button><button class="q" data-do="practice">Practice over (not ranked)</button>`
       : `<button data-do="play">${sofar >= BALLS ? 'See my result' : sofar ? `Continue · ball ${sofar + 1} of ${BALLS}` : 'Play today’s 10 balls'}</button>${d.seen ? '' : '<p class="soft">You get one practice ball first.</p>'}`}
     <button class="q" data-do="board">🏆 Today’s board</button>
-    <label class="soft">Your name on the board<input id="name" maxlength="12"></label>
+    <div class="nametag" data-me></div>
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${all.length}</b>overs</div><div><b>${all.length ? num(Math.max(...all.map(r => r.done.score))) : '–'}</b>best</div></div>`);
-  const box = $('name');
-  box.value = Club.chosen(); box.placeholder = Club.placeholder();
-  box.oninput = () => Club.rename(box.value.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12));
-  box.onchange = () => Club.saveName();
+  Names.fill();
   submit(day);
   on({ play: start, see: () => summary(day, mine.calls), practice: () => over(today(), 1 + Math.floor(Math.random() * 1e6)), board });
 }
@@ -206,6 +203,7 @@ async function submit(day) {
   const show = () => {
     const spot = $('rank'), now = load().days[day];
     if (spot && now?.board) spot.textContent = `🌍 #${now.board.rank} of ${now.board.of} on today’s board as ${Club.name()}`;
+    if (spot && now?.board) Names.ask(spot);
   };
   if (!run?.done || day !== today()) return;
   if (run.board) return show();

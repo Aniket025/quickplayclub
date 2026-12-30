@@ -403,6 +403,7 @@ async function fullTime() {
   panel.append(who, rank, share, practise);
   const board = await Club.score('shootout', day, 'daily', { kicks: saved.kicks });
   rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  if (board?.rank) Names.ask(rank);
 }
 
 muteLabel();
