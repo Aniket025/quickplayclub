@@ -18,11 +18,14 @@ public/club.js             ───►  api/community.js          ───► 
 | `public/` | Everything the browser gets: homepage, leaderboards, vote, build, privacy |
 | `public/games.js` | The list of games, read by the pages and the server |
 | `public/club.js` | Shared by all games: player ID and name, play counts, daily boards |
+| `public/name.js` | Shared by all games: the name tag players can edit |
+| `public/help.js` | Shared: the "?" button and rules popup, for games that need it |
 | `public/<game>/` | One folder per game |
 | `public/site.css` | Shared look |
 | `api/community.js` | The one server address: boards, votes, forms |
 | `api/_db.js` | Database connection, tables, rate limits. Tables are created on first use |
 | `api/_games/` | One file per game that scores results for its board |
+| `api/_games/_clock.js` | Stops a puzzle's clock while the rules are open, for a limited time |
 | `dev.js` | Local preview with the same security headers as the live site |
 | `review.js`, `review/` | The owner's tool for reading requests; runs only on the owner's computer |
 | `vercel.json` | Publishing settings and security headers |

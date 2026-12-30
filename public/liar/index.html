@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/quickgame.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/name.css">
+<link rel="stylesheet" href="/help.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -35,9 +36,20 @@
   <section id="game"></section>
   <a class="board-link" href="/leaderboards/?game=liar">Today’s leaderboard →</a>
 </main>
+<template id="rules">
+  <ul>
+    <li><i>🏆</i>One of them took the trophy.</li>
+    <li><i>🤥</i>Exactly one is lying. Everyone else tells the truth.</li>
+    <li><i>👀</i>Use what they say and what they wear: hat, glasses or scarf.</li>
+    <li><i>✕</i>Tap ✕ to rule someone out. It is only a note for you.</li>
+    <li><i>👉</i>You get two guesses. A quick first one scores most.</li>
+  </ul>
+  <p class="rules-eg"><b>How to work it out:</b> pick a suspect and pretend they did it. Count who would be lying. If it is exactly one, you have the thief.</p>
+</template>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/name.js"></script>
+<script src="/help.js"></script>
 <script src="cases.js"></script>
 <script src="faces.js"></script>
 <script src="app.js"></script>

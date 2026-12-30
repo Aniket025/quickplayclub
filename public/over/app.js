@@ -388,7 +388,7 @@ function meter(t) {
 }
 
 function frame(now) {
-  if (round && !$('game').hidden) { controller(); update(now); if (!$('game').hidden) draw(now); }
+  if (round && !$('game').hidden && !Help.open) { controller(); update(now); if (!$('game').hidden) draw(now); }
   requestAnimationFrame(frame);
 }
 
@@ -491,6 +491,18 @@ document.body.dataset.input = input;
 
 $('go').onclick = () => { $('intro').hidden = true; canvas.focus({ preventScroll: true }); bowl(); };
 $('nets').onclick = () => { start(true); $('intro').hidden = true; bowl(); };
+
+// Reading the rules stops the game. A ball on its way is bowled again; anything later carries on where it was.
+Help.on(() => { finger.down = false; held.clear(); }, ms => {
+  if ($('game').hidden) return;
+  if ((state.phase === 'run' || state.phase === 'fly') && !state.swung) wait();
+  else {
+    state.at += ms;
+    if (state.shownAt) state.shownAt += ms;
+    if (state.swung) state.swung.at += ms;
+  }
+  if ($('intro').hidden) canvas.focus({ preventScroll: true });
+});
 
 // ---------- The result ----------
 function element(tag, props) { return Object.assign(document.createElement(tag), props); }

@@ -44,4 +44,5 @@ main.wrap{max-width:520px;padding-bottom:20px}
 body:not([data-input=touch]) .for-keys{display:grid!important}
 .caps{flex:none;width:92px;display:flex;gap:4px;justify-content:center}
 .caps .flick{width:44px;height:44px;border-radius:10px}.caps .flick::before{left:6px;bottom:6px;width:10px;height:10px}
+.rules-box ul+ul{margin-top:12px}
 kbd{font:900 14px/1 inherit;font-family:inherit;padding:8px 9px;border-radius:7px;background:#fff;color:#120d26;box-shadow:0 3px 0 #b9b4c9}

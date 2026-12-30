@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/quickgame.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/name.css">
+<link rel="stylesheet" href="/help.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -35,9 +36,20 @@
   <section id="game"></section>
   <a class="board-link" href="/leaderboards/?game=safe">Today’s leaderboard →</a>
 </main>
+<template id="rules">
+  <ul>
+    <li><i>🔐</i>Find the one code that fits every clue. No digit repeats.</li>
+    <li><i class="lamp"></i>Green: a right digit in the right spot.</li>
+    <li><i class="lamp near"></i>Yellow ring: a right digit in the wrong spot.</li>
+    <li><i>✕</i>Turn on ✕, then tap digits to rule them out.</li>
+    <li><i>👉</i>You get two tries. A quick first one scores most.</li>
+  </ul>
+  <p class="rules-eg"><b>Example:</b> the code is 407. A clue of 4 7 2 shows one green (the 4) and one yellow ring (the 7).</p>
+</template>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/name.js"></script>
+<script src="/help.js"></script>
 <script src="codes.js"></script>
 <script src="app.js"></script>
 </body>

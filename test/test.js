@@ -146,6 +146,14 @@ for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive
 console.log('analytics ok');
 for (const [id, game] of Object.entries(GAMES)) assert(fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8').includes('/name.js'), id + ': load /name.js so players can change their name');
 console.log('names ok');
+// Rules popup: a page that loads it has rules to show, and loads it before the game's own script.
+for (const [id, game] of Object.entries(GAMES)) {
+  const page = fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8'), at = page.indexOf('src="/help.js"');
+  assert.strictEqual(at > 0, page.includes('<template id="rules">'), id + ': /help.js and <template id="rules"> go together');
+  if (at > 0) assert(page.includes('/help.css') && page.indexOf('<template id="rules">') < at && at < page.indexOf('src="app.js"'), id + ': link /help.css, then the rules, then /help.js, then the game');
+}
+for (const id of ['liar', 'safe', 'over']) assert(fs.readFileSync(path.join(__dirname, '../public', id, 'index.html'), 'utf8').includes('/help.js'), id + ': keep its rules popup');
+console.log('help ok');
 
 // Every page can be found: its own address and description, and a place in the sitemap.
 const sitemap = fs.readFileSync(path.join(__dirname, '../public/sitemap.xml'), 'utf8');
@@ -271,6 +279,20 @@ run = step(run, 'open', 2, null, 0);
 run = step(run, 'accuse', 2, cases[2].thief, 999999);
 assert.strictEqual(liar.score('2026-12-30', 'daily', run), 525);
 assert.strictEqual(liar.score('2026-12-30', 'daily', { score: 900 }), null);
+// Reading the rules stops the clock, for 30 seconds a case at most.
+let rest = step(step({ cases: [] }, 'open', 0, null, 0), 'pause', 0, null, 10000);
+assert.strictEqual(step(rest, 'pause', 0, null, 15000), rest, 'pausing twice is one pause');
+assert.strictEqual(liar.view(cases, rest, 25000).cases[0].spent, 10000, 'stopped');
+rest = step(rest, 'resume', 0, null, 30000);
+assert.strictEqual(step(rest, 'resume', 0, null, 31000), rest);
+assert.strictEqual(liar.view(cases, rest, 40000).cases[0].spent, 20000, 'running again');
+rest = step(rest, 'pause', 0, null, 40000);
+assert.strictEqual(liar.view(cases, rest, 100000).cases[0].spent, 70000, 'no more than 30 seconds in all');
+assert.strictEqual(step(rest, 'accuse', 0, cases[0].thief, 90000).cases[0].points, 125, 'a guess counts the time given back');
+const once = step(step(step({ cases: [] }, 'open', 0, null, 0), 'pause', 0, null, 0), 'accuse', 0, wrong(0), 5000);
+assert.strictEqual(liar.view(cases, once, 9000).cases[0].spent, 4000, 'a guess starts the clock again');
+assert.strictEqual(step({ cases: [] }, 'pause', 0, null, 0), null, 'nothing to pause');
+assert.strictEqual(step(run, 'pause', 0, null, 0), run, 'a closed case has no clock');
 console.log('liar ok');
 
 // Crack the Safe: one code fits, every clue is needed, and the server gives nothing away early.
@@ -300,5 +322,11 @@ assert.strictEqual(safe.score('2026-12-30', 'daily', open), null);
 open = turn(turn(open, 'open', 2, null, 0), 'try', 2, safes[2].code, 999999);
 assert.strictEqual(safe.score('2026-12-30', 'daily', open), 525);
 assert.strictEqual(safe.score('2026-12-30', 'daily', { score: 900 }), null);
+let still = turn(turn({ safes: [] }, 'open', 0, null, 0), 'pause', 0, null, 10000);
+assert.strictEqual(safe.view(safes, still, 25000).safes[0].spent, 10000, 'reading the rules stops the clock');
+still = turn(still, 'resume', 0, null, 100000);
+assert.strictEqual(safe.view(safes, still, 100000).safes[0].spent, 70000, 'for 30 seconds at most');
+assert.strictEqual(turn(still, 'try', 0, safes[0].code, 120000).safes[0].points, 125);
+assert.strictEqual(turn(open, 'pause', 0, null, 0), open, 'a finished safe has no clock');
 console.log('safe ok');
 }

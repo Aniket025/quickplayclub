@@ -116,6 +116,11 @@ function verdict() {
   scrollTo({ top: 0 });
 }
 
+// Reading the rules stops the clock. Only the time is taken from the reply, so it cannot undo a try.
+Help.timed(() => !practice && !busy && safes?.[at] && !closed(safes[at]) ? at : null,
+  (action, index) => Club.safe(day, action, { index }).then(r => r?.safes?.[index]),
+  (index, spent) => { if (index === at && !practice) opened = performance.now() - spent; });
+
 const fresh = () => { out = new Set(); slots = Array(safes[at].size).fill(null); spot = 0; erasing = false; };
 async function open(i) {
   if (busy) return;
