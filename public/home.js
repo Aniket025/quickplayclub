@@ -19,10 +19,10 @@ async function copy() {
 const round = (before, after) => async () => { set(...before); await wait(1600); set(...after); await wait(2000); };
 const SCENES = { // the trending games first
   liar: round(['Exactly one is lying', 'Who?'], ['Caught you, Ben', '+150']),
-  trivia: round(['Question 1 of 5', '?'], ['Correct', '✓']),
-  over: round(['8 to win', '1 ball'], ['Into the crowd!', 'SIX']),
-  safe: round(['Find the code', '? ? ?'], ['It opens!', '+150']),
   shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
+  safe: round(['Find the code', '? ? ?'], ['It opens!', '+150']),
+  over: round(['8 to win', '1 ball'], ['Into the crowd!', 'SIX']),
+  trivia: round(['Question 1 of 5', '?'], ['Correct', '✓']),
   recall: round(['Which color is missing?', '?'], ['Got it', '100%']),
   umpire: round(['Is the batter home?', 'OUT or NOT?'], ['Just in time', 'NOT OUT']),
   photocopier: copy
