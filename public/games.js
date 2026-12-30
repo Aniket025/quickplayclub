@@ -13,6 +13,10 @@
       name: 'Super Over', path: '/over/', plays: 0,
       levels: { daily: 'Today' }, note: '6 balls', points: true
     },
+    celebrity: {
+      name: 'Guess the Celebrity', path: '/celebrity/', plays: 0,
+      levels: { movies: 'Movies & TV', sports: 'Sports', music: 'Music', creators: 'Creators & Personalities' }, note: '3 rounds of 5', points: true
+    },
     safe: {
       name: 'Crack the Safe', path: '/safe/', plays: 0,
       levels: { daily: 'Today' }, note: '3 safes', points: true

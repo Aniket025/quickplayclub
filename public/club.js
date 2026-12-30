@@ -53,6 +53,7 @@
     continent,
     setContinent: code => { keep({ ...who(), continent: code }); return post({ action: 'player' }); },
     trivia: (day, action, data) => post({ ...data, day, action }, '/api/trivia/'),
+    celebrity: (day, action, data) => post({ ...data, day, action }, '/api/celebrity/'),
     cup: (day, action, data) => post({ ...data, day, action }, '/api/cup/'),
     liar: (day, action, data) => post({ ...data, day, action }, '/api/liar/'),
     safe: (day, action, data) => post({ ...data, day, action }, '/api/safe/'),

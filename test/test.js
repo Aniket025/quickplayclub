@@ -205,6 +205,72 @@ assert.strictEqual(trivia.score('2026-12-29', 'daily', answered), 500);
 assert.strictEqual(trivia.advance(questions, answered, { index: 0, pick: questions[0].options[0] }), answered);
 console.log('trivia ok');
 
+// Regional sets and cumulative first-attempt scores.
+const celebrity = scorers.celebrity;
+assert.deepStrictEqual(celebrity.streaks([]), { current: 0, best: 0 });
+assert.deepStrictEqual(celebrity.streaks([true, true, false, true].map(correct => ({ correct }))), { current: 1, best: 2 });
+const library = require('../api/_games/celebrity-portraits.json');
+const creditPage = fs.readFileSync(path.join(__dirname, '../public/credits/index.html'), 'utf8');
+const cycle = '2026-12-30';
+assert.strictEqual(celebrity.period(Date.parse('2027-01-01T23:59:59Z')), cycle);
+assert.strictEqual(celebrity.period(Date.parse('2027-01-02T00:00:00Z')), '2027-01-02');
+for (const region of Object.keys(GAMES.celebrity.levels)) {
+  const people = celebrity.set(cycle, region);
+  assert.strictEqual(new Set(people.map(p => p.answer)).size, 15);
+  assert.deepStrictEqual(people, celebrity.set(cycle, region));
+  for (const other of [celebrity.set('2027-01-02', region), celebrity.set(cycle, region, '', 1)]) {
+    assert.strictEqual(new Set([...people, ...other].map(p => p.answer)).size, 30);
+  }
+  for (const q of library[region]) {
+    assert(fs.existsSync(path.join(__dirname, '../public', q.portrait)), q.portrait);
+    assert(creditPage.includes('>' + q.answer.replaceAll("'", '&#x27;') + '</a>'), q.answer);
+    for (const name of [q.answer, ...(q.aliases || [])]) assert(celebrity.matches(q, name));
+  }
+  let faces = [];
+  const play = (index, stage, pick) => celebrity.advance(people, faces, { index, stage, pick, action: pick ? 'answer' : 'hint' });
+  assert.strictEqual(play(1, 0), null);
+  assert(!('answer' in celebrity.view(people, faces).current));
+  faces = play(0, 0);
+  assert.strictEqual(play(0, 0), faces);
+  assert.strictEqual(faces[0].misses, 0);
+  faces = play(0, 1, people[0].answer);
+  faces = play(1, 0, 'wrong guess');
+  faces = play(1, 1, people[1].answer);
+  faces = play(2, 0, 'wrong guess');
+  faces = play(2, 1, 'wrong guess');
+  assert.deepStrictEqual(celebrity.view(people, faces).results.map(r => r.points), [90, 75, 0]);
+  for (let i = 3; i < 15; i++) {
+    faces = play(i, 0, people[i].answer);
+    const completed = Math.floor((i + 1) / 5);
+    assert.strictEqual(celebrity.score(cycle, region, { faces }), completed ? completed * 500 - 135 : null);
+  }
+  assert.strictEqual(play(0, 0), faces);
+  assert.strictEqual(celebrity.view(people, faces).current, undefined);
+}
+for (const [category, people] of Object.entries(library)) {
+  for (const audience of Object.keys(CONTINENTS)) {
+    const ranked = celebrity.set(cycle, category, audience);
+    const practice = celebrity.set(cycle, category, audience, 1);
+    const familiar = new Set(people.filter(person => person.markets.includes(audience)).map(person => person.answer));
+    assert.strictEqual(ranked.filter(person => familiar.has(person.answer)).length, Math.min(11, familiar.size));
+    assert.strictEqual(new Set([...ranked, ...practice].map(person => person.answer)).size, 30);
+    const eligible = new Set(people.filter(person => person.crossover || familiar.has(person.answer)).map(person => person.answer));
+    assert([...ranked, ...practice].every(person => eligible.has(person.answer)));
+    assert.deepStrictEqual(ranked, celebrity.set(cycle, category, audience));
+  }
+}
+assert.notDeepStrictEqual(celebrity.set(cycle, 'movies', 'as'), celebrity.set(cycle, 'movies', 'eu'));
+const asiaOnly = new Set(library.movies.filter(person => person.markets.includes('as') &&
+  !person.markets.includes('af') && !person.crossover).map(person => person.answer));
+for (let i = 0; i < 60; i++) {
+  const day = celebrity.period(Date.parse(cycle) + i * 3 * 86400000);
+  assert(celebrity.set(day, 'movies', 'af').every(person => !asiaOnly.has(person.answer)));
+}
+for (const pick of ['Virat', 'Kohli', 'Virt', ' VIRÁTkohli ']) assert(celebrity.matches({ answer: 'Virat Kohli' }, pick));
+for (const [answer, miss] of [['RM', 'RN'], ['SZA', 'SA'], ['SZA', 'SZAA'], ['CR7', 'CR8']]) {
+  assert(!celebrity.matches({ answer }, miss));
+}
+console.log('celebrity ok');
 // Super Over: the server replays the over; no typed-in score, unfinished over or extra ball counts.
 const over = require('../api/_games/over.js');
 const { play, target, delivery } = globalThis.Over;
