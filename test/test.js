@@ -223,6 +223,7 @@ for (const region of Object.keys(GAMES.celebrity.levels)) {
   }
   for (const q of library[region]) {
     assert(fs.existsSync(path.join(__dirname, '../public', q.portrait)), q.portrait);
+    assert(fs.statSync(path.join(__dirname, '../public', q.portrait)).size < 80000, q.portrait + ' is too large: crop it to the face and save it as a JPG');
     assert(creditPage.includes('>' + q.answer.replaceAll("'", '&#x27;') + '</a>'), q.answer);
     for (const name of [q.answer, ...(q.aliases || [])]) assert(celebrity.matches(q, name));
   }
@@ -266,6 +267,7 @@ for (let i = 0; i < 60; i++) {
   const day = celebrity.period(Date.parse(cycle) + i * 3 * 86400000);
   assert(celebrity.set(day, 'movies', 'af').every(person => !asiaOnly.has(person.answer)));
 }
+for (const pick of ['Rock', 'the rock', 'Dwayne', 'Johnson']) assert(celebrity.matches(library.movies.find(p => p.answer === 'Dwayne Johnson'), pick));
 for (const pick of ['Virat', 'Kohli', 'Virt', ' VIRÁTkohli ']) assert(celebrity.matches({ answer: 'Virat Kohli' }, pick));
 for (const [answer, miss] of [['RM', 'RN'], ['SZA', 'SA'], ['SZA', 'SZAA'], ['CR7', 'CR8']]) {
   assert(!celebrity.matches({ answer }, miss));
