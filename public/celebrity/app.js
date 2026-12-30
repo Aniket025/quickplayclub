@@ -1,8 +1,26 @@
-const $ = id => document.getElementById(id);
-const day = new Date().toLocaleDateString('en-CA');
-const panel = $('panel');
-const status = $('status');
-let rounds, at = 0, busy = false;
+const panel = document.getElementById('panel');
+const statusLine = document.getElementById('status');
+const boardLink = document.querySelector('.board-link');
+const regions = GAMES.celebrity.levels;
+const practiceKey = () => 'celebrity-practice-' + region;
+
+function savedPractice() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(practiceKey()));
+    if (saved?.day === session.day && Array.isArray(saved.faces) && saved.faces.length <= 15) return saved;
+    localStorage.removeItem(practiceKey());
+  } catch {}
+}
+
+function savePractice() {
+  try {
+    if (session.current) {
+      const { offset, faces } = practice;
+      localStorage.setItem(practiceKey(), JSON.stringify({ day: session.day, offset, faces }));
+    } else localStorage.removeItem(practiceKey());
+  } catch {}
+}
+let region, session, practice, busy = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -14,168 +32,220 @@ function el(tag, className, text) {
 function button(label, run, className = 'btn') {
   const node = el('button', className, label);
   node.type = 'button';
-  node.addEventListener('click', run);
+  node.onclick = run;
   return node;
 }
 
-function heading(text) {
-  const h = el('h2', '', text);
-  h.tabIndex = -1;
-  return h;
-}
-
-async function ask(action, data) {
-  if (busy) return false;
-  busy = true;
-  status.textContent = '';
-  panel.setAttribute('aria-busy', 'true');
-  panel.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const result = await Club.celebrity(day, action, data);
-  busy = false;
+function screen(...nodes) {
+  statusLine.textContent = '';
+  panel.replaceChildren(...nodes);
   panel.setAttribute('aria-busy', 'false');
-  if (result?.rounds) {
-    rounds = result.rounds;
-    return true;
-  }
-  status.textContent = 'Connection lost. Try loading the quiz again.';
-  panel.replaceChildren(button('Retry', start));
-  panel.firstElementChild.focus();
-  return false;
+  const title = panel.querySelector('h2');
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
 }
 
-const stages = ['Forehead', 'Half face', 'Full face'];
+function choose() {
+  practice = session = null;
+  boardLink.href = '/leaderboards/?game=celebrity';
+  const grid = el('div', 'regions');
+  for (const key of ['bollywood', 'india', 'japan', 'world']) {
+    grid.append(button(regions[key], () => start(key), 'region ' + key));
+  }
+  screen(el('h2', '', 'Choose a set'), el('p', 'soft', '3 rounds of 5 faces · 2 guesses each'), grid,
+    el('p', 'soft', 'Play at your pace. New sets every 3 days.'));
+}
 
-function portrait(round) {
-  // Coordinates are measured on each original photo at a reference width of 180.
-  const [center, top, brow, chin] = round.face;
-  const height = chin - top;
-  const full = round.stage === 2 || Boolean(round.answer);
+async function request(action, data = {}) {
+  if (busy) return;
+  busy = true;
+  panel.setAttribute('aria-busy', 'true');
+  panel.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
+  const result = await Club.celebrity(session?.day, action, { region, ...data });
+  busy = false;
+  if (result) return result;
+  screen(el('h2', '', 'Couldn’t load the set'), button('Reload set', () => start(region)),
+    button('Choose another set', choose, 'secondary'));
+}
+
+async function start(key) {
+  region = key;
+  const result = await request('load');
+  if (!result) return;
+  practice = null;
+  session = result;
+  boardLink.href = '/leaderboards/?game=celebrity&region=' + region;
+  const completed = session.results.length;
+  if (completed && completed % 5 === 0 && !session.current?.stage) summary();
+  else show();
+}
+
+function portrait(person, full = false) {
+  const [center, top, , chin] = person.face;
   const frame = el('figure', 'portrait');
   const crop = el('div', 'crop');
   const image = el('img', '');
-  image.alt = round.answer || stages[round.stage] + ' · Mystery celebrity';
+  image.alt = full ? person.answer : 'Mystery celebrity';
   image.draggable = false;
-  const margin = full ? 15 : 7;
-  const scale = (100 - margin * 2) / height;
+  const scale = 70 / (chin - top);
   image.style.width = 180 * scale + '%';
   image.style.left = 50 - center * scale + '%';
-  image.style.top = margin - top * scale + '%';
-  frame.append(crop);
-  if (!full) {
-    const edge = round.stage === 0 ? margin + (brow - top) * scale : 50;
-    frame.style.setProperty('--edge', edge + '%');
-    crop.style.clipPath = 'inset(0 0 ' + (100 - edge) + '% 0)';
-    frame.append(el('span', 'stage', stages[round.stage]));
-  }
-  image.addEventListener('error', () => {
-    frame.replaceChildren(button('Reload photo', () => frame.replaceWith(portrait(round))));
-  });
-  image.src = round.portrait;
+  image.style.top = 15 - top * scale + '%';
+  image.onerror = () => frame.replaceChildren(button('Reload photo', () => frame.replaceWith(portrait(person, full))));
+  image.src = person.portrait;
   crop.append(image);
+  frame.append(crop);
+  if (full || person.stage === 3) return frame;
+
+  const step = person.stage;
+  const side = [50, 34, 16][step];
+  const patterns = [
+    `inset(${[37, 25, 12][step]}% 0 ${[47, 32, 18][step]}%)`,
+    `inset(${[60, 43, 25][step]}% 0 0)`,
+    `inset(0 ${side}% 0 0)`,
+    `inset(0 0 0 ${side}%)`
+  ];
+  if (person.pattern < 4) crop.style.clipPath = patterns[person.pattern];
+  else if (person.pattern === 4) image.style.filter = `blur(${[15, 8, 3][step]}px)`;
+  else {
+    const tiles = el('div', 'tiles');
+    const order = [5, 10, 3, 12, 6, 9, 0, 15, 4, 11, 1, 14, 7, 2, 8, 13];
+    for (let i = 0; i < 16; i++) tiles.append(el('i', order.indexOf(i) < 4 * (step + 1) ? 'open' : ''));
+    frame.append(tiles);
+  }
   return frame;
 }
 
+const total = rows => rows.reduce((sum, row) => sum + row.points, 0);
+const setName = () => (practice ? 'Practice · ' : '') + regions[region];
+
+function header(index) {
+  const info = el('div', 'round-head');
+  info.append(el('span', '', setName()), el('span', 'category', `Round ${Math.floor(index / 5) + 1}/3 · Face ${index % 5 + 1}/5`));
+  return info;
+}
+
 async function attempt(action, pick) {
-  const { stage } = rounds[at];
-  if (!await ask(action, { index: at, stage, pick })) return;
-  if (at === 0 && stage === 0) Club.played('celebrity', day);
-  show();
-  if (rounds[at].answer) {
-    panel.querySelector('.feedback').focus();
+  if (busy) return;
+  const person = session.current;
+  const index = session.results.length;
+  const data = { index, stage: person.stage, pick };
+  if (practice) {
+    practice.faces = FaceQuiz.advance(practice.people, practice.faces, { ...data, action });
+    session = { ...FaceQuiz.view(practice.people, practice.faces), day: session.day };
+    savePractice();
   } else {
-    status.textContent = action === 'answer' ? 'Incorrect. Try again with more of the face.' : 'More of the face is visible.';
+    const result = await request(action, data);
+    if (!result) return;
+    session = result;
+    if (!index && !person.stage) Club.played('celebrity', session.day + ':' + region);
+  }
+  if (session.results.length > index) {
+    if (session.results.length !== index + 1) return start(region);
+    const result = session.results[index];
+    const feedback = el('p', result.correct ? 'feedback correct' : 'feedback',
+      `${result.correct ? 'Correct!' : 'Missed'} +${result.points} · ${total(session.results)} total`);
+    const photo = portrait({ ...person, answer: result.answer }, true);
+    if ((index + 1) % 5 === 0) {
+      const finish = el('div', 'last-face');
+      const detail = el('div', '');
+      detail.append(el('strong', '', result.answer), feedback);
+      finish.append(photo, detail);
+      return summary(finish);
+    }
+    screen(header(index), photo, el('h2', '', result.answer), feedback, button('Next face', show));
+  } else {
+    show();
+    statusLine.textContent = action === 'answer' ? 'Try again. One guess left.' : 'More revealed.';
     panel.querySelector('input').focus({ preventScroll: true });
   }
 }
 
 function show() {
-  const round = rounds[at];
-  const info = el('div', 'round-head');
-  info.append(el('span', '', `Portrait ${at + 1} of ${rounds.length}`), el('span', 'category', round.category));
-  panel.replaceChildren(info, portrait(round), heading(round.answer || 'Who is this?'));
-
-  if (round.answer) {
-    const feedback = el('p', round.correct ? 'feedback correct' : 'feedback', round.correct ? 'Correct!' : 'Round over');
-    feedback.tabIndex = -1;
-    const last = at === rounds.length - 1;
-    panel.append(feedback, button(last ? 'See your score' : 'Next portrait', () => {
-      if (last) return finish(true);
-      at++;
-      show();
-      panel.querySelector('input').focus({ preventScroll: true });
-    }));
-    return;
-  }
-
+  const face = session.current;
   const form = el('form', 'guess');
   const input = el('input', '');
-  input.type = 'text';
-  input.placeholder = 'Type the full name';
-  input.setAttribute('aria-label', 'Celebrity’s full name');
+  input.placeholder = 'First or last name';
+  input.setAttribute('aria-label', 'Celebrity name');
   input.autocomplete = 'off';
   input.spellcheck = false;
-  input.enterKeyHint = 'go';
   input.maxLength = 80;
   input.required = true;
-  input.pattern = '.*[a-zA-Z].*';
-  const submit = el('button', 'btn', 'Guess');
-  submit.type = 'submit';
-  form.append(input, submit);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
+  input.pattern = '.*[a-zA-ZÀ-ž0-9].*';
+  form.append(input, el('button', 'btn', 'Guess'));
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (!/[a-z0-9]/i.test(input.value.normalize('NFD'))) {
+      statusLine.textContent = 'Enter a name to guess.';
+      return;
+    }
     attempt('answer', input.value.trim());
-  });
-  const label = round.stage === 2 ? 'Give up and show name' : 'Show a little more';
-  panel.querySelector('.portrait').after(button(label, () => attempt('skip'), 'reveal'));
-  panel.append(el('p', 'soft', `Guess ${round.stage + 1} of 3`), form);
+  };
+  const nodes = [header(session.results.length), portrait(face)];
+  if (face.hints < 2) nodes.push(button('Show a little more · −10 pts', () => attempt('hint'), 'reveal'));
+  nodes.push(el('h2', '', 'Who is this?'), el('p', 'soft',
+    `${face.misses ? '1 guess left' : '2 guesses'} · ${total(session.results)} total`), form);
+  screen(...nodes);
 }
 
-async function share(total, target) {
-  const tiles = rounds.map(round => round.points ? ['🟩', '🟨', '🟧'][round.stage] : '⬜').join('');
-  const text = `Guess the Celebrity · ${day}\n${tiles} ${total}/${rounds.length * 100}\n${location.origin}/celebrity/`;
+async function replay(offset, faces = []) {
+  const result = await request('practice', { offset });
+  if (!result) return;
+  practice = { people: result.people, faces, offset };
+  session = { ...FaceQuiz.view(practice.people, faces), day: session.day };
+  savePractice();
+  show();
+}
+
+function summary(lastFace) {
+  const { results, board } = session;
+  const round = results.length / 5;
+  const last = round === 3;
+  const rows = results.slice(-5);
+  const title = el('h2', '', last ? 'Set complete!' : `Round ${round} complete`);
+  const score = el('div', 'score-total', last ? `${total(results)} / 1500` : `${total(rows)} / 500`);
+  const list = el('ul', 'results');
+  for (const [index, row] of (last ? [0, 5, 10] : rows).entries()) {
+    const entry = el('li', '');
+    const value = last ? total(results.slice(row, row + 5)) : row.points;
+    entry.append(el('strong', '', last ? `Round ${index + 1}` : row.answer), el('span', value ? 'earned' : '', '+' + value));
+    list.append(entry);
+  }
+  const rank = el('p', 'soft', practice ? 'Practice · Unranked' :
+    `${total(results)} total · ${board?.rank ? '#' + board.rank + ' of ' + board.of : 'Score saved'}`);
+  const actions = el('div', 'actions');
+  if (last) {
+    const saved = !practice && savedPractice();
+    if (saved) actions.append(button('Resume practice', () => replay(saved.offset, saved.faces)));
+    actions.append(el('p', 'soft', 'Play again for practice'), button('Same faces', () => replay(0)),
+      button('Different faces', () => replay(1 + Math.floor(Math.random() * 10000)), 'btn ghost'));
+    if (!practice) actions.append(button('Share score', share, 'secondary'));
+    actions.append(button('Choose another set', choose, 'secondary'));
+  } else {
+    actions.append(button('Next round', show), button('Come back later', choose, 'secondary'));
+  }
+  const tracker = el('div', 'round-track');
+  tracker.setAttribute('aria-label', `${round} of 3 rounds complete`);
+  for (let i = 0; i < 3; i++) tracker.append(el('span', i < round ? 'filled' : ''));
+  const nodes = [el('div', 'set-label', setName()), tracker, title, score];
+  if (lastFace) nodes.push(lastFace);
+  const reset = new Date(Date.parse(session.day) + 3 * 86400000);
+  const date = reset.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  screen(...nodes, actions, list, rank, el('p', 'soft', 'New set on ' + date));
+  if (board?.rank) Names.ask(rank);
+}
+
+async function share() {
+  const text = `Guess the Celebrity · ${regions[region]} · ${session.day}\n${total(session.results)}/1500\n${location.origin}/celebrity/`;
   try {
     if (navigator.share) await navigator.share({ text });
     else {
       await navigator.clipboard.writeText(text);
-      target.textContent = 'Score copied';
+      statusLine.textContent = 'Score copied.';
     }
   } catch (error) {
-    if (error.name !== 'AbortError') status.textContent = 'Sharing is unavailable in this browser.';
+    if (error.name !== 'AbortError') statusLine.textContent = 'Sharing is unavailable in this browser.';
   }
 }
 
-async function finish(focus = false) {
-  const total = rounds.reduce((sum, round) => sum + round.points, 0);
-  const title = heading('Today’s score');
-  const results = el('ul', 'results');
-  for (const { answer, points } of rounds) {
-    const row = el('li', '');
-    row.append(el('strong', '', answer), el('span', points ? 'earned' : '', `${points} points`));
-    results.append(row);
-  }
-  const rank = el('p', 'soft', 'Saving your score…');
-  rank.setAttribute('role', 'status');
-  panel.replaceChildren(title, el('p', 'score-total', `${total} / ${rounds.length * 100}`),
-    results, rank, button('Share score', event => share(total, event.currentTarget)),
-    el('p', 'soft', 'Three new faces tomorrow.'));
-  if (focus) title.focus({ preventScroll: true });
-  const board = await Club.score('celebrity', day, 'daily', {});
-  if (board?.rank) rank.textContent = `#${board.rank} of ${board.of} today`;
-  else if (board?.ok) rank.textContent = 'Score saved to today’s leaderboard.';
-  else {
-    rank.textContent = 'Your score could not reach the leaderboard.';
-    rank.after(button('Retry saving', event => {
-      event.currentTarget.remove();
-      finish(true);
-    }, 'secondary'));
-  }
-}
-
-async function start() {
-  if (!await ask('load')) return;
-  at = rounds.findIndex(round => round && !round.answer);
-  if (at === -1) finish();
-  else show();
-}
-
-start();
+choose();

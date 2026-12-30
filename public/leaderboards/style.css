@@ -70,3 +70,4 @@ aside .rank{padding:8px 12px;margin-bottom:6px;border-radius:12px}
   .board-top h2{font-size:24px}
   .podium{gap:7px}.podium li{padding-left:3px;padding-right:3px}.podium b{font-size:13px}.podium strong{font-size:17px}.podium li:first-child strong{font-size:21px}
 }
+@media(max-width:480px){.seg:has([data-level="bollywood"]){flex-wrap:wrap;border-radius:18px}.seg:has([data-level="bollywood"]) button{padding:7px 9px;font-size:13px}}

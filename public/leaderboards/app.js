@@ -19,15 +19,18 @@ function tiles() {
     const b = el('button', 'tile'), art = el('img'), first = data?.leaders?.[g];
     b.dataset.game = g; b.setAttribute('aria-pressed', g === game);
     art.src = `/art/${g}.svg`; art.alt = ''; art.width = 400; art.height = 300;
-    b.append(art, el('b', '', GAMES[g].name), el('small', '', first ? `🥇 ${first.me ? 'You' : first.nick}` : data ? 'No scores yet' : '\u00a0'));
+    const caption = first ? `🥇 ${first.me ? 'You' : first.nick}` : data ? 'No scores yet' : '\u00a0';
+    b.append(art, el('b', '', GAMES[g].name), el('small', '', g === 'celebrity' ? '4 regional boards' : caption));
     if (played.includes(g)) { const tick = el('i', '', '✓'); tick.title = 'Played today'; b.append(tick); }
     return b;
   }));
 }
 function pick(g) {
   game = g; level = middle(g);
+  const region = new URLSearchParams(location.search).get('region');
+  if (g === 'celebrity' && Object.hasOwn(GAMES[g].levels, region)) level = region;
   $('boardName').textContent = GAMES[g].name;
-  $('boardNote').textContent = `Today’s best · ${GAMES[g].note}`;
+  $('boardNote').textContent = g === 'celebrity' ? 'Three-day leaderboard · Completed rounds' : `Today’s best · ${GAMES[g].note}`;
   $('boardPlay').href = GAMES[g].path;
   const levels = Object.entries(GAMES[g].levels);
   $('levels').hidden = levels.length < 2;
@@ -47,7 +50,8 @@ function board() {
     $('podium').append(li);
   });
   list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), area ? '' : CONTINENTS[r.continent], points(game, r.score), r.me));
-  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of} in the world today.` : on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far today. You are not on this board yet.` : 'Nobody has played yet today. Be the first.';
+  const when = game === 'celebrity' ? 'this set' : 'today';
+  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of} in the world ${when}.` : on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}. You are not on this board yet.` : `Nobody has played yet ${when}. Be the first.`;
 }
 function race() {
   const list = data?.race || [], most = Math.max(1, ...list.map(r => r.n));
@@ -118,7 +122,12 @@ $('which').onclick = e => {
   $('podium').replaceChildren(); $('mine').textContent = ''; message($('scores'), 'Loading…');
   refresh();
 };
-$('levels').onclick = e => { if (e.target.dataset.level) { level = e.target.dataset.level; board(); } };
+$('levels').onclick = e => {
+  if (!e.target.dataset.level) return;
+  level = e.target.dataset.level;
+  if (game === 'celebrity') history.replaceState(null, '', '?game=celebrity&region=' + level);
+  board();
+};
 $('area').onchange = () => { area = $('area').value; board(); };
 $('more').onclick = () => { all = !all; players(); };
 $('nick').onsubmit = async e => {

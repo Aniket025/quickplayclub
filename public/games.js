@@ -15,7 +15,7 @@
     },
     celebrity: {
       name: 'Guess the Celebrity', path: '/celebrity/', plays: 0,
-      levels: { daily: 'Today' }, note: '3 portraits', points: true
+      levels: { bollywood: 'Bollywood', india: 'India', world: 'World', japan: 'Japan' }, note: '3 rounds of 5', points: true
     },
     safe: {
       name: 'Crack the Safe', path: '/safe/', plays: 0,

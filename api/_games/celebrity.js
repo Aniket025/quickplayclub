@@ -1,66 +1,38 @@
-const BANK = require('./celebrity-portraits.json');
-const EPOCH = Date.UTC(2026, 11, 30);
-const DAY = 86400000;
-const VALUES = [100, 75, 50];
-const REVEAL_PENALTY = 15;
-const modulo = (n, length) => (n % length + length) % length;
+const bank = require('./celebrity-portraits.json');
+const rules = require('../../public/celebrity/rules');
+const { createHash } = require('node:crypto');
+const duration = 3 * 86400000;
+const epoch = Date.UTC(2026, 11, 30);
 
-function daily(day) {
-  const n = Math.floor((Date.parse(day) - EPOCH) / DAY);
-  return Object.entries(BANK).map(([category, people], i) => {
-    // Each category completes its own rotation before a portrait repeats.
-    const person = people[modulo(n + i, people.length)];
-    return { ...person, category };
+function period(now = Date.now()) {
+  const start = epoch + Math.floor((now - epoch) / duration) * duration;
+  return new Date(start).toISOString().slice(0, 10);
+}
+
+function set(day, region, practice = 0) {
+  const people = bank[region];
+  const cycle = Math.floor((Date.parse(day) - epoch) / duration);
+  const offset = ((cycle * 15 % people.length) + people.length) % people.length;
+  const ordered = people.slice(offset).concat(people.slice(0, offset));
+  const pool = practice ? ordered.slice(15) : ordered;
+  return Array.from({ length: 15 }, (_, i) => {
+    const person = pool[(practice + i) % pool.length];
+    const pattern = createHash('sha256').update(person.portrait).digest()[0] % 6;
+    return { ...person, pattern };
   });
 }
 
-function normalize(name) {
-  return name.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+function score(day, region, state) {
+  const faces = state?.faces;
+  if (!Object.hasOwn(bank, region) || !Array.isArray(faces) || faces.length > 15) return null;
+  for (const [index, face] of faces.entries()) {
+    if (typeof face?.correct !== 'boolean' || ![0, 1, 2].includes(face.hints) ||
+        ![0, 1, 2].includes(face.misses) || (face.correct && face.misses === 2) ||
+        (index < faces.length - 1 && !rules.done(face))) return null;
+  }
+  const count = Math.floor(faces.filter(rules.done).length / 5) * 5;
+  if (!count) return null;
+  return faces.slice(0, count).reduce((total, face) => total + rules.points(face), 0);
 }
 
-function finished(round) {
-  return round?.correct || round?.attempts === VALUES.length;
-}
-
-function advance(questions, state, { action, index, stage, pick }) {
-  const { rounds } = state;
-  if (!Number.isInteger(index) || index < 0 || index >= questions.length ||
-      (index > 0 && !finished(rounds[index - 1]))) return null;
-  const round = rounds[index] || { attempts: 0 };
-  if (finished(round) || stage < round.attempts) return state;
-  if (stage !== round.attempts || !['answer', 'skip'].includes(action)) return null;
-  if (action === 'answer' && (typeof pick !== 'string' || pick.length > 80 || !/[a-z]/.test(normalize(pick)))) return null;
-  const { answer, aliases = [] } = questions[index];
-  const correct = action === 'answer' && [answer, ...aliases].some(name => normalize(name) === normalize(pick));
-  const reveals = (round.reveals ?? 0) + Number(action === 'skip' && stage < VALUES.length - 1);
-  return { rounds: [...rounds.slice(0, index), { attempts: stage + 1, correct, reveals }] };
-}
-
-function points(round) {
-  if (!round.correct) return 0;
-  return VALUES[round.attempts - 1] - (round.reveals ?? 0) * REVEAL_PENALTY;
-}
-
-function view(questions, { rounds }) {
-  const complete = rounds.length === questions.length && rounds.every(finished);
-  return { rounds: questions.map(({ category, portrait, face, answer }, index) => {
-    if (index > 0 && !finished(rounds[index - 1])) return null;
-    const round = rounds[index];
-    const stage = finished(round) ? round.attempts - 1 : round?.attempts || 0;
-    const visible = { category, portrait, face, stage };
-    if (finished(round)) Object.assign(visible, { answer, correct: round.correct });
-    if (complete) visible.points = points(round);
-    return visible;
-  }) };
-}
-
-function score(day, level, state) {
-  const rounds = state?.rounds;
-  if (level !== 'daily' || !Array.isArray(rounds) || rounds.length !== daily(day).length ||
-      !rounds.every(r => typeof r?.correct === 'boolean' && Number.isInteger(r.attempts) &&
-        r.attempts >= 1 && r.attempts <= VALUES.length && finished(r) &&
-        Number.isInteger(r.reveals ?? 0) && (r.reveals ?? 0) >= 0 && (r.reveals ?? 0) < r.attempts)) return null;
-  return rounds.reduce((total, round) => total + points(round), 0);
-}
-
-module.exports = { incomplete: 'Guess all three celebrities to get on the board.', daily, advance, view, score };
+module.exports = { period, set, score, ...rules, incomplete: 'Finish five faces to join the board.' };

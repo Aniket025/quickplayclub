@@ -1,39 +1,23 @@
-const { handler, allow, body, text, hash } = require('./_db');
+const { handler, allow, body, text } = require('./_db');
+const { area, boardKey, randomName, player, top, nickname } = require('./_boards');
 require('../public/games.js');
 const SCORERS = require('./_games');
 const { GAMES, IDEAS, CONTINENTS } = globalThis;
-const area = v => Object.hasOwn(CONTINENTS, String(v)) ? String(v) : '';
 // Games whose answers stay on the server: the score comes from the saved round.
-const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs', cup: 'cup_runs', liar: 'liar_runs', safe: 'safe_runs', celebrity: 'celebrity_runs' };
+const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs', cup: 'cup_runs', liar: 'liar_runs', safe: 'safe_runs' };
 const known = game => Object.hasOwn(GAMES, game);
 // A game's play count starts at its `plays` number; every game played is added on top.
 const plays = async (q, game) => GAMES[game].plays + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;
-// Human Photocopier scores are stored under the level alone; other games add their own name, so they never clash.
-const boardKey = (game, level) => game === 'photocopier' ? level : `${game}:${level}`;
 const id = v => /^[a-z0-9-]{16,40}$/.test(v) ? v : '';
-const nickname = v => text(v, 40).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
 const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, '')));
 
-// Everyone starts with a random name; it can be changed.
-const randomName = me => 'Player ' + hash(me).slice(0, 4).toUpperCase();
-async function player(q, me, nick, continent) {
-  const [row] = await q(`insert into $S.players as p (id, nick, continent) values ($1, $2, $3) on conflict (id) do update set updated = now(), continent = coalesce(nullif(excluded.continent, ''), p.continent) returning nick`, [me, nickname(nick) || randomName(me), area(continent)]);
-  return row.nick;
-}
 // Today, allowing for the player's time zone.
 const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Math.abs(Date.parse(v) - Date.parse(new Date().toISOString().slice(0, 10))) <= 86400000;
-async function top(q, game, day, level, me) {
-  const rows = await q(`select s.visitor = $3 as me, p.nick, p.continent, s.score from $S.scores s join $S.players p on p.id = s.visitor
-    where s.day = $1 and s.level = $2 and not p.hidden order by s.score desc, s.at limit 200`, [day, boardKey(game, level), me]);
-  const at = rows.findIndex(r => r.me);
-  const regions = Object.fromEntries(Object.keys(CONTINENTS).map(c => [c, rows.filter(r => r.continent === c).slice(0, 20)]));
-  return { top: rows.slice(0, 20), regions, rank: at < 0 ? 0 : at + 1, of: rows.length };
-}
-
 // Who is first in every game today, on the level each board opens with.
 async function leaders(q, day, me) {
   const rows = await q(`select distinct on (s.level) s.level, s.visitor = $2 as me, p.nick, s.score from $S.scores s join $S.players p on p.id = s.visitor
-    where s.day = $1 and not p.hidden order by s.level, s.score desc, s.at`, [day, me]);
+    where s.day = case when s.level like 'celebrity:%' then $3 else $1 end
+    and not p.hidden order by s.level, s.score desc, s.at`, [day, me, SCORERS.celebrity.period()]);
   const first = Object.fromEntries(rows.map(({ level, ...r }) => [level, r]));
   return Object.fromEntries(Object.keys(GAMES).map(g => {
     const levels = Object.keys(GAMES[g].levels);
@@ -56,7 +40,7 @@ module.exports = handler(async (req, res, q) => {
       q(`select p.continent, count(*)::int as n from $S.plays x join $S.players p on p.id = x.visitor where p.continent <> '' and not p.hidden and x.at > now() - interval '7 days' group by p.continent order by n desc`),
     ]);
     const scores = {};
-    if (isDay(day)) for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, day, level, me);
+    if (isDay(day)) for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, game === 'celebrity' ? SCORERS.celebrity.period() : day, level, me);
     const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me) : undefined;
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
@@ -104,7 +88,7 @@ module.exports = handler(async (req, res, q) => {
   if (b.action === 'score') {
     const me = id(b.me), day = String(b.day), level = String(b.level);
     const game = String(b.game || 'photocopier'); // pages opened before games had names send none
-    if (!me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
+    if (game === 'celebrity' || !me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
     if (!await allow(q, req, 'score', 30)) return busy();
     let submission = b;
     if (RUNS[game]) {

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Guess the Celebrity · Quick Play Club</title>
-<meta name="description" content="Can you name three famous faces? Play a free daily photo quiz with stars from music, sports, and film and TV.">
+<meta name="description" content="Guess 15 celebrities in three rounds of five. Choose Bollywood, India, Japan or World. New sets every three days.">
 <link rel="canonical" href="https://quickplayclub.com/celebrity/">
 <meta property="og:site_name" content="Quick Play Club">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://quickplayclub.com/celebrity/">
 <meta property="og:title" content="Guess the Celebrity · Quick Play Club">
-<meta property="og:description" content="Three famous faces every day. Type the name as more of the face appears.">
+<meta property="og:description" content="Two guesses per face. Pick a region and play three rounds of five.">
 <meta property="og:image" content="https://quickplayclub.com/art/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,6 +20,7 @@
 <link rel="apple-touch-icon" href="/art/logo-180.png">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/quickgame.css">
+<link rel="stylesheet" href="/name.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -30,16 +31,18 @@
 </div></nav>
 <main class="wrap">
   <h1>Guess the Celebrity</h1>
-  <p class="soft">Start with the forehead. Each miss reveals more.</p>
-  <section class="panel" id="panel" aria-label="Today’s quiz" aria-busy="true">
-    <p class="soft">Loading today’s portraits…</p>
+  <div class="nametag" data-me></div>
+  <section class="panel" id="panel" aria-label="Celebrity quiz" aria-busy="true">
+    <p class="soft">Loading sets…</p>
     <noscript><p>Enable JavaScript to play the daily quiz.</p></noscript>
   </section>
   <p class="soft" id="status" role="status"></p>
-  <p class="game-links"><a class="board-link" href="/leaderboards/?game=celebrity">Today’s leaderboard →</a></p>
+  <p class="game-links"><a class="board-link" href="/leaderboards/?game=celebrity">Three-day leaderboard →</a></p>
 </main>
 <script src="/games.js"></script>
 <script src="/club.js"></script>
+<script src="/name.js"></script>
+<script src="rules.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
