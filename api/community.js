@@ -1,5 +1,5 @@
 const { handler, allow, body, text } = require('./_db');
-const { area, boardKey, randomName, player, top, nickname } = require('./_boards');
+const { area, boardKey, randomName, player, saveScore, top, nickname } = require('./_boards');
 require('../public/games.js');
 const SCORERS = require('./_games');
 const { GAMES, IDEAS, CONTINENTS } = globalThis;
@@ -103,7 +103,7 @@ module.exports = handler(async (req, res, q) => {
     const me = id(b.me), day = String(b.day), level = String(b.level);
     const game = String(b.game || 'photocopier'); // pages opened before games had names send none
     if (game === 'celebrity' || !me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
-    if (!await allow(q, req, 'score', 240)) return busy();
+    if (!await allow(q, req, 'score', 900)) return busy();
     let submission = b;
     if (RUNS[game]) {
       const [run] = await q(`select state from $S.${RUNS[game]} where day = $1 and visitor = $2`, [day, me]);
@@ -113,9 +113,10 @@ module.exports = handler(async (req, res, q) => {
     const result = SCORERS[game].score(day, level, submission);
     if (result === null) return bad(SCORERS[game].incomplete);
     await player(q, me, b.nick, b.continent);
-    await q(`insert into $S.scores (day, level, visitor, score) values ($1, $2, $3, $4) on conflict do nothing`, [day, boardKey(game, level), me, result]);
-    const { rank, of } = await top(q, game, day, level, me);
-    return res.status(200).json({ ok: true, rank, of });
+    await saveScore(q, day, boardKey(game, level), me, result);
+    const [[{ score: best }], { rank, of }] = await Promise.all([
+      q(`select score from $S.scores where day = $1 and level = $2 and visitor = $3`, [day, boardKey(game, level), me]), top(q, game, day, level, me)]);
+    return res.status(200).json({ ok: true, rank, of, best });
   }
   if (b.action === 'request') {
     const title = text(b.title, 40), how = text(b.how, 300), who = text(b.who, 30), contact = text(b.contact, 80);

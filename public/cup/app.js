@@ -41,7 +41,7 @@ function show() {
     if (sent) return;
     sent = true; clearInterval(timer);
     options.forEach(b => { b.disabled = true; });
-    if (at === 0) Club.played('cup', day);
+    if (at === 0) Club.played('cup', Club.round(day, game.round));
     if (!await ask('answer', { index: at, pick })) return;
     show();
     if (at + 1 === game.total) Club.score('cup', day, 'daily', {}); // now, in case they leave before Final score
@@ -105,19 +105,20 @@ async function finish() {
   await ask('load'); // the table now includes this score
   if (!game) return;
   const country = game.country ? nameOf(game.country) : '';
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} players this week` : 'Your score could not reach the board.';
+  rank.textContent = Club.place(board);
   const share = button(country ? `Call in ${country}` : 'Challenge a friend', async () => {
     const marks = game.rounds.map(r => r.points ? '🟩' : '🟥').join('');
     const text = `Country Cup ${day}\n${marks} ${score} points${country ? ` for ${flagOf(game.country)} ${country}` : ''}\nPlay for your country: ${location.origin}/cup/`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); share.textContent = 'Copied'; } } catch {}
-  });
-  const parts = [el('div', 'big', score), el('p', 'soft', `${right} of ${game.total} right${country ? ` for ${country}` : ''}`), rank, share];
+  }, 'btn ghost');
+  const parts = [el('div', 'big', score), el('p', 'soft', `${right} of ${game.total} right${country ? ` for ${country}` : ''}`), rank, button('Play again', again), share];
   if (game.table.length) parts.push(el('h2', '', 'Countries today'), standings());
-  parts.push(el('p', 'soft', `A country joins the table after ${game.needed} players. Five new rounds tomorrow.`));
+  parts.push(el('p', 'soft', `A country joins the table after ${game.needed} players. Your best score each day counts.`));
   $('panel').replaceChildren(...parts);
   if (board?.rank) Names.ask(rank);
 }
 
+async function again() { if (await ask('again', { round: game.round })) next(0); }
 async function start() {
   if (!await ask('load')) return;
   const played = game.rounds.filter(r => r && 'answer' in r).length;

@@ -9,7 +9,7 @@ const palette = $('palette');
 
 function save() {
   const { draft, reveal, rounds } = state;
-  try { localStorage.setItem(key, JSON.stringify({ day, draft, reveal, index: rounds.length })); } catch {}
+  try { localStorage.setItem(key, JSON.stringify({ day, round: state.round, draft, reveal, index: rounds.length })); } catch {}
 }
 
 async function load() {
@@ -21,7 +21,7 @@ async function load() {
   logos = run.logos;
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.day === day && saved.index === state.rounds.length) {
+    if (saved?.day === day && (saved.round || 0) === state.round && saved.index === state.rounds.length) {
       state.draft = saved.draft;
       state.reveal = saved.reveal;
     }
@@ -88,6 +88,7 @@ function screen(title, hint, label, next) {
   $('status').textContent = '';
   $('clue').hidden = true;
   $('clueColors').textContent = '';
+  $('share').hidden = true;
   palette.replaceChildren();
   canvas.replaceChildren();
   action.disabled = false;
@@ -146,7 +147,7 @@ function play() {
   canvas.append(artwork(logo, picks, (path, i) => {
     if (today() !== day) return location.reload();
     if ($('clue').disabled) return;
-    if (!picks.some(Boolean) && !index) Club.played('recall', day);
+    if (!picks.some(Boolean) && !index) Club.played('recall', Club.round(day, state.round));
     picks[i] = selected;
     state.draft = picks;
     save();
@@ -202,34 +203,47 @@ function submit() {
   if (!pending && !state.rank) {
     pending = Club.score('recall', day, 'daily', {}).then(board => {
       if (board?.rank && day === today()) {
-        state.rank = `#${board.rank} of ${board.of} this week`;
+        state.rank = Club.place(board, '%');
       }
     });
   }
   return pending;
 }
 
+async function again() {
+  action.disabled = true;
+  await submit(); // this round first
+  const run = await Club.recall(day, 'again', { round: state.round });
+  if (!run) { action.disabled = false; $('status').textContent = 'Couldn’t connect. Please try again.'; return; }
+  state = run; logos = run.logos; pending = null;
+  canvas.className = '';
+  save(); play();
+}
+
 async function results() {
   const percent = state.percent;
   const detail = state.hints
     ? `${state.hints} ${state.hints === 1 ? 'hint' : 'hints'} used · −${state.hints * Recall.hintCost} points`
-    : 'Three new logos tomorrow.';
-  $('progress').textContent = 'Today’s score';
-  screen(percent + '%', detail, 'Challenge a friend', async () => {
+    : 'Three new logos every time. Your best score each day counts.';
+  $('progress').textContent = 'Your score';
+  screen(percent + '%', detail, 'Play again', again);
+  $('share').hidden = false;
+  $('share').textContent = 'Challenge a friend';
+  $('share').onclick = async () => {
     const text = `Logo Recall · ${day} · ${percent}%\nCan you beat my score?`;
     const url = location.origin + '/recall/';
     try {
       if (navigator.share) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(text + '\n' + url);
-      action.textContent = 'Link copied!';
+      $('share').textContent = 'Link copied!';
     } catch (error) {
       if (error.name !== 'AbortError') $('status').textContent = text + ' ' + url;
     }
-  });
+  };
   canvas.className = 'summary';
   logos.forEach((_, i) => comparison(i));
   await submit();
-  if (state.rank) { $('status').textContent = state.rank; Names.ask($('status')); }
+  if (state.rank && action.textContent === 'Play again') { $('status').textContent = state.rank; Names.ask($('status')); }
 }
 
 Club.visit('recall');

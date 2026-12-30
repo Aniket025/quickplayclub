@@ -1,8 +1,8 @@
-// Three safes a day. The server keeps the code and the clock.
+// Three safes a round. The server keeps the code and the clock.
 const $ = id => document.getElementById(id);
 const day = new Date().toLocaleDateString('en-CA');
 const box = $('game');
-let safes, at, slots, spot, out, erasing, opened, busy;
+let safes, round = 0, at, slots, spot, out, erasing, opened, busy;
 
 function el(tag, cls, ...inside) { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside.filter(x => x != null)); return e; }
 function button(label, run, cls = 'btn') { const b = el('button', cls, label); b.onclick = run; return b; }
@@ -19,7 +19,7 @@ function why(s, digits) {
 
 async function ask(action, data) {
   const reply = await Club.safe(day, action, data);
-  if (reply?.safes) { safes = reply.safes; return true; }
+  if (reply?.safes) { safes = reply.safes; round = reply.round; return true; }
   return false;
 }
 function trouble(retry) {
@@ -122,7 +122,7 @@ async function open(i) {
   busy = true;
   if (!await ask('open', { index: i })) return trouble(() => open(i));
   busy = false; at = i;
-  if (i === 0) Club.played('safe', day);
+  if (i === 0) Club.played('safe', Club.round(day, round));
   resume();
 }
 function resume() {
@@ -140,18 +140,26 @@ function intro() {
 async function result() {
   const total = safes.reduce((n, s) => n + s.points, 0), marks = safes.map(mark), got = marks.filter(m => m !== 'miss').length;
   const says = { first: 'First try', second: 'Second try', miss: 'Locked out' }, square = { first: '🟩', second: '🟨', miss: '🟥' };
-  const title = marks.every(m => m === 'first') ? 'Master safecracker' : ['Locked out today', 'One safe open', 'Two safes open', 'All three open'][got];
+  const title = marks.every(m => m === 'first') ? 'Master safecracker' : ['Locked out this time', 'One safe open', 'Two safes open', 'All three open'][got];
   const rank = el('p', 'rank-line', '\u00a0');
   box.replaceChildren(el('h2', 'lead-in', title), el('div', 'big', String(total)), el('p', 'soft', 'of 900 points'),
     el('ul', 'rows', ...safes.map((s, i) => el('li', '', `${square[marks[i]]} Safe ${i + 1} · ${s.size} digits`, el('b', '', `${says[marks[i]]} · ${s.points}`)))), rank,
-    el('div', 'foot', button('Challenge a friend', async e => {
+    el('div', 'foot', button('Play again', again), button('Challenge a friend', async e => {
       const text = `Crack the Safe 🔐 ${day}\n${marks.map(m => square[m]).join('')} ${total} points\nCan you open all three? ${location.origin}/safe/`;
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } } catch {}
-    }), Object.assign(el('a', 'btn ghost', 'Play another game'), { href: '/#games' })), el('p', 'soft', 'Three new safes tomorrow.'));
+    }, 'btn ghost')), el('p', 'soft', 'Three new safes every time. Your best round each day counts.'));
   scrollTo({ top: 0 });
   const board = await Club.score('safe', day, 'daily', {});
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} this week` : 'Your score could not reach the board.';
+  rank.textContent = Club.place(board);
   if (board?.rank) Names.ask(rank);
+}
+async function again() {
+  if (busy) return;
+  busy = true;
+  const ok = await ask('again', { round });
+  busy = false;
+  if (!ok) return trouble(start);
+  open(0);
 }
 async function start() {
   if (!await ask('load')) return trouble(start);

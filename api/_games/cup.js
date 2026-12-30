@@ -103,6 +103,8 @@ function population(salt) {
   return set;
 }
 
+require('../../public/rounds.js');
+const { key } = globalThis.Rounds;
 // Five rounds a day, one of each kind.
 function daily(day) {
   const n = Math.round(Date.parse(day) / 86400000), salt = `${day}:`;
@@ -139,7 +141,7 @@ const points = (q, a) => a.pick === q.answer ? 100 + Math.round(50 * Math.max(0,
 function view(day, state) {
   return {
     total: ROUNDS,
-    rounds: daily(day).map((q, i) => {
+    rounds: daily(key(day, state.round)).map((q, i) => {
       const seen = { kind: q.kind, title: q.title, image: q.image, options: q.options };
       const a = state.picks[i];
       if (a) return { ...seen, picked: a.pick, answer: q.answer, fact: q.fact, points: points(q, a) };
@@ -147,9 +149,9 @@ function view(day, state) {
     })
   };
 }
-function score(day, level, { picks }) {
+function score(day, level, { picks, round }) {
   if (!Array.isArray(picks) || picks.length !== ROUNDS) return null;
-  const questions = daily(day);
+  const questions = daily(key(day, round));
   return picks.reduce((sum, a, i) => sum + points(questions[i], a), 0);
 }
 

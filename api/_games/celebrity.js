@@ -18,9 +18,13 @@ function rotate(people, offset) {
 // Places for regional faces, spread across the three rounds. Places 0, 5, 7 and 10 stay with well-known world faces.
 const REGIONAL = [1, 6, 11, 3, 8, 13, 2, 9, 12, 4, 14];
 
-function set(day, category, audience = '') {
+// Playing again uses the faces of later sets: the one after next, then the next, so one more go never gives away
+// the next set and three rounds in a row share nobody.
+const ahead = n => 3 * Math.floor(n / 3) + [0, 2, 1][n % 3];
+
+function set(day, category, audience = '', round = 0) {
   const people = bank[category];
-  const cycle = Math.floor((Date.parse(day) - epoch) / duration);
+  const cycle = Math.floor((Date.parse(day) - epoch) / duration) + ahead(round);
   // The set that began on 30 December was already being played when this changed, so it keeps its faces and order.
   const opening = cycle < 1;
   const regional = audience ? people.filter(person => person.markets.includes(audience)) : [];

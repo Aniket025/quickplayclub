@@ -54,6 +54,10 @@
     setContinent: code => { keep({ ...who(), continent: code }); return post({ action: 'player' }); },
     trivia: (day, action, data) => post({ ...data, day, action }, '/api/trivia/'),
     celebrity: (day, action, data) => post({ ...data, day, action }, '/api/celebrity/'),
+    // The name of one round for the play count; round 0 is the day itself.
+    round: (day, n) => n ? `${day}:${n}` : day,
+    // The line under a result. The best round of the day is on the board, so that is what it shows.
+    place: (board, unit = '') => board?.rank ? `Your best today: ${(Math.round(board.best * 10) / 10).toLocaleString('en-GB')}${unit} · #${board.rank} of ${board.of} this week` : 'Your score could not reach the board.',
     cup: (day, action, data) => post({ ...data, day, action }, '/api/cup/'),
     liar: (day, action, data) => post({ ...data, day, action }, '/api/liar/'),
     safe: (day, action, data) => post({ ...data, day, action }, '/api/safe/'),
@@ -73,7 +77,7 @@
     visit: game => count('visit', game),
     // Call when a game starts. `play` identifies this one game, so a reload is not counted twice.
     played: (game, play) => { mark(game); return count('play', game, play); },
-    // Today's result. The server scores `data` itself with api/_games/<game>.js. Returns { rank, of }.
+    // Today's result. The server scores `data` itself with api/_games/<game>.js. `data.round` says which round of the day it was. Returns { rank, of, best }.
     score: (game, day, level, data) => who().me ? post({ ...data, action: 'score', game, day, level }) : Promise.resolve(null),
     board: (game, day) => fetch(`/api/community/?me=${who().me}&game=${game}&day=${day}`).then(r => r.ok ? r.json() : null)
       .then(d => d?.scores ? d : null).catch(() => null) // { scores: by level, players: most games }

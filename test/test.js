@@ -45,12 +45,13 @@ for (const level of ['easy', 'medium', 'hard']) {
   console.log(level, 'different shapes', new Set(all.map(s => JSON.stringify(s))).size, '| avg score: whole', avg(full), 'shaky', avg(shaky), 'two-thirds', avg(part), 'circle', avg(round), '| whole marked complete', fullComplete, '/30, part flagged', partFlagged, '/30');
 }
 
+require('../public/rounds.js');
 // Third Umpire: ten balls a day, the same for everyone, scored from the calls.
 require('../public/umpire/rules.js');
 for (const day of ['2026-12-29', '2027-01-02', '2027-03-15']) {
   const balls = Umpire.set(day);
   assert.deepStrictEqual(balls, Umpire.set(day), 'same day, same balls');
-  assert.notDeepStrictEqual(balls, Umpire.set(day, 1), 'practice differs');
+  assert.notDeepStrictEqual(balls, Umpire.set(Rounds.key(day, 1)), 'playing again gives new balls');
   assert.strictEqual(balls.length, 10);
   assert.strictEqual(balls.filter(b => Umpire.KINDS[b.kind].type === 'next').length, 5, 'half are predictions');
   assert(balls.every(b => b.answer >= 0 && b.answer < Umpire.KINDS[b.kind].options.length && b.margin >= 3));
@@ -290,7 +291,7 @@ assert.strictEqual(over.score('2026-12-29', 'daily', { shots: best.slice(1) }), 
 assert.strictEqual(over.score('2026-12-29', 'daily', { shots: [...best, null] }), null);
 assert.strictEqual(over.score('2026-12-29', 'daily', { score: 9999 }), null);
 for (const bad of [{ side: 1, t: 0 }, { a: 1.5, t: 0, loft: 0 }, { a: 0, t: 0, loft: 2 }, { a: 200, t: 0, loft: 0 }, { a: 0, t: 'x', loft: 0 }]) assert.strictEqual(over.score('2026-12-29', 'daily', { shots: [bad, bad, bad, bad, bad, bad] }), null);
-for (let n = 0; n < 200; n++) { const goal = target(`day ${n}`); assert(goal >= 13 && goal <= 19); assert(play(`day ${n}`, winning(`day ${n}`)).won, 'every day can be won'); }
+for (let n = 0; n < 200; n++) { const goal = target(`day ${n}`); assert(goal >= 10 && goal <= 15); assert(play(`day ${n}`, winning(`day ${n}`)).won, 'every day can be won'); }
 console.log('over ok');
 
 // Country Cup: answers stay hidden, the server times them, and every day's five rounds are sound.
@@ -423,7 +424,33 @@ for (const day of ['2026-12-28', '2026-12-30', '2027-01-03']) assert.deepStrictE
 assert.deepStrictEqual(week('2027-01-04'), ['2027-01-04', '2027-01-10'], 'a new board on Monday');
 assert.strictEqual(setsFrom('2027-01-04'), '2027-01-02');
 console.log('week ok');
-// One round that counts, and nothing that looks like a score but is not: players took practice points for real ones.
+// Every round counts, and nothing that looks like a score but is not: players took practice points for real ones.
 for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']) {
   assert(!/practi[cs]e|not ranked|unranked/i.test(fs.readFileSync(path.join(__dirname, '../public', id, file), 'utf8')), `${id}/${file}: no practice rounds`);
+}
+// Playing again: a new puzzle each time, only after finishing, and a repeated request changes nothing.
+{
+  const { again } = require('../api/_play'), { key } = Rounds, day = '2026-12-30';
+  assert.strictEqual(key(day), day); assert.strictEqual(key(day, 0), day);
+  for (const bad of [-1, 1.5, '1', null, Rounds.MOST + 1]) assert.strictEqual(key(day, bad), null);
+  const empty = { picks: [] }, over1 = { picks: [1], round: 1 };
+  assert.deepStrictEqual(again({ picks: [1] }, 0, true, empty), { picks: [], round: 1 });
+  assert.deepStrictEqual(again(over1, 1, true, empty), { picks: [], round: 2 });
+  assert.strictEqual(again(over1, 0, true, empty), over1, 'a double tap starts one round, not two');
+  assert.strictEqual(again(over1, 1, false, empty), null, 'finish this one first');
+  const rounds = n => Array.from({ length: n }, (_, i) => key(day, i));
+  const asked = rounds(8).flatMap(d => scorers.trivia.daily(d).map(q => q.question));
+  assert.strictEqual(new Set(asked).size, 40, 'every football question comes up before any repeats');
+  for (const make of [d => Umpire.set(d), d => scorers.liar.daily(d), d => scorers.safe.daily(d), d => scorers.recall.daily(d), d => scorers.cup.daily(d), d => Game.set(d, 'easy')]) {
+    assert.strictEqual(new Set(rounds(4).map(d => JSON.stringify(make(d)))).size, 4, 'four rounds, four puzzles');
+  }
+  const kicks = Array(5).fill({ x: .9, y: .5, power: .75 }), points = n => scorers.shootout.score(day, 'daily', { kicks, round: n });
+  assert.strictEqual(points(undefined), points(0)); assert.strictEqual(points(-1), null);
+  assert(new Set([0, 1, 2, 3, 4, 5].map(points)).size > 1, 'the keeper changes');
+  for (const category of Object.keys(GAMES.celebrity.levels)) for (const audience of ['', ...Object.keys(CONTINENTS)]) {
+    const names = (d, n) => scorers.celebrity.set(d, category, audience, n).map(p => p.answer);
+    assert.strictEqual(new Set([0, 1, 2].flatMap(n => names('2027-01-02', n))).size, 45, `${category} ${audience}: three rounds share nobody`);
+    assert(!names('2027-01-02', 1).some(name => names('2027-01-05', 0).includes(name)), 'one more go does not give away the next set');
+  }
+  console.log('again ok');
 }

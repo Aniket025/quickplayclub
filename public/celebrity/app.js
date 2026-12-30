@@ -140,7 +140,7 @@ async function attempt(action, pick) {
   const reply = await request(action, data);
   if (!reply) return;
   session = reply;
-  if (!index && !person.stage) Club.played('celebrity', session.day + ':' + category + ':' + (audience || 'global'));
+  if (!index && !person.stage) Club.played('celebrity', session.day + ':' + category + ':' + (audience || 'global') + (session.round ? ':' + session.round : ''));
   if (session.results.length > index) {
     if (session.results.length !== index + 1) return start(category);
     const result = session.results[index];
@@ -206,10 +206,10 @@ function summary(lastFace) {
     entry.append(el('strong', '', last ? `Round ${index + 1}` : row.answer), el('span', value ? 'earned' : '', '+' + value));
     list.append(entry);
   }
-  const rank = el('p', 'soft', `${total(results)} total · ${board?.rank ? '#' + board.rank + ' of ' + board.of + ' this week' : 'Score saved'}`);
+  const rank = el('p', 'soft', `${total(results)} total · ${board?.rank ? Club.place(board) : 'Score saved'}`);
   const actions = el('div', 'actions');
   if (last) {
-    actions.append(button('Share score', share));
+    actions.append(button('Play again', again), button('Share score', share, 'secondary'));
     actions.append(button('Choose another category', choose, 'secondary'));
   } else {
     actions.append(button('Next round', show), button('Come back later', choose, 'secondary'));
@@ -225,6 +225,13 @@ function summary(lastFace) {
   const date = reset.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   screen(...nodes, actions, list, rank, el('p', 'soft', 'New set on ' + date));
   if (board?.rank) Names.ask(rank);
+}
+
+async function again() {
+  const reply = await request('again', { round: session.round });
+  if (!reply) return;
+  session = reply;
+  show();
 }
 
 async function share() {

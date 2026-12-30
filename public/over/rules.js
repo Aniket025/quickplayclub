@@ -31,7 +31,7 @@
   const place = ([a, d]) => ({ x: d * sin(a), z: d * cos(a) });
   const crew = field => [{ x: .1, z: -9, role: 'keeper' }, { x: 1, z: 16.5, role: 'bowler' }, ...FIELDS[field].men.map(place)];
 
-  const target = day => 13 + hash(`${day}:chase`) % 7; // 13 to 19
+  const target = day => 10 + hash(`${day}:chase`) % 6; // 10 to 15
   function delivery(day, n) {
     const h = hash(`${day}:delivery:${n}`), g = hash(`${n}:field:${day}`);
     return {
@@ -54,10 +54,10 @@
     yorker: { straight: .74, drive: .64, square: .5, fine: .55 },
     slow: { straight: .95, drive: .97, square: .93, fine: .85 }
   };
-  const PERFECT = 35, GOOD = 75, OKAY = 115, EDGE = 160;
+  const PERFECT = 45, GOOD = 90, OKAY = 135, EDGE = 180;
 
   // Follows the ball in steps of 1/50 s until it is caught, fielded or over the rope.
-  const STEP = .02, REACT = .42, PACE = 5.6;
+  const STEP = .02, REACT = .42, PACE = 5.2;
   function travel(speed, angle, rise, height, field) {
     const men = crew(field), out = speed * cos(rise);
     let x = 0, y = height, z = .8, vx = out * sin(angle), vz = out * cos(angle), vy = speed * sin(rise), bounced = false;
@@ -122,7 +122,7 @@
     const name = (loft ? 'Lofted ' : '') + (loft ? NAMES[zone(shot.a)][side].toLowerCase() : NAMES[zone(shot.a)][side]);
     if (t > OKAY) {
       if (shot.t > 0) { // late: it takes the outside edge and flies behind
-        const thick = shot.t < 140;
+        const thick = shot.t < 160;
         return { ...travel(thick ? 23 : 19, thick ? 150 : 178, thick ? 12 : 9, .8, ball.field), timing: 'Too late', name: 'Edged', ball, hit: true, quality: .2 };
       }
       return { ...travel(loft ? 19 : 11, shot.a - 18, loft ? 58 : 3, .8, ball.field), timing: 'Too early', name: 'Mistimed', ball, hit: true, quality: .2 };

@@ -41,9 +41,9 @@
     };
   }
 
-  // One day's ten balls, five of each type; n > 0 gives practice sets. Margins tighten.
-  function set(day, n = 0) {
-    const rnd = random(`${day}:${n}`);
+  // One day's ten balls, five of each type. Margins tighten.
+  function set(day) {
+    const rnd = random(`${day}:0`);
     const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
     const of = type => Object.keys(KINDS).filter(k => KINDS[k].type === type);
     const next = of('next');

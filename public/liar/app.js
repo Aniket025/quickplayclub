@@ -1,8 +1,8 @@
-// Three cases a day. The server keeps the thief and the clock.
+// Three cases a round. The server keeps the thief and the clock.
 const $ = id => document.getElementById(id);
 const day = new Date().toLocaleDateString('en-CA');
 const box = $('game');
-let cases, at, out, picked, opened, busy;
+let cases, round = 0, at, out, picked, opened, busy;
 
 function el(tag, cls, ...inside) { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside.filter(x => x != null)); return e; }
 function button(label, run, cls = 'btn') { const b = el('button', cls, label); b.onclick = run; return b; }
@@ -22,7 +22,7 @@ function why(c, who) {
 
 async function ask(action, data) {
   const reply = await Club.liar(day, action, data);
-  if (reply?.cases) { cases = reply.cases; return true; }
+  if (reply?.cases) { cases = reply.cases; round = reply.round; return true; }
   return false;
 }
 function trouble(retry) {
@@ -107,7 +107,7 @@ async function open(i) {
   busy = true;
   if (!await ask('open', { index: i })) return trouble(() => open(i));
   busy = false; at = i; fresh();
-  if (i === 0) Club.played('liar', day);
+  if (i === 0) Club.played('liar', Club.round(day, round));
   resume();
 }
 function resume() {
@@ -126,18 +126,26 @@ function intro() {
 async function result() {
   const total = cases.reduce((n, c) => n + c.points, 0), marks = cases.map(mark), got = marks.filter(m => m !== 'miss').length;
   const words = { first: 'First guess', second: 'Second guess', miss: 'Got away' }, square = { first: '🟩', second: '🟨', miss: '🟥' };
-  const title = marks.every(m => m === 'first') ? 'Nothing gets past you' : ['They fooled you today', 'One thief caught', 'Two thieves caught', 'All three caught'][got];
+  const title = marks.every(m => m === 'first') ? 'Nothing gets past you' : ['They fooled you this time', 'One thief caught', 'Two thieves caught', 'All three caught'][got];
   const rank = el('p', 'rank-line', '\u00a0');
   box.replaceChildren(el('h2', 'lead-in', title), el('div', 'big', String(total)), el('p', 'soft', 'of 900 points'),
     el('ul', 'rows', ...cases.map((c, i) => el('li', '', `${square[marks[i]]} Case ${i + 1} · ${c.people.length} suspects`, el('b', '', `${words[marks[i]]} · ${c.points}`)))), rank,
-    el('div', 'foot', button('Challenge a friend', async e => {
+    el('div', 'foot', button('Play again', again), button('Challenge a friend', async e => {
       const text = `One Liar 🕵️ ${day}\n${marks.map(m => square[m]).join('')} ${total} points\nCan you catch the thief? ${location.origin}/liar/`;
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } } catch {}
-    }), Object.assign(el('a', 'btn ghost', 'Play another game'), { href: '/#games' })), el('p', 'soft', 'Three new cases tomorrow.'));
+    }, 'btn ghost')), el('p', 'soft', 'Three new cases every time. Your best round each day counts.'));
   scrollTo({ top: 0 });
   const board = await Club.score('liar', day, 'daily', {});
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} this week` : 'Your score could not reach the board.';
+  rank.textContent = Club.place(board);
   if (board?.rank) Names.ask(rank);
+}
+async function again() {
+  if (busy) return;
+  busy = true;
+  const ok = await ask('again', { round });
+  busy = false;
+  if (!ok) return trouble(start);
+  open(0);
 }
 async function start() {
   if (!await ask('load')) return trouble(start);

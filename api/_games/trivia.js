@@ -41,6 +41,8 @@ const BANK = [
   ['Who lost three men’s World Cup finals without winning one, up to 2022?', 'Netherlands', 'Hungary', 'Sweden', 'Croatia', '1974, 1978 and 2010.'],
   ['Which country hosted the 1958 World Cup?', 'Sweden', 'Switzerland', 'Chile', 'Brazil', 'A 17-year-old Pelé won it there.'],
 ];
+require('../../public/rounds.js');
+const { key } = globalThis.Rounds;
 const PER_DAY = 5;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
@@ -62,13 +64,13 @@ function advance(questions, state, { index, pick }) {
 // What the browser may see: answers only for questions already answered.
 function view(day, state) {
   return {
-    questions: daily(day).map(({ question, options, answer, fact }, i) =>
+    questions: daily(key(day, state.round)).map(({ question, options, answer, fact }, i) =>
       i < state.picks.length ? { question, options, picked: state.picks[i], answer, fact } : { question, options })
   };
 }
-function score(day, level, { picks }) {
+function score(day, level, { picks, round }) {
   if (!Array.isArray(picks) || picks.length !== PER_DAY) return null;
-  return daily(day).filter((q, i) => q.answer === picks[i]).length * 100;
+  return daily(key(day, round)).filter((q, i) => q.answer === picks[i]).length * 100;
 }
 
 module.exports = { incomplete: 'Answer all five questions to get on the board.', BANK, daily, advance, view, score };

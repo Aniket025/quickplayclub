@@ -12,7 +12,12 @@ async function player(q, me, nick, continent) {
   const [row] = await q(`insert into $S.players as p (id, nick, continent) values ($1, $2, $3) on conflict (id) do update set updated = now(), continent = coalesce(nullif(excluded.continent, ''), p.continent) returning nick`, [me, nickname(nick) || randomName(me), area(continent)]);
   return row.nick;
 }
-// The week that `day` is in: each player's scores added up, so every day played counts.
+// The best round of the day is the one that counts, so playing again can only help.
+async function saveScore(q, day, key, me, score) {
+  await q(`insert into $S.scores as board (day, level, visitor, score) values ($1, $2, $3, $4)
+    on conflict (day, level, visitor) do update set score = excluded.score, at = now() where excluded.score > board.score`, [day, key, me, score]);
+}
+// The week that `day` is in: each player's best scores added up, so every day played counts.
 async function top(q, game, day, level, me) {
   const [monday, sunday] = week(day);
   const rows = await q(`select p.id = $4 as me, p.nick, p.continent, sum(s.score)::real as score, count(*)::int as days from $S.scores s join $S.players p on p.id = s.visitor
@@ -22,4 +27,4 @@ async function top(q, game, day, level, me) {
   return { top: rows.slice(0, 20), regions, rank: at < 0 ? 0 : at + 1, of: rows.length };
 }
 
-module.exports = { area, boardKey, randomName, player, top, nickname };
+module.exports = { area, boardKey, randomName, player, saveScore, top, nickname };

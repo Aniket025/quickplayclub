@@ -1,5 +1,6 @@
 const { handler, allow, body } = require('./_db');
-const { area, player, top, boardKey } = require('./_boards');
+const { again } = require('./_play');
+const { area, player, saveScore, top, boardKey } = require('./_boards');
 const quiz = require('./_games/celebrity');
 
 module.exports = handler(async (req, res, q) => {
@@ -9,7 +10,7 @@ module.exports = handler(async (req, res, q) => {
   const { category, me, action } = b;
   const audience = area(b.continent);
   if (typeof category !== 'string' || !Object.hasOwn(GAMES.celebrity.levels, category)) return bad();
-  if (!['load', 'answer', 'hint'].includes(action)) return bad();
+  if (!['load', 'answer', 'hint', 'again'].includes(action)) return bad();
   if (!await allow(q, req, 'celebrity', 600)) return res.status(429).json({ error: 'Try again later.' });
 
   const day = quiz.period();
@@ -21,29 +22,32 @@ module.exports = handler(async (req, res, q) => {
   const key = [day, level, me];
   const load = async () => (await q(`select state from $S.celebrity_sets
     where day = $1 and region = $2 and visitor = $3`, key))[0]?.state || { faces: [] };
-  const people = quiz.set(day, category, audience);
   let state = await load();
+  const people = () => quiz.set(day, category, audience, state.round);
   while (action !== 'load') {
-    const faces = quiz.advance(people, state.faces, b);
-    if (!faces) return bad();
-    if (faces === state.faces) break;
+    let next;
+    if (action === 'again') next = again(state, b.round, state.faces.filter(quiz.done).length === 15, { faces: [] });
+    else {
+      const faces = quiz.advance(people(), state.faces, b);
+      next = faces && (faces === state.faces ? state : { ...state, faces });
+    }
+    if (!next) return bad();
+    if (next === state) break;
     const rows = await q(`insert into $S.celebrity_sets as run (day, region, visitor, state)
       values ($1, $2, $3, $4::jsonb) on conflict (day, region, visitor) do update set state = excluded.state
-      where run.state = $5::jsonb returning visitor`, [...key, JSON.stringify({ faces }), JSON.stringify(state)]);
-    if (rows.length) { state = { faces }; break; }
+      where run.state = $5::jsonb returning visitor`, [...key, JSON.stringify(next), JSON.stringify(state)]);
+    if (rows.length) { state = next; break; }
     state = await load();
   }
 
-  const visible = quiz.view(people, state.faces);
+  const visible = quiz.view(people(), state.faces);
   const total = quiz.score(day, category, state);
   if (total !== null && (action === 'load' || visible.results.length % 5 === 0)) {
     await player(q, me, b.nick, b.continent);
-    // A delayed request for an earlier round must never lower the cumulative score.
-    await q(`insert into $S.scores as board (day, level, visitor, score) values ($1, $2, $3, $4)
-      on conflict (day, level, visitor) do update set score = excluded.score, at = now()
-      where excluded.score > board.score`, [day, boardKey('celebrity', level), me, total]);
+    await saveScore(q, day, boardKey('celebrity', level), me, total);
+    const [{ score: best }] = await q(`select score from $S.scores where day = $1 and level = $2 and visitor = $3`, [day, boardKey('celebrity', level), me]);
     const { rank, of } = await top(q, 'celebrity', new Date().toISOString().slice(0, 10), level, me);
-    visible.board = { rank, of };
+    visible.board = { rank, of, best };
   }
-  res.status(200).json({ day, audience, lineup: level, ...visible });
+  res.status(200).json({ day, audience, lineup: level, round: state.round || 0, ...visible });
 });

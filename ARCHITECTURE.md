@@ -42,7 +42,7 @@ There are no accounts. Each browser gets a random ID and a random name the playe
 
 ## Limits to know
 - Clearing the browser gives a new identity, so boards, votes and play counts can be gamed.
-- The first score per browser, level and day is the one that counts.
+- The best round per browser, level and day is the one that counts. `public/rounds.js` gives every round its own puzzle.
 - The server accepts only JSON from the site's own pages and limits how often one address can post.
 - The security policy blocks outside scripts, fonts, images and trackers.
 

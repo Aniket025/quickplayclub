@@ -37,12 +37,12 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/photocopier/"><img src="docs/photocopier.png" alt="Human Photocopier" width="120"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** | See a shape, then draw it from memory. New shapes daily, three levels |
 | <a href="https://quickplayclub.com/umpire/"><img src="docs/umpire.png" alt="Third Umpire" width="120"></a> | **[Third Umpire](https://quickplayclub.com/umpire/)** | Call 10 tight cricket moments: judge them, or guess what happens next |
 | <a href="https://quickplayclub.com/recall/"><img src="docs/recall.png" alt="Logo Recall" width="120"></a> | **[Logo Recall](https://quickplayclub.com/recall/)** | Color 3 famous logos from memory. Close colors earn half marks. By [flingo777](https://github.com/flingo777) |
-| <a href="https://quickplayclub.com/shootout/"><img src="public/art/shootout.svg" alt="Shootout" width="120"></a> | **[Shootout](https://quickplayclub.com/shootout/)** | Five penalties a day against the keeper |
-| <a href="https://quickplayclub.com/trivia/"><img src="public/art/trivia.svg" alt="Football Trivia" width="120"></a> | **[Football Trivia](https://quickplayclub.com/trivia/)** | Five football questions a day |
-| <a href="https://quickplayclub.com/over/"><img src="public/art/over.svg" alt="Super Over" width="120"></a> | **[Super Over](https://quickplayclub.com/over/)** | Chase a daily target in six balls |
+| <a href="https://quickplayclub.com/shootout/"><img src="public/art/shootout.svg" alt="Shootout" width="120"></a> | **[Shootout](https://quickplayclub.com/shootout/)** | Five penalties against the keeper |
+| <a href="https://quickplayclub.com/trivia/"><img src="public/art/trivia.svg" alt="Football Trivia" width="120"></a> | **[Football Trivia](https://quickplayclub.com/trivia/)** | Five football questions a round |
+| <a href="https://quickplayclub.com/over/"><img src="public/art/over.svg" alt="Super Over" width="120"></a> | **[Super Over](https://quickplayclub.com/over/)** | Chase a target in six balls |
 | <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
-| <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases a day: work out who took the trophy, when exactly one suspect is lying |
-| <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes a day: use the clues to find the only code that fits |
+| <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases: work out who took the trophy, when exactly one suspect is lying |
+| <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes: use the clues to find the only code that fits |
 | <a href="https://quickplayclub.com/celebrity/"><img src="public/art/celebrity.svg" alt="Guess the Celebrity" width="120"></a> | **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** | Name 15 famous faces in three rounds. New sets every three days. By [flingo777](https://github.com/flingo777) |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
@@ -106,7 +106,7 @@ The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example,
 
 | Feature | What you get |
 |---|---|
-| 🎯 **Weekly leaderboards** | Daily scores add up from Monday to Sunday |
+| 🎯 **Weekly leaderboards** | Your best round each day adds up from Monday to Sunday |
 | 🌍 **Public boards** | World and continent boards, a continent race, and most games played |
 | 🔥 **Trending now** | Three games at the top, with ticks for what you have played today |
 | 🎲 **No accounts** | A random name you can change, saved in your browser |

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
-const load = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} return { runs: {}, friends: {}, progress: {}, name: '', ...d }; };
+const load = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} return { runs: {}, friends: {}, progress: {}, next: {}, name: '', ...d }; };
 const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -129,15 +129,15 @@ async function tell(action, play) {
 async function submit(day, lv) {
   const run = load().runs[day]?.[lv];
   if (!run || run.board || day !== today() || run.rounds?.length !== Game.SET) return;
-  const out = await Club.score('photocopier', day, lv, { rounds: run.rounds.map(r => r.strokes) });
+  const out = await Club.score('photocopier', day, lv, { round: run.round, rounds: run.rounds.map(r => r.strokes) });
   if (!out) return;
-  const d = load(); d.runs[day][lv].board = { rank: out.rank, of: out.of }; save(d);
+  const d = load(); if ((d.runs[day][lv].round || 0) !== (run.round || 0)) return; d.runs[day][lv].board = { rank: out.rank, of: out.of, best: out.best }; save(d);
   showRank(day, lv);
 }
 function showRank(day, lv) {
   const spot = $('rank'), run = load().runs[day]?.[lv];
   if (!spot || !run) return;
-  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on this week’s board as ${Club.name()}`
+  spot.textContent = run.board ? `🌍 ${Club.place({ best: run.score, ...run.board }, '%')}`
     : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on this week’s board.' : day === today() ? 'Adding you to this week’s board…' : '';
   if (run.board) Names.ask(spot);
 }
@@ -152,11 +152,11 @@ function home() {
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
   screen(`<div class="row top"><button class="li" data-do="account"><span>${esc(Club.name())}</span><span class="edit">✏️ Edit</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
-    <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
+    <p class="soft">${nice(day)} · 5 new shapes every time you play</p>
     ${chips()}
-    ${mine
-      ? `<p class="soft">Today’s score</p><p class="big">${pct(mine.score)}</p><button data-do="see">See result and share</button><p class="box center">Five new shapes tomorrow. Try another level today.</p>`
-      : `${board('small', '? ? ?')}<button data-do="play">${sofar ? `Continue · shape ${sofar + 1} of 5` : `Play today’s 5 · ${LEVELS[level].name}`}</button>`}
+    ${mine ? `<p class="soft">Your best today</p><p class="big">${pct(mine.score)}</p>` : board('small', '? ? ?')}
+    <button data-do="play">${sofar ? `Continue · shape ${sofar + 1} of 5` : `${mine ? 'Play again' : 'Play'} · ${LEVELS[level].name}`}</button>
+    ${mine ? '<button class="q" data-do="see">See result and share</button>' : ''}
     <button class="link" data-do="code">Have a friend’s code?</button>
     <p class="soft" id="plays"></p>
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${before ? Math.round(before.score) + '%' : '–'}</b>last time</div><div><b>${h.length ? Math.round(Math.max(...h.map(r => r.score))) + '%' : '–'}</b>best</div></div>`,
@@ -179,7 +179,7 @@ function account() {
     <input id="name" maxlength="12" aria-label="Your nickname">
     <p class="soft">This name shows on the <a href="/leaderboards/">leaderboards</a> and on links you share.</p>
     <div class="box"><b>✅ Guest · on now</b><br>Free and instant. Clearing this browser or changing phone loses your history.</div>
-    <div class="box"><b>🌍 Board for everyone · on now</b><br>Finish all 5 shapes and your first score of the day appears there.</div>
+    <div class="box"><b>🌍 Board for everyone · on now</b><br>Finish all 5 shapes and your best score of the day appears there.</div>
     <div class="box soft"><b>🔑 Google sign-in · coming later, optional</b><br>Keep your history on any device. You will never need it to play.</div>
     <button class="link" data-do="clear">Clear my data</button>`, { bar: 'You', close: home });
   nameBox();
@@ -189,7 +189,7 @@ const clearData = () => confirmBox('Clear your data?', 'Scores, streak, name and
 
 // ---------- a round ----------
 function leave(resume) {
-  confirmBox('Leave this round?', 'Finished shapes are kept for today’s set. This one starts again.', 'Go to Home', 'Keep playing', home, resume);
+  confirmBox('Leave this round?', 'Finished shapes are kept. This one starts again.', 'Go to Home', 'Keep playing', home, resume);
 }
 
 // Keeps a finished shape, and closes the set once all five are done.
@@ -204,12 +204,16 @@ function keep(set, strokes) {
 }
 function close(set) {
   const d = load(), lv = set.level;
-  (d.runs[set.day] ||= {})[lv] ||= { score: average(set.rounds), rounds: set.rounds, late: set.day !== today() };
+  const day = d.runs[set.day] ||= {}, full = r => r?.rounds?.length === Game.SET ? 1 : 0;
+  set.run = { score: average(set.rounds), rounds: set.rounds, round: set.n, late: set.day !== today() };
+  // The best set of the day is the one kept. A full set beats one that was stopped early.
+  if (!day[lv] || (full(set.run) - full(day[lv]) || set.run.score - day[lv].score) > 0) day[lv] = set.run;
   delete d.progress[set.day]?.[lv];
+  (d.next[set.day] ||= {})[lv] = set.n + 1;
   save(d);
   submit(set.day, lv);
 }
-const total = set => set.friend ? versus(set.friend) : result(set.day, set.level, true);
+const total = set => set.friend ? versus(set.friend) : result(set.day, set.level, set.run);
 
 // Stops the set wherever the player is. A shape with one attempt drawn still counts.
 function finishNow(set, pending = [], resume) {
@@ -222,16 +226,18 @@ function finishNow(set, pending = [], resume) {
     total(set);
   };
   if (!count || set.rounds.length === Game.SET) return end();
-  confirmBox('Finish now?', `Your score for today is the average of the ${plural(count, 'shape')} you drew. You can’t add more, and only full sets of 5 go on the board.`, 'Finish', 'Keep playing', end, resume);
+  confirmBox('Finish now?', `Your score is the average of the ${plural(count, 'shape')} you drew. Only full sets of 5 go on the board.`, 'Finish', 'Keep playing', end, resume);
 }
 
-// set: { day, level, daily, friend }. Today's set resumes where it was left.
+// set: { day, level, friend }. A set resumes where it was left; after a finished one comes the next.
 function playSet(set) {
   const d = load();
-  set.shapes = Game.set(set.day, set.level);
+  // Someone who finished today's set before sets could be played again starts with the second.
+  set.n = d.next[set.day]?.[set.level] ?? (d.runs[set.day]?.[set.level] ? 1 : 0);
+  set.shapes = Game.set(Rounds.key(set.day, set.n), set.level);
   set.rounds = [...(d.progress[set.day]?.[set.level] || [])];
   // One game, one play: resuming or restarting the same set is not counted again.
-  if (!set.rounds.length) tell('play', `${set.day}:${set.level}`);
+  if (!set.rounds.length) tell('play', `${set.day}:${set.level}${set.n ? ':' + set.n : ''}`);
   round(set);
 }
 
@@ -294,19 +300,20 @@ function paint(rounds, shapes) {
 }
 
 // ---------- results ----------
-function result(day, lv, fresh = false) {
-  const d = load(), run = d.runs[day][lv], h = played(d, lv);
-  const best = fresh && h.length > 1 && run.score > Math.max(...h.filter(r => r.day !== day).map(r => r.score));
+// The set just played, or the best one of that day.
+function result(day, lv, just) {
+  const d = load(), run = just || d.runs[day][lv], h = played(d, lv);
+  const best = just && h.length > 1 && run.score > Math.max(...h.filter(r => r.day !== day).map(r => r.score));
   const rounds = roundsOf(run);
   screen(`<p class="big">${pct(run.score)}</p><h1>${verdict(run.score)}</h1>${tiles(rounds)}
     <p class="soft">${best ? '🎉 New personal best · ' : ''}${nice(day)} · ${LEVELS[lv].name} · 🔥 ${streak(d)}</p>
     <p class="soft" id="rank" role="status"></p>
-    <button data-do="share">Challenge a friend</button><button class="q" data-do="mine">See my scores</button>`,
+    <button data-do="again">Play again</button><button class="q" data-do="share">Challenge a friend</button><button class="link" data-do="mine">See my scores</button>`,
     { bar: 'Your result', close: home });
   showRank(day, lv);
   submit(day, lv);
-  paint(rounds, Game.set(day, lv));
-  on({ share: () => share(day, lv), mine: () => { level = lv; mine(); } });
+  paint(rounds, Game.set(Rounds.key(day, run.round), lv));
+  on({ again: () => playSet({ day, level: lv }), share: () => share(day, lv), mine: () => { level = lv; mine(); } });
 }
 
 function share(day, lv) {
@@ -358,7 +365,7 @@ function challenge(text, nickname) {
   level = c.level;
   if (mine) return versus(friend);
   screen(`<div class="push emoji">⚔️</div><h1>${esc(friend.name)} scored ${pct(c.score)}</h1>
-    <p class="soft"><b>${LEVELS[c.level].name}</b> · the same shapes, ${LEVELS[c.level].look} seconds each to memorise. Can you beat it?</p>
+    <p class="soft"><b>${LEVELS[c.level].name}</b> · five shapes, ${LEVELS[c.level].look} seconds each to memorise. Can you beat it?</p>
     <button class="push" data-do="go">Accept challenge</button><button class="q" data-do="how">How does it work?</button>`, { close: home });
   on({ go: () => playSet({ day: c.day, level: c.level, friend }), how: () => learn(() => challenge(c.code, nickname)) });
 }
@@ -374,20 +381,20 @@ function versus(f) {
   screen(`<h1>${gap < 0.05 ? 'A dead heat' : f.score > run.score ? `${esc(f.name)} wins by ${gap.toFixed(1)}` : `You win by ${gap.toFixed(1)}`}</h1>
     <div class="stats"><div><b>${pct(f.score)}</b>${esc(f.name)}</div><div><b>${pct(run.score)}</b>You</div></div>
     ${tiles(roundsOf(run))}<p class="soft">Your shapes</p>
-    <button class="push" data-do="back">Send my score back</button><button class="q" data-do="open">Open the board</button>`, { bar: 'Result', close: home });
-  paint(roundsOf(run), Game.set(f.day, f.level));
-  on({ back: () => share(f.day, f.level), open: () => { level = f.level; friends(); } });
+    <button class="push" data-do="back">Send my score back</button><button class="q" data-do="again">Play again</button><button class="link" data-do="open">Open the board</button>`, { bar: 'Result', close: home });
+  paint(roundsOf(run), Game.set(Rounds.key(f.day, run.round), f.level));
+  on({ back: () => share(f.day, f.level), again: () => playSet({ day: f.day, level: f.level, friend: f }), open: () => { level = f.level; friends(); } });
 }
 
 function friends() {
   const d = load(), day = today(), mine = d.runs[day]?.[level], lv = level;
   const rows = [...(d.friends[day]?.[level] || []), ...(mine ? [{ name: 'You', score: mine.score, me: true }] : [])].sort((a, b) => b.score - a.score);
-  screen(`${chips()}<p class="soft"><b>🌍 Everyone this week</b></p><p class="soft">${!mine ? 'Finish all 5 of today’s shapes to get on this board.' : mine.rounds?.length !== Game.SET ? 'You finished early, so today’s set is not on this board.' : 'Your first set each day adds to your week.'}</p>
+  screen(`${chips()}<p class="soft"><b>🌍 Everyone this week</b></p><p class="soft">${!mine ? 'Finish a set of 5 shapes to get on this board.' : mine.rounds?.length !== Game.SET ? 'You finished early. Play a full set to get on this board.' : 'Your best set each day adds to your week.'}</p>
     <div id="everyone"><p class="soft">Loading…</p></div>
     <p class="soft"><b>🎮 Most games played</b></p><div id="most"><p class="soft">Loading…</p></div>
     <p class="soft"><b>👥 Friends</b></p>
     ${rows.some(r => !r.me) ? rows.map((r, i) => entry(i, r.name, r.score, r.me)).join('') : '<p class="soft">Open a friend’s link or code and they appear here.</p>'}
-    <button data-do="go">${mine ? 'Challenge a friend' : 'Play today’s 5'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
+    <button data-do="go">${mine ? 'Challenge a friend' : 'Play'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
     { bar: 'This week’s board', tab: 'board' });
   on({ level: el => { level = el.dataset.level; friends(); }, go: () => mine ? share(day, level) : home(), code: enterCode });
   everyone(day, lv);
@@ -420,7 +427,7 @@ function mine() {
 function pastDay(day) {
   const run = load().runs[day][level], rounds = roundsOf(run);
   screen(`<p class="big">${pct(run.score)}</p><h1>${verdict(run.score)}</h1>${tiles(rounds)}<p class="soft">${nice(day)} · ${LEVELS[level].name}</p>`, { bar: 'Past result', close: mine });
-  paint(rounds, Game.set(day, level));
+  paint(rounds, Game.set(Rounds.key(day, run.round), level));
 }
 
 // ---------- start ----------

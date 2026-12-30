@@ -54,11 +54,11 @@ For a reminder on the first round, show `<p class="remind">` with one short line
      score(day, level, data) { return null; }
    };
    ```
-3. When a round ends, call `Club.score('ten', day, level, data)`. It returns `{ rank, of }`. Call it as soon as the last answer is in, not when a button is pressed, or players who leave early lose their score.
+3. When a round ends, call `Club.score('ten', day, level, data)`. It returns `{ rank, of, best }`; show it with `Club.place()`. Call it as soon as the last answer is in, not when a button is pressed, or players who leave early lose their score.
 
-Give each game one round a day, and make it count. No practice rounds: players take their points for real ones.
+Let people play again as often as they like, and make every round count: the best one of the day goes on the board. Take the puzzle from `Rounds.key(day, round)` (`public/rounds.js`), send `round` with the score, and use the same key on the server. No practice rounds: players take their points for real ones.
 
-Higher scores rank first. The first result per browser per day counts, and the board adds them up from Monday to Sunday. Send what the player did, not a finished score.
+Higher scores rank first. The best result per browser per day counts, and the board adds them up from Monday to Sunday. Send what the player did, not a finished score.
 
 ## Rules
 - No outside scripts, fonts, images or trackers. The site's security policy blocks them.

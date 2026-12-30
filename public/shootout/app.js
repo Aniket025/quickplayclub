@@ -1,4 +1,4 @@
-// Five penalties a day. rules.js decides what each kick does (the server replays it); this file only draws it.
+// Five penalties a round. rules.js decides what each kick does (the server replays it); this file only draws it.
 const $ = id => document.getElementById(id);
 const day = new Date().toLocaleDateString('en-CA');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -182,9 +182,10 @@ $('sound').onclick = () => { muted = !muted; keep('qpc-shootout-muted', muted ? 
 
 // ---------- The round ----------
 let round, state, confetti = [];
-// One round a day. It is saved after every kick.
+// Every round has a new keeper. It is saved after every kick.
+function again() { saved = { day, round: (saved.round || 0) + 1, kicks: [] }; keep('qpc-shootout', JSON.stringify(saved)); start(); }
 function start() {
-  round = { key: day, kicks: saved.kicks };
+  round = { key: Rounds.key(day, saved.round), kicks: saved.kicks };
   $('panel').hidden = true; $('game').hidden = false;
   resize(); ready();
 }
@@ -209,10 +210,10 @@ const powerAt = now => { const t = ((now - state.held) / 850) % 2; return Math.r
 
 function shoot(x, y, power) {
   const n = round.kicks.length, shot = { x, y, power }, out = Shootout.kick(round.key, n, shot);
-  if (n === 0) Club.played('shootout', day);
+  if (n === 0) Club.played('shootout', Club.round(day, saved.round));
   round.kicks.push(shot);
   keep('qpc-shootout', JSON.stringify(saved));
-  if (saved.kicks.length >= Shootout.KICKS) Club.score('shootout', day, 'daily', { kicks: saved.kicks }); // now, in case they leave during the last kick
+  if (saved.kicks.length >= Shootout.KICKS) Club.score('shootout', day, 'daily', { kicks: saved.kicks, round: saved.round }); // now, in case they leave during the last kick
   const [bx, by] = out.ball;
   let kind = out.result;
   const target = { x: gx(bx), y: Math.max(56, gy(by)) };
@@ -389,15 +390,15 @@ async function fullTime() {
   panel.hidden = false;
   panel.innerHTML = `<h2>Full time</h2>${shotMap(all)}<div class="score"><div><b>${goals}/${Shootout.KICKS}</b>goals</div><div><b>${points}</b>points</div></div>`;
   const area = CONTINENTS[Club.continent()];
-  const who = element('p', { className: 'soft', textContent: area ? `You scored for ${area}. Five new kicks tomorrow.` : 'Five new kicks tomorrow.' });
+  const who = element('p', { className: 'soft', textContent: (area ? `You scored for ${area}. ` : '') + 'Your best round each day counts.' });
   const rank = element('p', { className: 'soft' }); rank.setAttribute('role', 'status');
-  const share = element('button', { className: 'btn', textContent: 'Challenge a friend', onclick: async () => {
+  const share = element('button', { className: 'ghost-btn', textContent: 'Challenge a friend', onclick: async () => {
     const text = `Shootout ${day}\n${marks} ${goals}/${Shootout.KICKS} · ${points} points\nCan you beat me? ${location.origin}/shootout/`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); share.textContent = 'Copied'; } } catch {}
   } });
-  panel.append(who, rank, share, element('a', { className: 'ghost-btn', textContent: 'Play another game', href: '/#games' }));
-  const board = await Club.score('shootout', day, 'daily', { kicks: saved.kicks });
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} this week` : 'Your score could not reach the board.';
+  panel.append(who, rank, element('button', { className: 'btn', textContent: 'Play again', onclick: again }), share);
+  const board = await Club.score('shootout', day, 'daily', { kicks: saved.kicks, round: saved.round });
+  rank.textContent = Club.place(board);
   if (board?.rank) Names.ask(rank);
 }
 

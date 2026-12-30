@@ -2,8 +2,7 @@
 const SCORERS = require('./_games');
 const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs', cup: 'cup_runs', liar: 'liar_runs', safe: 'safe_runs' };
 
-// Puts every finished round of the day on its board. The browser also asks for its own score when a game ends,
-// but that request is lost if the player leaves or the connection drops, so a board does not depend on it.
+// Rounds go on their board as they finish (api/_play.js). This adds any that are finished but have no score yet.
 async function catchUp(q, day, games, player) {
   await Promise.all(games.filter(game => RUNS[game]).map(async game => {
     const level = `${game}:daily`;

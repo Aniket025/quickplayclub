@@ -36,43 +36,57 @@ function streak(d) {
   return n;
 }
 function home() {
-  const d = load(), day = today(), mine = d.days[day], all = Object.values(d.days).filter(r => r.done);
+  const day = today(); settle(day);
+  const d = load(), mine = d.days[day], all = Object.values(d.days).filter(r => r.done);
+  const overs = all.reduce((n, r) => n + (r.round || 0) + (r.calls.length >= BALLS ? 1 : 0), 0);
   const sofar = mine?.calls.length || 0;
   screen(`<div class="row">${allGames}</div>
     <div class="emoji">🏏</div>
     <h1>You’re the Third Umpire</h1>
     <p class="soft">${nice(day)} · ${BALLS} close calls, the same for everyone</p>
     <div class="box">📺 <b>Review:</b> the replay plays once, then you decide<br>🔮 <b>What next?</b> it freezes, you predict<br>⏱ No rush, but quicker calls score more</div>
-    ${mine?.done
-      ? `<p class="soft">Today’s score</p><p class="big">${num(mine.done.score)}</p><button data-do="see">See result and share</button><p class="soft">Ten new balls tomorrow.</p>`
-      : `<button data-do="play">${sofar >= BALLS ? 'See my result' : sofar ? `Continue · ball ${sofar + 1} of ${BALLS}` : 'Play today’s 10 balls'}</button>`}
+    ${mine?.done ? `<p class="soft">Your best today</p><p class="big">${num(mine.done.score)}</p>` : ''}
+    <button data-do="play">${sofar >= BALLS ? 'Play again' : sofar ? `Continue · ball ${sofar + 1} of ${BALLS}` : 'Play 10 balls'}</button>
+    ${sofar >= BALLS ? '<button class="q" data-do="see">See result and share</button>' : ''}
     <button class="q" data-do="board">🏆 This week’s board</button>
     <div class="nametag" data-me></div>
-    <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${all.length}</b>overs</div><div><b>${all.length ? num(Math.max(...all.map(r => r.done.score))) : '–'}</b>best</div></div>`);
+    <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${overs}</b>overs</div><div><b>${all.length ? num(Math.max(...all.map(r => r.done.score))) : '–'}</b>best</div></div>`);
   Names.fill();
   submit(day);
-  on({ play: () => over(day), see: () => summary(day, mine.calls), board });
+  on({ play: () => sofar >= BALLS ? again(day) : over(day), see: () => summary(day, mine.calls), board });
 }
 
 // ---------- an over ----------
-// Today's over, saved ball by ball.
+// The best over of the day is the one kept and counted.
+function settle(day) {
+  const d = load(), run = d.days[day];
+  if (!run || run.calls.length < BALLS) return;
+  const now = Umpire.result(Umpire.set(Rounds.key(day, run.round)), run.calls);
+  if (!run.done || now.score > run.done.score) { run.done = now; save(d); }
+}
+function again(day) {
+  const d = load(), { calls, round = 0, done, board } = d.days[day];
+  if (!board) Club.score('umpire', day, 'daily', { calls, round }); // it did not get through before
+  d.days[day] = { round: round + 1, calls: [], done }; save(d);
+  over(day);
+}
+// One over, saved ball by ball.
 function over(day) {
-  const balls = Umpire.set(day);
-  const calls = load().days[day]?.calls || [];
-  Club.played('umpire', `${day}:0`);
+  const { calls = [], round = 0 } = load().days[day] || {}, balls = Umpire.set(Rounds.key(day, round));
+  Club.played('umpire', `${day}:${round}`);
   const keep = () => {
     const d = load(); d.days[day] = { ...d.days[day], calls }; save(d);
   };
   const next = () => {
     if (calls.length >= BALLS) {
-      const d = load(); d.days[day] = { calls, done: Umpire.result(balls, calls) }; save(d);
+      settle(day);
       return summary(day, calls);
     }
     const i = calls.length;
     review(balls[i], `Ball ${i + 1} of ${BALLS}`, call => {
       // The ball is used up once its replay starts, so reloading cannot show it again.
       calls[i] = call; keep();
-      if (call !== null && calls.length >= BALLS) Club.score('umpire', day, 'daily', { calls }); // now, in case they leave before See my result
+      if (call !== null && calls.length >= BALLS) Club.score('umpire', day, 'daily', { calls, round }); // now, in case they leave before See my result
     }, next, i + 1 === BALLS ? 'See my result' : 'Next ball →', balls, calls, i);
   };
   next();
@@ -163,7 +177,7 @@ function verdict(ball, label, call, next, nextLabel, balls, calls, i) {
 
 // ---------- result and board ----------
 function summary(day, calls) {
-  const balls = Umpire.set(day), r = Umpire.result(balls, calls);
+  const balls = Umpire.set(Rounds.key(day, load().days[day].round)), r = Umpire.result(balls, calls);
   const squares = r.each.map(p => p ? '🟩' : '🟥');
   const grid = squares.slice(0, 5).join('') + '\n' + squares.slice(5).join('');
   const text = `Third Umpire · ${nice(day)}\n${grid}\n${r.right}/${BALLS} calls · ${num(r.score)} pts\nWould you have given it?\n${location.origin}/umpire/`;
@@ -171,12 +185,13 @@ function summary(day, calls) {
     <h1>${r.right} of ${BALLS} · ${Umpire.title(r.right)}</h1>
     <p class="squares">${grid}</p>
     <p class="soft" id="rank"></p>
-    <button data-do="share">Share my over</button>
+    <button data-do="again">Play again</button>
+    <button class="q" data-do="share">Share my over</button>
     <button class="q" data-do="board">🏆 This week’s board</button>
-    <p class="soft">Ten new balls tomorrow.</p>
+    <p class="soft">Ten new balls every time. Your best over each day counts.</p>
     <div class="row">${allGames}</div>`, { bar: nice(day), close: home });
   on({
-    board,
+    board, again: () => again(day),
     share: async el => {
       try {
         if (navigator.share) await navigator.share({ text });
@@ -187,24 +202,26 @@ function summary(day, calls) {
   submit(day);
 }
 
-// The server works out the score from the calls; the first over of the day counts.
+// The server works out the score from the calls; the best over of the day counts.
 async function submit(day) {
   const run = load().days[day];
   const show = () => {
     const spot = $('rank'), now = load().days[day];
-    if (spot && now?.board) spot.textContent = `🌍 #${now.board.rank} of ${now.board.of} on this week’s board as ${Club.name()}`;
+    if (spot && now?.board) spot.textContent = `🌍 ${Club.place({ best: now.done.score, ...now.board })}`;
     if (spot && now?.board) Names.ask(spot);
   };
-  if (!run?.done || day !== today()) return;
+  if (!run || run.calls.length < BALLS || day !== today()) return;
   if (run.board) return show();
-  const out = await Club.score('umpire', day, 'daily', { calls: run.calls });
+  const out = await Club.score('umpire', day, 'daily', { calls: run.calls, round: run.round });
   if (!out) return;
-  const d = load(); d.days[day].board = { rank: out.rank, of: out.of }; save(d);
+  const d = load();
+  if ((d.days[day].round || 0) !== (run.round || 0)) return; // they are playing again
+  d.days[day].board = { rank: out.rank, of: out.of, best: out.best }; save(d);
   show();
 }
 
 async function board() {
-  screen(`<h1>🌍 This week’s best umpires</h1><p class="soft">Your first over each day adds to your week.</p><div id="list"><p class="soft">Loading…</p></div>`,
+  screen(`<h1>🌍 This week’s best umpires</h1><p class="soft">Your best over each day adds to your week.</p><div id="list"><p class="soft">Loading…</p></div>`,
     { bar: 'This week’s board', close: home });
   const spot = $('list');
   const rows = (await Club.board('umpire', today()))?.scores?.daily;

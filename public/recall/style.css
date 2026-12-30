@@ -17,8 +17,8 @@ button { font: inherit; cursor: pointer; border: 0; touch-action: manipulation }
 #palette [aria-pressed=true] { color: white }
 [aria-pressed=true] span { outline: 3px solid var(--yellow); outline-offset: 2px }
 [aria-pressed=true] span::after { content: '✓'; font-size: 20px; color: white; text-shadow: 0 1px 3px black, 0 0 3px black }
-#clue, #clueColors { margin-top: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--cyan) }
-#clue { background: transparent; padding: 6px 12px; text-decoration: underline; text-underline-offset: 4px }
+#clue, #share, #clueColors { margin-top: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--cyan) }
+#clue, #share { background: transparent; padding: 6px 12px; text-decoration: underline; text-underline-offset: 4px }
 #clueColors:not(:empty) { padding: 6px 0 }
 #status { margin: 4px 0 10px }
 @media (max-height: 800px) {

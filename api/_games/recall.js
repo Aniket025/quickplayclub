@@ -224,17 +224,19 @@ const finale = [
   ])
 ];
 
+require('../../public/rounds.js');
+const { key } = globalThis.Rounds;
 // Coprime pool lengths (21, 22, 23) keep the same trio from recurring for 10,626 days.
 function daily(day) {
   const n = Date.parse(day) / 86400000;
   return [warmup, middle, finale].map(group => group[n % group.length]);
 }
 
-function score(day, level, { rounds, hints = 0 }) {
+function score(day, level, { rounds, hints = 0, round }) {
   if (!Number.isInteger(hints) || hints < 0 || hints > 3) return null;
   if (!Array.isArray(rounds) || rounds.length !== 3) return null;
   let hits = 0, total = 0;
-  for (const [i, logo] of daily(day).entries()) {
+  for (const [i, logo] of daily(key(day, round)).entries()) {
     const picks = rounds[i];
     if (!Array.isArray(picks) || picks.length !== logo.answers.length) return null;
     for (const [j, answer] of logo.answers.entries()) {
@@ -258,7 +260,7 @@ function advance(logos, state, { action, index, picks }) {
 }
 
 function view(day, state) {
-  const logos = daily(day);
+  const logos = daily(key(day, state.round));
   const locked = state.rounds.length;
   return {
     ...state,

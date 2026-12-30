@@ -6,8 +6,14 @@ const WORTH = [100, 200, 300], FADE = 180000; // the speed bonus, up to half aga
 
 // As in One Liar: the code is public, so the day alone must not give the safes away.
 const secret = day => crypto.createHash('sha256').update(`safe:${day}:${process.env.DATABASE_URL || ''}`).digest('hex');
-let last = {};
-const daily = day => (last.day === day ? last : last = { day, safes: WORTH.map((_, level) => make(secret(day), level)) }).safes;
+const kept = new Map(); // making safes is slow, and people can be on different rounds
+function daily(day) {
+  if (!kept.has(day)) {
+    if (kept.size >= 100) kept.delete(kept.keys().next().value);
+    kept.set(day, WORTH.map((_, level) => make(secret(day), level)));
+  }
+  return kept.get(day);
+}
 
 // state.safes: { at: when it was opened, tries: codes tried so far, points: once it is over }
 const over = s => s?.points !== undefined;
