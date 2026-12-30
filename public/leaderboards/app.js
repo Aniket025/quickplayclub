@@ -123,7 +123,7 @@ async function refresh() {
   box.placeholder = data?.you || '';
   const maker = el('li'), link = el('a', '', 'flingo777');
   link.href = 'https://github.com/flingo777'; link.target = '_blank'; link.rel = 'noopener';
-  maker.append(link, el('small', '', 'Made Logo Recall'));
+  maker.append(link, el('small', '', 'Made Logo Recall and Guess the Celebrity'));
   $('builders').replaceChildren(el('li', '', 'Quick Play Club team'), maker, ...(data?.builders || []).map(b => { const li = el('li', '', b.name); if (b.credit) li.append(el('small', '', b.credit)); return li; }));
 }
 

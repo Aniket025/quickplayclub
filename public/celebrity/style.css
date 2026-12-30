@@ -63,3 +63,5 @@
 .streak{display:block;color:var(--yellow);margin-top:3px}
 #panel .stats{color:var(--cyan);font-weight:800;font-size:14px;margin:10px 0}
 @media(prefers-reduced-motion:reduce){#panel .correct{animation:none}}
+.by{margin-top:12px;font-size:14px;color:var(--soft)}
+.by a{color:var(--ink);font-weight:700;text-decoration:underline}

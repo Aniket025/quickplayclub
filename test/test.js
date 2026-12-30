@@ -261,6 +261,14 @@ for (const [category, people] of Object.entries(library)) {
   }
 }
 assert.notDeepStrictEqual(celebrity.set(cycle, 'movies', 'as'), celebrity.set(cycle, 'movies', 'eu'));
+// From the second set on, a face stays away for at least the next two sets.
+for (const category of Object.keys(library)) {
+  for (const audience of ['', ...Object.keys(CONTINENTS)]) {
+    const sets = Array.from({ length: 40 }, (_, i) => celebrity.set(celebrity.period(Date.parse(cycle) + (i + 1) * 3 * 86400000), category, audience).map(person => person.answer));
+    sets.forEach((names, i) => assert.strictEqual(new Set([...names, ...(sets[i + 1] || []), ...(sets[i + 2] || [])]).size,
+      15 * Math.min(3, sets.length - i), `${category} ${audience}: faces repeat too soon`));
+  }
+}
 const asiaOnly = new Set(library.movies.filter(person => person.markets.includes('as') &&
   !person.markets.includes('af') && !person.crossover).map(person => person.answer));
 for (let i = 0; i < 60; i++) {

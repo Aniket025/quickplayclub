@@ -43,6 +43,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
 | <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases a day: work out who took the trophy, when exactly one suspect is lying |
 | <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes a day: use the clues to find the only code that fits |
+| <a href="https://quickplayclub.com/celebrity/"><img src="public/art/celebrity.svg" alt="Guess the Celebrity" width="120"></a> | **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** | Name 15 famous faces in three rounds. New sets every three days. By [flingo777](https://github.com/flingo777) |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
 
@@ -52,7 +53,7 @@ The people who make the club. Thank you.
 
 | | Who | What they made |
 |---|---|---|
-| <a href="https://github.com/flingo777"><img src="https://github.com/flingo777.png?size=120" alt="flingo777" width="60"></a> | **[flingo777](https://github.com/flingo777)** | Built **[Logo Recall](https://quickplayclub.com/recall/)**, our first game from a contributor ([see the pull request](https://github.com/Aniket025/quickplayclub/pull/2)) |
+| <a href="https://github.com/flingo777"><img src="https://github.com/flingo777.png?size=120" alt="flingo777" width="60"></a> | **[flingo777](https://github.com/flingo777)** | Built **[Logo Recall](https://quickplayclub.com/recall/)**, our first game from a contributor ([see the pull request](https://github.com/Aniket025/quickplayclub/pull/2)), and **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** ([pull request](https://github.com/Aniket025/quickplayclub/pull/3)) |
 | <a href="https://github.com/Aniket025"><img src="https://github.com/Aniket025.png?size=120" alt="Aniket025" width="60"></a> | **[Aniket025](https://github.com/Aniket025)** | Started the club and looks after it |
 | ➕ | **You?** | [Add a game](#add-your-own-game), fix a bug or draw something |
 

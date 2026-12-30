@@ -15,20 +15,26 @@ function rotate(people, offset) {
   return people.slice(start).concat(people.slice(0, start));
 }
 
+// Places for regional faces, spread across the three rounds. Places 0, 5, 7 and 10 stay with well-known world faces.
+const REGIONAL = [1, 6, 11, 3, 8, 13, 2, 9, 12, 4, 14];
+
 function set(day, category, audience = '', practice = 0) {
   const people = bank[category];
   const cycle = Math.floor((Date.parse(day) - epoch) / duration);
+  // The set that began on 30 December was already being played when this changed, so it keeps its faces and order.
+  const opening = cycle < 1;
   const regional = audience ? people.filter(person => person.markets.includes(audience)) : [];
+  const first = Math.min(11, regional.length);
+  // A quarter of the regional faces at most, so nobody comes back for at least four sets.
+  const share = opening ? first : Math.min(11, Math.floor(regional.length / 4));
   const worldwide = people.filter(person => person.crossover && !person.markets.includes(audience));
-  const favored = rotate(regional, cycle * 11).slice(0, 11);
-  const outsideCount = 15 - favored.length;
-  const globalPicks = rotate(worldwide, cycle * outsideCount).slice(0, outsideCount);
-  const ranked = [];
-  // Open each round with a familiar crossover, then lean into regional picks.
-  for (let i = 0; i < 15; i++) {
-    const globalSlot = i % 5 === 0 || i === 7;
-    ranked.push(globalSlot ? globalPicks.shift() || favored.shift() : favored.shift() || globalPicks.shift());
-  }
+  // Later sets carry on from where the opening one stopped.
+  const from = (start, step) => opening ? 0 : start + (cycle - 1) * step;
+  const favored = rotate(regional, from(first, share)).slice(0, share);
+  const outside = 15 - share;
+  const globalPicks = rotate(worldwide, from(15 - first, outside)).slice(0, outside);
+  const places = new Set((opening ? [...REGIONAL].sort((a, b) => a - b) : REGIONAL).slice(0, share));
+  const ranked = Array.from({ length: 15 }, (_, i) => places.has(i) ? favored.shift() : globalPicks.shift());
   const chosen = new Set(ranked);
   const practicePool = [...regional, ...worldwide].filter(person => !chosen.has(person));
   const lineup = practice ? rotate(practicePool, cycle * 15 + practice).slice(0, 15) : ranked;
