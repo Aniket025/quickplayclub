@@ -122,11 +122,11 @@ $('sound').onclick = () => { muted = !muted; keep('qpc-over-muted', muted ? '1' 
 const RUN_UP = 1500, SWING = 150, SHOWN = 2300; // SWING: from the start of the swipe to bat on ball
 let round, state;
 const finger = { down: false, points: [] };
-function start(practice) {
-  round = practice ? { key: `practice:${Math.random()}`, shots: [], practice: true } : { key: day, shots: saved.shots };
+function start() {
+  round = { key: day, shots: saved.shots };
   $('panel').hidden = true; $('game').hidden = false;
   resize(); wait();
-  $('intro').hidden = practice || round.shots.length > 0;
+  $('intro').hidden = round.shots.length > 0;
   if (!$('intro').hidden) $('chase').textContent = `Chase ${Over.target(day)} in ${Over.BALLS} balls`;
 }
 const soFar = () => Over.play(round.key, round.shots);
@@ -134,7 +134,7 @@ const kindOf = b => b.out ? 'wicket' : b.runs >= 6 ? 'six' : b.runs >= 4 ? 'four
 const mark = b => b.out ? 'W' : b.runs || '•';
 function hud() {
   const s = soFar(), need = Math.max(0, s.target - s.runs), left = Over.BALLS - s.balls.length;
-  $('need').textContent = s.won ? 'Chased!' : `${round.practice ? 'Nets:' : 'Need'} ${need} from ${left}`;
+  $('need').textContent = s.won ? 'Chased!' : `Need ${need} from ${left}`;
   $('pips').replaceChildren(...Array.from({ length: Over.BALLS }, (_, i) => Object.assign(document.createElement('li'), {
     className: s.balls[i] ? kindOf(s.balls[i]) : i === s.balls.length && !s.over ? 'now' : '', textContent: s.balls[i] ? mark(s.balls[i]) : ''
   })));
@@ -182,12 +182,10 @@ function contact(now) {
   const n = round.shots.length, s = state.swung, a = aim();
   const shot = !s ? null : s.block ? { block: 1, t: s.t } : { a: s.key?.a ?? a?.a ?? 0, t: s.t, loft: s.key?.loft ?? a?.loft ?? 0 };
   const out = Over.hit(round.key, n, shot);
-  if (n === 0 && !round.practice) Club.played('over', day);
+  if (n === 0) Club.played('over', day);
   round.shots.push(shot);
-  if (!round.practice) {
-    keep('qpc-over', JSON.stringify(saved));
-    if (soFar().over) Club.score('over', day, 'daily', { shots: saved.shots }); // now, in case they leave during the last ball
-  }
+  keep('qpc-over', JSON.stringify(saved));
+  if (soFar().over) Club.score('over', day, 'daily', { shots: saved.shots }); // now, in case they leave during the last ball
   const clean = out.hit && out.quality > .8;
   state = { ...state, phase: 'play', at: now, shot, out, meet: { x: laneX(), y: height() }, freeze: calm || !out.hit ? 0 : clean ? 120 : 50, clean, view: { ...cam } };
   if (out.hit) { sound(out.quality > .5 ? 'crack' : 'soft'); if (out.quality > .5 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(clean ? 35 : 15); }
@@ -493,7 +491,6 @@ const facing = () => `${Over.FIELDS[state.ball.field].name}. Find the gap, then 
 document.body.dataset.input = input;
 
 $('go').onclick = () => { $('intro').hidden = true; canvas.focus({ preventScroll: true }); bowl(); };
-$('nets').onclick = () => { start(true); $('intro').hidden = true; bowl(); };
 
 // Reading the rules stops the game. A ball on its way is bowled again; anything later carries on where it was.
 Help.on(() => { finger.down = false; held.clear(); }, ms => {
@@ -521,17 +518,15 @@ async function result() {
     element('div', { className: 'score', textContent: `${s.runs}/${s.wickets}` }),
     element('p', { className: 'soft', textContent: `Target ${s.target} · ${s.balls.length} ${s.balls.length === 1 ? 'ball' : 'balls'} · ${s.points} points` }),
     row);
-  const practise = element('button', { className: 'ghost-btn', textContent: round.practice ? 'Another practice over' : 'Practice over', onclick: () => start(true) });
-  if (round.practice) { panel.append(element('button', { className: 'btn', textContent: Over.play(day, saved.shots).over ? 'Today’s result' : 'Play today’s over', onclick: () => start(false) }), practise); return; }
   const rank = element('p', { className: 'soft' }); rank.setAttribute('role', 'status');
   const share = element('button', { className: 'btn', textContent: 'Challenge a friend', onclick: async () => {
     const marks = s.balls.map(b => ({ six: '6️⃣', four: '4️⃣', run: '🔵', dot: '⚪', wicket: '❌' })[kindOf(b)]).join('');
     const text = `Super Over ${day}\n${marks}\n${s.won ? 'Chased' : 'Fell short of'} ${s.target}: ${s.runs}/${s.wickets}\nCan you do better? ${location.origin}/over/`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); share.textContent = 'Copied'; } } catch {}
   } });
-  panel.append(rank, share, practise);
+  panel.append(rank, share, element('p', { className: 'soft', textContent: 'A new over tomorrow.' }), element('a', { className: 'ghost-btn', textContent: 'Play another game', href: '/#games' }));
   const board = await Club.score('over', day, 'daily', { shots: saved.shots });
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} this week` : 'Your score could not reach the board.';
   if (board?.rank) Names.ask(rank);
 }
 
@@ -539,5 +534,5 @@ async function result() {
 $('stage').addEventListener('webglcontextlost', e => e.preventDefault());
 $('stage').addEventListener('webglcontextrestored', () => Stage.setup($('stage')));
 muteLabel();
-if (Stage.setup($('stage'))) { start(false); requestAnimationFrame(frame); }
+if (Stage.setup($('stage'))) { start(); requestAnimationFrame(frame); }
 else { $('panel').hidden = false; $('game').hidden = true; $('panel').textContent = 'This browser cannot draw the 3D ground. Please try a newer one.'; }

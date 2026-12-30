@@ -66,7 +66,7 @@ It does not have to be a whole game. Fixes, art and new questions count too.
 
 ## Add your own game
 
-A game is a folder in `public/` and an entry in `public/games.js`. Player names, play counts and daily leaderboards are already there, so you only build the game.
+A game is a folder in `public/` and an entry in `public/games.js`. Player names, play counts and weekly leaderboards are already there, so you only build the game.
 
 ```js
 ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
@@ -75,7 +75,7 @@ ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
 1. Make `public/ten/index.html`.
 2. Add it to `public/games.js`, as above, and give it a card on the homepage.
 3. Call `Club.played('ten', playId)` when a round starts.
-4. Want a daily leaderboard? Add one scoring file in `api/_games/`.
+4. Want a leaderboard? Add one scoring file in `api/_games/`.
 5. Go through [Before you open a pull request](#before-you-open-a-pull-request) below.
 6. Run `npm test`, add yourself to [Contributors](#contributors), then open a pull request.
 
@@ -106,7 +106,7 @@ The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example,
 
 | Feature | What you get |
 |---|---|
-| 🎯 **Daily leaderboards** | A fresh board every day for games that score |
+| 🎯 **Weekly leaderboards** | Daily scores add up from Monday to Sunday |
 | 🌍 **Public boards** | World and continent boards, a continent race, and most games played |
 | 🔥 **Trending now** | Three games at the top, with ticks for what you have played today |
 | 🎲 **No accounts** | A random name you can change, saved in your browser |
@@ -146,7 +146,7 @@ flowchart LR
 ```
 public/            what the browser gets
   games.js         the list of games
-  club.js          shared: player name, play counts, daily boards
+  club.js          shared: player name, play counts, weekly boards
   name.js          shared: the name tag players can edit
   help.js          shared: the Help button and rules popup
   photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/, over/, cup/, liar/, safe/)

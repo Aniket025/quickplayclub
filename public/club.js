@@ -1,4 +1,4 @@
-// What every game shares: a random ID and name for this browser, play counts and the daily boards.
+// What every game shares: a random ID and name for this browser, play counts and the weekly boards.
 (function () {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   const keep = w => { try { localStorage.setItem('qpc-community', JSON.stringify(w)); } catch {} };

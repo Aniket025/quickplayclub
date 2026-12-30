@@ -45,8 +45,8 @@
       name: 'Human Photocopier',
       path: '/photocopier/',
       plays: 25, // the public play count starts here; every game played is added on top
-      levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, // one daily board per level; {} for no boards
-      note: '5 shapes' // shown under a name on the daily board
+      levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, // one board per level; {} for no boards
+      note: '5 shapes' // what one round is
     }
   };
   // What a player plays for. Chosen on their device and changeable.

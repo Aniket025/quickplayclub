@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const { LEVELS, encode, decode } = Game;
 const KEY = 'photocopier';
-const load = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} return { runs: {}, friends: {}, progress: {}, next: {}, name: '', ...d }; };
+const load = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} return { runs: {}, friends: {}, progress: {}, name: '', ...d }; };
 const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -11,10 +11,6 @@ const nice = iso => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short'
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const cleanName = s => String(s).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 12);
 const pct = s => s.toFixed(1) + '%';
-// One set per level per visit. A new tab, or half an hour away, starts a new visit.
-const visit = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const usedUp = lv => Date.now() - (visit()[lv] || 0) < 30 * 60e3;
-const useUp = lv => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...visit(), [lv]: Date.now() })); } catch {} };
 const average = rounds => Math.round(rounds.reduce((s, r) => s + r.score, 0) / rounds.length * 10) / 10;
 // Older saved results hold a single shape.
 const roundsOf = run => run.rounds || [{ score: run.score, strokes: run.strokes }];
@@ -141,8 +137,8 @@ async function submit(day, lv) {
 function showRank(day, lv) {
   const spot = $('rank'), run = load().runs[day]?.[lv];
   if (!spot || !run) return;
-  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on today’s board as ${Club.name()}`
-    : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on today’s board.' : day === today() ? 'Adding you to today’s board…' : '';
+  spot.textContent = run.board ? `🌍 #${run.board.rank} of ${run.board.of} on this week’s board as ${Club.name()}`
+    : run.rounds?.length !== Game.SET ? 'Draw all 5 shapes to get on this week’s board.' : day === today() ? 'Adding you to this week’s board…' : '';
   if (run.board) Names.ask(spot);
 }
 // At most 200 points per line, so the server scores exactly what was scored here.
@@ -154,13 +150,12 @@ const allGames = '<a class="games" href="/">🎮 All games</a>';
 function home() {
   const d = load(), day = today(), runs = d.runs[day] || {}, mine = runs[level], h = played(d, level);
   const before = h.find(r => r.day < day), weekend = Game.isWeekend(day), sofar = d.progress[day]?.[level]?.length || 0;
-  const more = usedUp(level) ? '<p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p>' : '<button class="q" data-do="more">Play 5 more shapes</button>';
   screen(`<div class="row top"><button class="li" data-do="account"><span>${esc(Club.name())}</span><span class="edit">✏️ Edit</span></button>${allGames}</div>
     <h1>${weekend ? 'Picture day 🎨' : 'Pick a level'}</h1>
     <p class="soft">${nice(day)} · 5 new shapes in each level, every day</p>
     ${chips()}
     ${mine
-      ? `<p class="soft">Today’s score</p><p class="big">${pct(mine.score)}</p><button data-do="see">See result and share</button>${more}`
+      ? `<p class="soft">Today’s score</p><p class="big">${pct(mine.score)}</p><button data-do="see">See result and share</button><p class="box center">Five new shapes tomorrow. Try another level today.</p>`
       : `${board('small', '? ? ?')}<button data-do="play">${sofar ? `Continue · shape ${sofar + 1} of 5` : `Play today’s 5 · ${LEVELS[level].name}`}</button>`}
     <button class="link" data-do="code">Have a friend’s code?</button>
     <p class="soft" id="plays"></p>
@@ -171,8 +166,7 @@ function home() {
   on({
     level: el => { level = el.dataset.level; home(); },
     see: () => result(day, level),
-    play: () => playSet({ day, level, daily: true }),
-    more: () => playSet({ day, level, daily: false }),
+    play: () => playSet({ day, level }),
     code: enterCode, account
   });
 }
@@ -202,21 +196,20 @@ function leave(resume) {
 function keep(set, strokes) {
   const r = Game.review(strokes, set.shapes[set.rounds.length]);
   set.rounds.push({ score: r.score, strokes });
-  if (set.daily) { const d = load(); (d.progress[set.day] ||= {})[set.level] = set.rounds; save(d); }
+  const d = load();
+  (d.progress[set.day] ||= {})[set.level] = set.rounds;
+  save(d);
   if (set.rounds.length === Game.SET) close(set);
   return r;
 }
 function close(set) {
   const d = load(), lv = set.level;
-  if (set.daily) {
-    (d.runs[set.day] ||= {})[lv] ||= { score: average(set.rounds), rounds: set.rounds, late: set.day !== today() };
-    delete d.progress[set.day]?.[lv];
-  } else d.next[lv] = ((d.next[lv] || 0) + Game.SET) % Game.POOL;
+  (d.runs[set.day] ||= {})[lv] ||= { score: average(set.rounds), rounds: set.rounds, late: set.day !== today() };
+  delete d.progress[set.day]?.[lv];
   save(d);
-  useUp(lv);
-  if (set.daily) submit(set.day, lv);
+  submit(set.day, lv);
 }
-const total = set => !set.daily ? extraResult(set) : set.friend ? versus(set.friend) : result(set.day, set.level, true);
+const total = set => set.friend ? versus(set.friend) : result(set.day, set.level, true);
 
 // Stops the set wherever the player is. A shape with one attempt drawn still counts.
 function finishNow(set, pending = [], resume) {
@@ -228,17 +221,17 @@ function finishNow(set, pending = [], resume) {
     if (set.rounds.length < Game.SET) close(set);
     total(set);
   };
-  if (!count || !set.daily || set.rounds.length === Game.SET) return end();
-  confirmBox('Finish now?', `Your score for today is the average of the ${plural(count, 'shape')} you drew. You can’t add more to it.`, 'Finish', 'Keep playing', end, resume);
+  if (!count || set.rounds.length === Game.SET) return end();
+  confirmBox('Finish now?', `Your score for today is the average of the ${plural(count, 'shape')} you drew. You can’t add more, and only full sets of 5 go on the board.`, 'Finish', 'Keep playing', end, resume);
 }
 
 // set: { day, level, daily, friend }. Today's set resumes where it was left.
 function playSet(set) {
-  const d = load(), from = d.next[set.level] || 0;
-  set.shapes = set.daily ? Game.set(set.day, set.level) : Array.from({ length: Game.SET }, (_, i) => Game.pool(set.level, from + i));
-  set.rounds = set.daily ? [...(d.progress[set.day]?.[set.level] || [])] : [];
+  const d = load();
+  set.shapes = Game.set(set.day, set.level);
+  set.rounds = [...(d.progress[set.day]?.[set.level] || [])];
   // One game, one play: resuming or restarting the same set is not counted again.
-  if (!set.rounds.length) tell('play', set.daily ? `${set.day}:${set.level}` : `${today()}:${set.level}:x${from}`);
+  if (!set.rounds.length) tell('play', `${set.day}:${set.level}`);
   round(set);
 }
 
@@ -298,15 +291,6 @@ function roundResult(set, r) {
 const tiles = rounds => `<div class="tiles">${rounds.map(r => `<figure><canvas width="600" height="600"></canvas><figcaption>${Math.round(r.score)}%</figcaption></figure>`).join('')}</div>`;
 function paint(rounds, shapes) {
   $('main').querySelectorAll('.tiles canvas').forEach((el, i) => drawReview(el.getContext('2d'), Game.review(rounds[i].strokes, shapes[i])));
-}
-
-function extraResult(set) {
-  const score = average(set.rounds);
-  screen(`<p class="big">${pct(score)}</p><h1>${verdict(score)}</h1>${tiles(set.rounds)}
-    <p class="box center">This was an extra set, so it is <b>not on the board</b>. Only your first set of the day counts.</p>
-    <p class="box center">That’s your set for this visit. Take a break and come back for 5 more.</p><button data-do="board">See today’s board</button><button class="q" data-do="home">Done</button>`, { bar: 'Extra set', close: home });
-  paint(set.rounds, set.shapes);
-  on({ home, board: friends });
 }
 
 // ---------- results ----------
@@ -376,7 +360,7 @@ function challenge(text, nickname) {
   screen(`<div class="push emoji">⚔️</div><h1>${esc(friend.name)} scored ${pct(c.score)}</h1>
     <p class="soft"><b>${LEVELS[c.level].name}</b> · the same shapes, ${LEVELS[c.level].look} seconds each to memorise. Can you beat it?</p>
     <button class="push" data-do="go">Accept challenge</button><button class="q" data-do="how">How does it work?</button>`, { close: home });
-  on({ go: () => playSet({ day: c.day, level: c.level, daily: true, friend }), how: () => learn(() => challenge(c.code, nickname)) });
+  on({ go: () => playSet({ day: c.day, level: c.level, friend }), how: () => learn(() => challenge(c.code, nickname)) });
 }
 
 function expired() {
@@ -398,17 +382,17 @@ function versus(f) {
 function friends() {
   const d = load(), day = today(), mine = d.runs[day]?.[level], lv = level;
   const rows = [...(d.friends[day]?.[level] || []), ...(mine ? [{ name: 'You', score: mine.score, me: true }] : [])].sort((a, b) => b.score - a.score);
-  screen(`${chips()}<p class="soft"><b>🌍 Everyone today</b></p><p class="soft">${!mine ? 'Finish all 5 of today’s shapes to get on this board.' : mine.rounds?.length !== Game.SET ? 'You finished early, so today’s set is not on this board.' : 'Your first set of the day is the one that counts.'}</p>
+  screen(`${chips()}<p class="soft"><b>🌍 Everyone this week</b></p><p class="soft">${!mine ? 'Finish all 5 of today’s shapes to get on this board.' : mine.rounds?.length !== Game.SET ? 'You finished early, so today’s set is not on this board.' : 'Your first set each day adds to your week.'}</p>
     <div id="everyone"><p class="soft">Loading…</p></div>
     <p class="soft"><b>🎮 Most games played</b></p><div id="most"><p class="soft">Loading…</p></div>
     <p class="soft"><b>👥 Friends</b></p>
     ${rows.some(r => !r.me) ? rows.map((r, i) => entry(i, r.name, r.score, r.me)).join('') : '<p class="soft">Open a friend’s link or code and they appear here.</p>'}
     <button data-do="go">${mine ? 'Challenge a friend' : 'Play today’s 5'}</button><button class="link" data-do="code">Enter a friend’s code</button>`,
-    { bar: 'Today’s board', tab: 'board' });
+    { bar: 'This week’s board', tab: 'board' });
   on({ level: el => { level = el.dataset.level; friends(); }, go: () => mine ? share(day, level) : home(), code: enterCode });
   everyone(day, lv);
 }
-const entry = (i, name, score, me) => `<div class="li ${me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(name)}</span><span>${pct(score)}</span></div>`;
+const entry = (i, name, score, me, show = pct) => `<div class="li ${me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(name)}</span><span>${show(score)}</span></div>`;
 async function everyone(day, lv) {
   await submit(day, lv);
   const data = await Club.board('photocopier', day);
@@ -417,7 +401,7 @@ async function everyone(day, lv) {
   $('most').innerHTML = data?.players?.slice(0, 5).map((p, i) => `<div class="li ${p.me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + ' ·'} ${esc(p.nick)}${p.me ? ' (you)' : ''}</span><span>${p.played} played</span></div>`).join('') || '<p class="soft">No games yet.</p>';
   const board = data?.scores?.[lv];
   if (!board) return void (spot.innerHTML = '<p class="soft">The board could not be loaded.</p>');
-  spot.innerHTML = (board.top.map((r, i) => entry(i, r.me ? `${r.nick} (you)` : r.nick, r.score, r.me)).join('') || '<p class="soft">Nobody yet. Be the first.</p>')
+  spot.innerHTML = (board.top.map((r, i) => entry(i, r.me ? `${r.nick} (you)` : r.nick, r.score, r.me, n => `${Math.round(n)} pts`)).join('') || '<p class="soft">Nobody yet. Be the first.</p>')
     + (board.rank > 20 ? `<p class="soft">You are #${board.rank} of ${board.of}.</p>` : '');
 }
 

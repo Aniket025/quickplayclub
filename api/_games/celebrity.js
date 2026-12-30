@@ -18,7 +18,7 @@ function rotate(people, offset) {
 // Places for regional faces, spread across the three rounds. Places 0, 5, 7 and 10 stay with well-known world faces.
 const REGIONAL = [1, 6, 11, 3, 8, 13, 2, 9, 12, 4, 14];
 
-function set(day, category, audience = '', practice = 0) {
+function set(day, category, audience = '') {
   const people = bank[category];
   const cycle = Math.floor((Date.parse(day) - epoch) / duration);
   // The set that began on 30 December was already being played when this changed, so it keeps its faces and order.
@@ -35,10 +35,7 @@ function set(day, category, audience = '', practice = 0) {
   const globalPicks = rotate(worldwide, from(15 - first, outside)).slice(0, outside);
   const places = new Set((opening ? [...REGIONAL].sort((a, b) => a - b) : REGIONAL).slice(0, share));
   const ranked = Array.from({ length: 15 }, (_, i) => places.has(i) ? favored.shift() : globalPicks.shift());
-  const chosen = new Set(ranked);
-  const practicePool = [...regional, ...worldwide].filter(person => !chosen.has(person));
-  const lineup = practice ? rotate(practicePool, cycle * 15 + practice).slice(0, 15) : ranked;
-  return lineup.map(({ markets, crossover, ...person }) => {
+  return ranked.map(({ markets, crossover, ...person }) => {
     const pattern = createHash('sha256').update(person.portrait).digest()[0] % 6;
     return { ...person, pattern };
   });

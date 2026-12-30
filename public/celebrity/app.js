@@ -2,29 +2,9 @@ const panel = document.getElementById('panel');
 const statusLine = document.getElementById('status');
 const boardLink = document.querySelector('.board-link');
 const categories = GAMES.celebrity.levels;
-const practiceKey = () => 'celebrity-practice-' + session.lineup;
-
-function savedPractice() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(practiceKey()));
-    if (saved?.day === session.day && Array.isArray(saved.faces) && saved.faces.length <= 15) return saved;
-    localStorage.removeItem(practiceKey());
-  } catch {}
-}
-
-function savePractice() {
-  // A short retry must never overwrite an unfinished full practice set.
-  if (practice.retry) return;
-  try {
-    if (session.current) {
-      const { offset, faces } = practice;
-      localStorage.setItem(practiceKey(), JSON.stringify({ day: session.day, offset, faces }));
-    } else localStorage.removeItem(practiceKey());
-  } catch {}
-}
 const filters = new URLSearchParams(location.search);
 let audience = Club.continent();
-let category, session, practice, busy = false;
+let category, session, busy = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -50,7 +30,7 @@ function screen(...nodes) {
 }
 
 function choose() {
-  practice = session = category = null;
+  session = category = null;
   audience = Club.continent();
   boardLink.href = boardURL();
   const grid = el('div', 'categories');
@@ -80,7 +60,6 @@ async function start(key) {
   audience = Club.continent();
   const result = await request('load');
   if (!result) return;
-  practice = null;
   session = result;
   audience = result.audience;
   boardLink.href = boardURL();
@@ -132,14 +111,13 @@ function boardURL() {
 }
 
 const total = rows => rows.reduce((sum, row) => sum + row.points, 0);
-const setName = () => (practice ? 'Practice · ' : '') + categories[category] + ' · ' + (CONTINENTS[audience] || 'Global');
+const setName = () => categories[category] + ' · ' + (CONTINENTS[audience] || 'Global');
 
 function header(index) {
   const info = el('div', 'round-head');
-  const retry = practice?.retry;
-  const start = retry ? 0 : index - index % 5;
-  const count = retry ? practice.people.length : 5;
-  const label = retry ? 'Retry' : `Round ${Math.floor(index / 5) + 1}/3`;
+  const start = index - index % 5;
+  const count = 5;
+  const label = `Round ${Math.floor(index / 5) + 1}/3`;
   info.append(el('span', '', setName()), el('span', 'category', `${label} · Face ${index - start + 1}/${count}`));
   const track = el('div', 'face-track');
   track.setAttribute('aria-hidden', 'true');
@@ -159,16 +137,10 @@ async function attempt(action, pick) {
   const person = session.current;
   const index = session.results.length;
   const data = { index, stage: person.stage, pick };
-  if (practice) {
-    practice.faces = FaceQuiz.advance(practice.people, practice.faces, { ...data, action });
-    session = { ...FaceQuiz.view(practice.people, practice.faces), day: session.day, lineup: session.lineup };
-    savePractice();
-  } else {
-    const result = await request(action, data);
-    if (!result) return;
-    session = result;
-    if (!index && !person.stage) Club.played('celebrity', session.day + ':' + category + ':' + (audience || 'global'));
-  }
+  const reply = await request(action, data);
+  if (!reply) return;
+  session = reply;
+  if (!index && !person.stage) Club.played('celebrity', session.day + ':' + category + ':' + (audience || 'global'));
   if (session.results.length > index) {
     if (session.results.length !== index + 1) return start(category);
     const result = session.results[index];
@@ -177,14 +149,7 @@ async function attempt(action, pick) {
     const { current } = FaceQuiz.streaks(session.results);
     if (current > 1) feedback.append(el('span', 'streak', `${current} in a row!`));
     const photo = portrait({ ...person, answer: result.answer }, true);
-    if (practice?.retry && !session.current) {
-      const hits = session.results.filter(row => row.correct).length;
-      screen(el('h2', '', 'Retry complete'), photo, el('strong', '', result.answer), feedback,
-        el('p', 'soft', `${hits} of ${index + 1} correct · Practice only`),
-        button('Back to results', () => start(category)));
-      return;
-    }
-    if (!practice?.retry && (index + 1) % 5 === 0) {
+    if ((index + 1) % 5 === 0) {
       const finish = el('div', 'last-face');
       const detail = el('div', '');
       detail.append(el('strong', '', result.answer), feedback);
@@ -227,16 +192,6 @@ function show() {
   screen(...nodes);
 }
 
-async function replay(offset, faces = [], retry = false) {
-  const result = await request('practice', { offset });
-  if (!result) return;
-  const people = retry ? result.people.filter((_, i) => !session.results[i].correct) : result.people;
-  practice = { people, faces, offset, retry };
-  session = { ...FaceQuiz.view(practice.people, faces), day: session.day, lineup: session.lineup };
-  savePractice();
-  show();
-}
-
 function summary(lastFace) {
   const { results, board } = session;
   const round = results.length / 5;
@@ -251,19 +206,10 @@ function summary(lastFace) {
     entry.append(el('strong', '', last ? `Round ${index + 1}` : row.answer), el('span', value ? 'earned' : '', '+' + value));
     list.append(entry);
   }
-  const rank = el('p', 'soft', practice ? 'Practice · Unranked' :
-    `${total(results)} total · ${board?.rank ? '#' + board.rank + ' of ' + board.of : 'Score saved'}`);
+  const rank = el('p', 'soft', `${total(results)} total · ${board?.rank ? '#' + board.rank + ' of ' + board.of + ' this week' : 'Score saved'}`);
   const actions = el('div', 'actions');
   if (last) {
-    const saved = !practice && savedPractice();
-    if (saved) actions.append(button('Resume practice', () => replay(saved.offset, saved.faces)));
-    actions.append(el('p', 'soft', 'Play again for practice'), button('Same faces', () => replay(0)),
-      button('Different faces', () => replay(1 + Math.floor(Math.random() * 10000)), 'btn ghost'));
-    if (!practice) {
-      const missed = results.filter(row => !row.correct).length;
-      if (missed) actions.append(button(`Retry missed faces (${missed})`, () => replay(0, [], true), 'secondary'));
-      actions.append(button('Share score', share, 'secondary'));
-    }
+    actions.append(button('Share score', share));
     actions.append(button('Choose another category', choose, 'secondary'));
   } else {
     actions.append(button('Next round', show), button('Come back later', choose, 'secondary'));

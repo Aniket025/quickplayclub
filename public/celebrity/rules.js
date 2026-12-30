@@ -1,4 +1,4 @@
-// Practice uses the same rules locally. Only the server can advance a ranked set.
+// Used by the server. Only the server can advance a set.
 (function (root) {
   function normalize(name) {
     return name.normalize('NFD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '');

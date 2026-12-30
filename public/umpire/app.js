@@ -44,45 +44,35 @@ function home() {
     <p class="soft">${nice(day)} · ${BALLS} close calls, the same for everyone</p>
     <div class="box">📺 <b>Review:</b> the replay plays once, then you decide<br>🔮 <b>What next?</b> it freezes, you predict<br>⏱ No rush, but quicker calls score more</div>
     ${mine?.done
-      ? `<p class="soft">Today’s score</p><p class="big">${num(mine.done.score)}</p><button data-do="see">See result and share</button><button class="q" data-do="practice">Practice over (not ranked)</button>`
-      : `<button data-do="play">${sofar >= BALLS ? 'See my result' : sofar ? `Continue · ball ${sofar + 1} of ${BALLS}` : 'Play today’s 10 balls'}</button>${d.seen ? '' : '<p class="soft">You get one practice ball first.</p>'}`}
-    <button class="q" data-do="board">🏆 Today’s board</button>
+      ? `<p class="soft">Today’s score</p><p class="big">${num(mine.done.score)}</p><button data-do="see">See result and share</button><p class="soft">Ten new balls tomorrow.</p>`
+      : `<button data-do="play">${sofar >= BALLS ? 'See my result' : sofar ? `Continue · ball ${sofar + 1} of ${BALLS}` : 'Play today’s 10 balls'}</button>`}
+    <button class="q" data-do="board">🏆 This week’s board</button>
     <div class="nametag" data-me></div>
     <div class="stats"><div><b>🔥 ${streak(d)}</b>day streak</div><div><b>${all.length}</b>overs</div><div><b>${all.length ? num(Math.max(...all.map(r => r.done.score))) : '–'}</b>best</div></div>`);
   Names.fill();
   submit(day);
-  on({ play: start, see: () => summary(day, mine.calls), practice: () => over(today(), 1 + Math.floor(Math.random() * 1e6)), board });
+  on({ play: () => over(day), see: () => summary(day, mine.calls), board });
 }
 
 // ---------- an over ----------
-function start() {
-  const d = load();
-  if (d.seen) return over(today(), 0);
-  // One easy, unscored ball to learn the buttons.
-  review({ kind: 'runout', answer: 0, margin: 26, at: 2000, p: 0.5 }, 'Practice ball', () => {}, () => {
-    const d = load(); d.seen = true; save(d); over(today(), 0);
-  }, 'Start the over');
-}
-
-// n is 0 for today's over, which is saved ball by ball; anything else is practice.
-function over(day, n) {
-  const balls = Umpire.set(day, n), daily = n === 0;
-  const calls = daily ? load().days[day]?.calls || [] : [];
-  Club.played('umpire', `${day}:${daily ? 0 : n}`);
+// Today's over, saved ball by ball.
+function over(day) {
+  const balls = Umpire.set(day);
+  const calls = load().days[day]?.calls || [];
+  Club.played('umpire', `${day}:0`);
   const keep = () => {
-    if (!daily) return;
     const d = load(); d.days[day] = { ...d.days[day], calls }; save(d);
   };
   const next = () => {
     if (calls.length >= BALLS) {
-      if (daily) { const d = load(); d.days[day] = { calls, done: Umpire.result(balls, calls) }; save(d); }
-      return summary(day, calls, n);
+      const d = load(); d.days[day] = { calls, done: Umpire.result(balls, calls) }; save(d);
+      return summary(day, calls);
     }
     const i = calls.length;
     review(balls[i], `Ball ${i + 1} of ${BALLS}`, call => {
       // The ball is used up once its replay starts, so reloading cannot show it again.
       calls[i] = call; keep();
-      if (daily && call !== null && calls.length >= BALLS) Club.score('umpire', day, 'daily', { calls }); // now, in case they leave before See my result
+      if (call !== null && calls.length >= BALLS) Club.score('umpire', day, 'daily', { calls }); // now, in case they leave before See my result
     }, next, i + 1 === BALLS ? 'See my result' : 'Next ball →', balls, calls, i);
   };
   next();
@@ -172,22 +162,21 @@ function verdict(ball, label, call, next, nextLabel, balls, calls, i) {
 }
 
 // ---------- result and board ----------
-function summary(day, calls, n = 0) {
-  const balls = Umpire.set(day, n), r = Umpire.result(balls, calls);
+function summary(day, calls) {
+  const balls = Umpire.set(day), r = Umpire.result(balls, calls);
   const squares = r.each.map(p => p ? '🟩' : '🟥');
   const grid = squares.slice(0, 5).join('') + '\n' + squares.slice(5).join('');
   const text = `Third Umpire · ${nice(day)}\n${grid}\n${r.right}/${BALLS} calls · ${num(r.score)} pts\nWould you have given it?\n${location.origin}/umpire/`;
-  screen(`<p class="soft">${n ? 'Practice over' : 'Your over'}</p><p class="big">${num(r.score)}</p>
+  screen(`<p class="soft">Your over</p><p class="big">${num(r.score)}</p>
     <h1>${r.right} of ${BALLS} · ${Umpire.title(r.right)}</h1>
     <p class="squares">${grid}</p>
-    <p class="soft" id="rank">${n ? 'Practice does not go on the board.' : ''}</p>
+    <p class="soft" id="rank"></p>
     <button data-do="share">Share my over</button>
-    ${n ? '' : '<button class="q" data-do="board">🏆 Today’s board</button>'}
-    <button class="q" data-do="practice">Practice over (not ranked)</button>
+    <button class="q" data-do="board">🏆 This week’s board</button>
+    <p class="soft">Ten new balls tomorrow.</p>
     <div class="row">${allGames}</div>`, { bar: nice(day), close: home });
   on({
     board,
-    practice: () => over(today(), 1 + Math.floor(Math.random() * 1e6)),
     share: async el => {
       try {
         if (navigator.share) await navigator.share({ text });
@@ -195,7 +184,7 @@ function summary(day, calls, n = 0) {
       } catch (e) { if (e.name !== 'AbortError') el.textContent = 'Could not share'; }
     }
   });
-  if (!n) submit(day);
+  submit(day);
 }
 
 // The server works out the score from the calls; the first over of the day counts.
@@ -203,7 +192,7 @@ async function submit(day) {
   const run = load().days[day];
   const show = () => {
     const spot = $('rank'), now = load().days[day];
-    if (spot && now?.board) spot.textContent = `🌍 #${now.board.rank} of ${now.board.of} on today’s board as ${Club.name()}`;
+    if (spot && now?.board) spot.textContent = `🌍 #${now.board.rank} of ${now.board.of} on this week’s board as ${Club.name()}`;
     if (spot && now?.board) Names.ask(spot);
   };
   if (!run?.done || day !== today()) return;
@@ -215,15 +204,15 @@ async function submit(day) {
 }
 
 async function board() {
-  screen(`<h1>🌍 Today’s best umpires</h1><p class="soft">Your first over of the day counts.</p><div id="list"><p class="soft">Loading…</p></div>`,
-    { bar: 'Today’s board', close: home });
+  screen(`<h1>🌍 This week’s best umpires</h1><p class="soft">Your first over each day adds to your week.</p><div id="list"><p class="soft">Loading…</p></div>`,
+    { bar: 'This week’s board', close: home });
   const spot = $('list');
   const rows = (await Club.board('umpire', today()))?.scores?.daily;
   if (!spot.isConnected) return;
   if (!rows) return void (spot.innerHTML = '<p class="soft">The board could not be loaded. Try again soon.</p>');
   const row = (place, r) => `<div class="li ${r.me ? 'me' : ''}"><span>${place} · ${esc(r.nick)}${r.me ? ' (you)' : ''}</span><b>${num(r.score)}</b></div>`;
   spot.innerHTML = rows.top.length ? rows.top.map((r, i) => row(i + 1, r)).join('') + (rows.rank > rows.top.length ? `<p class="soft">You are #${rows.rank} of ${rows.of}</p>` : '')
-    : '<p class="soft">Nobody yet today. Be the first.</p>';
+    : '<p class="soft">Nobody yet this week. Be the first.</p>';
 }
 
 // Leaving the page while a replay is running uses up that ball; leaving while it waits for a call does not.

@@ -202,7 +202,7 @@ function submit() {
   if (!pending && !state.rank) {
     pending = Club.score('recall', day, 'daily', {}).then(board => {
       if (board?.rank && day === today()) {
-        state.rank = `#${board.rank} of ${board.of} today`;
+        state.rank = `#${board.rank} of ${board.of} this week`;
       }
     });
   }

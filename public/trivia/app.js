@@ -49,7 +49,7 @@ async function fullTime() {
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } } catch {}
     }));
   const board = await Club.score('trivia', day, 'daily', {});
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} today` : 'Your score could not reach the board.';
+  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} this week` : 'Your score could not reach the board.';
   if (board?.rank) Names.ask(rank);
 }
 

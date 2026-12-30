@@ -105,7 +105,7 @@ async function finish() {
   await ask('load'); // the table now includes this score
   if (!game) return;
   const country = game.country ? nameOf(game.country) : '';
-  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} players today` : 'Your score could not reach the board.';
+  rank.textContent = board?.rank ? `#${board.rank} of ${board.of} players this week` : 'Your score could not reach the board.';
   const share = button(country ? `Call in ${country}` : 'Challenge a friend', async () => {
     const marks = game.rounds.map(r => r.points ? '🟩' : '🟥').join('');
     const text = `Country Cup ${day}\n${marks} ${score} points${country ? ` for ${flagOf(game.country)} ${country}` : ''}\nPlay for your country: ${location.origin}/cup/`;

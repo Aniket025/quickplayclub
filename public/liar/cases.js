@@ -1,5 +1,5 @@
 // Makes the cases for One Liar: one thief, exactly one false statement, one possible answer.
-// The server makes the daily cases with a seed it keeps to itself; the page makes only practice cases.
+// The server makes the daily cases with a seed it keeps to itself; the page only reads them.
 (function (root) {
   const NAMES = ['Asha', 'Ben', 'Chen', 'Dara', 'Eli', 'Femi', 'Gita', 'Hugo'];
   const TRAITS = { hat: 'a hat', glasses: 'glasses', scarf: 'a scarf' };

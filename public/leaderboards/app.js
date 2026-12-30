@@ -1,7 +1,11 @@
 // The leaderboards page. community.js gives it `mine`, `load`, `send`, `el` and `today`.
 const ids = Object.keys(GAMES).filter(g => Object.keys(GAMES[g].levels).length); // a game appears here once games.js gives it levels
 const middle = g => { const l = Object.keys(GAMES[g].levels); return l[Math.floor(l.length / 2)]; };
-const points = (g, n) => GAMES[g].points ? n.toLocaleString() : n.toFixed(1) + '%';
+const points = n => Math.round(n).toLocaleString(); // a week's total
+const daysPlayed = r => game === 'celebrity' ? '' : `${r.days} ${r.days === 1 ? 'day' : 'days'}`;
+const note = (...parts) => parts.filter(Boolean).join(' · ');
+// "28 Dec – 3 Jan"
+const dates = () => data?.week ? data.week.map(d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })).join(' – ') : '';
 const query = new URLSearchParams(location.search);
 const MEDALS = ['🥇', '🥈', '🥉'], SHORT = 5;
 let data, game, level, area = '', all = false; // area '' is the whole world
@@ -32,11 +36,14 @@ function pick(g) {
   if (g === 'celebrity') level = Object.hasOwn(GAMES[g].levels, category) ? category : 'movies';
   configureArea();
   $('boardName').textContent = GAMES[g].name;
-  $('boardNote').textContent = g === 'celebrity' ? `Three-day leaderboard · ${CONTINENTS[Club.continent()] || 'Global'}` : `Today’s best · ${GAMES[g].note}`;
+  boardNote();
   playLink();
   const levels = Object.entries(GAMES[g].levels);
   $('levels').hidden = levels.length < 2;
   $('levels').replaceChildren(...levels.map(([key, name]) => { const b = el('button', '', name); b.dataset.level = key; return b; }));
+}
+function boardNote() {
+  $('boardNote').textContent = note('This week', dates(), game === 'celebrity' ? CONTINENTS[Club.continent()] || 'Global' : '');
 }
 function playLink() {
   $('boardPlay').href = game === 'celebrity' ?
@@ -70,13 +77,12 @@ function board() {
   const list = game !== 'celebrity' && area ? on.regions[area] || [] : on.top;
   MEDALS.forEach((medal, i) => {
     const r = list[i], li = el('li', r ? r.me ? 'me' : '' : 'open');
-    li.append(el('span', 'medal', medal), el('b', '', r ? r.nick : 'Open'), el('small', '', r ? r.me ? 'You' : CONTINENTS[r.continent] || '\u00a0' : 'Could be you'), el('strong', '', r ? points(game, r.score) : '–'));
+    li.append(el('span', 'medal', medal), el('b', '', r ? r.nick : 'Open'), el('small', '', r ? r.me ? 'You' : CONTINENTS[r.continent] || '\u00a0' : 'Could be you'), el('small', '', r ? daysPlayed(r) : ''), el('strong', '', r ? points(r.score) : '–'));
     $('podium').append(li);
   });
-  list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), area ? '' : CONTINENTS[r.continent], points(game, r.score), r.me));
-  const when = game === 'celebrity' ? 'this set' : 'today';
-  const where = game === 'celebrity' ? '' : ' in the world';
-  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} ${when}.` : `${on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}.` : `No scores yet ${when}.`} You are not on this board yet. ${data.needs || ''}`; // players leave halfway and wonder where their score is
+  list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), note(area ? '' : CONTINENTS[r.continent], daysPlayed(r)), points(r.score), r.me));
+  const where = game === 'celebrity' ? '' : ' in the world', more = game === 'celebrity' || Club.playedToday().includes(game) ? '' : ' Play today to add to your score.';
+  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} this week.${more}` : `${on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far this week.` : 'No scores yet this week.'} You are not on this board yet. ${data.needs || ''}`; // players leave halfway and wonder where their score is
 }
 function race() {
   const list = data?.race || [], most = Math.max(1, ...list.map(r => r.n));
@@ -116,7 +122,7 @@ async function refresh() {
     const busy = ids.filter(g => data?.leaders?.[g]), best = busy.find(g => Club.playedToday().includes(g)) || busy[0];
     if (best && !busy.includes(game)) { pick(best); return refresh(); }
   }
-  if (game === 'celebrity') $('boardNote').textContent = `Three-day leaderboard · ${CONTINENTS[lineup] || 'Global'}`;
+  boardNote();
   tiles(); inView(); board(); race(); players(); you();
   const box = $('nick').elements.nick;
   if (document.activeElement !== box) box.value = mine.nick || '';

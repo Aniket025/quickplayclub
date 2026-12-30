@@ -1,4 +1,4 @@
-// Makes a safe: clues that leave exactly one code, with no clue to spare. Used by the page (practice) and the server (daily).
+// Makes a safe: clues that leave exactly one code, with no clue to spare. Used by the server; the page only reads the clues.
 (function (root) {
   // easy: one clue says that nothing is right, which clears several digits at once
   const LEVELS = [{ size: 3, clues: 4, easy: true }, { size: 3, clues: 4 }, { size: 4, clues: 5 }];

@@ -218,9 +218,7 @@ for (const region of Object.keys(GAMES.celebrity.levels)) {
   const people = celebrity.set(cycle, region);
   assert.strictEqual(new Set(people.map(p => p.answer)).size, 15);
   assert.deepStrictEqual(people, celebrity.set(cycle, region));
-  for (const other of [celebrity.set('2027-01-02', region), celebrity.set(cycle, region, '', 1)]) {
-    assert.strictEqual(new Set([...people, ...other].map(p => p.answer)).size, 30);
-  }
+  assert.strictEqual(new Set([...people, ...celebrity.set('2027-01-02', region)].map(p => p.answer)).size, 30);
   for (const q of library[region]) {
     assert(fs.existsSync(path.join(__dirname, '../public', q.portrait)), q.portrait);
     assert(fs.statSync(path.join(__dirname, '../public', q.portrait)).size < 80000, q.portrait + ' is too large: crop it to the face and save it as a JPG');
@@ -251,12 +249,11 @@ for (const region of Object.keys(GAMES.celebrity.levels)) {
 for (const [category, people] of Object.entries(library)) {
   for (const audience of Object.keys(CONTINENTS)) {
     const ranked = celebrity.set(cycle, category, audience);
-    const practice = celebrity.set(cycle, category, audience, 1);
     const familiar = new Set(people.filter(person => person.markets.includes(audience)).map(person => person.answer));
     assert.strictEqual(ranked.filter(person => familiar.has(person.answer)).length, Math.min(11, familiar.size));
-    assert.strictEqual(new Set([...ranked, ...practice].map(person => person.answer)).size, 30);
+    assert.strictEqual(new Set(ranked.map(person => person.answer)).size, 15);
     const eligible = new Set(people.filter(person => person.crossover || familiar.has(person.answer)).map(person => person.answer));
-    assert([...ranked, ...practice].every(person => eligible.has(person.answer)));
+    assert(ranked.every(person => eligible.has(person.answer)));
     assert.deepStrictEqual(ranked, celebrity.set(cycle, category, audience));
   }
 }
@@ -420,3 +417,13 @@ console.log('safe ok');
   assert.deepStrictEqual(saved, [['liar:daily', 'won', 900], ['liar:daily', 'mixed', 585], ['liar:daily', 'lost', 0]]);
   console.log('finished ok');
 })().catch(e => { console.error(e); process.exit(1); });
+
+const { week, setsFrom } = require('../api/_week');
+for (const day of ['2026-12-28', '2026-12-30', '2027-01-03']) assert.deepStrictEqual(week(day), ['2026-12-28', '2027-01-03'], 'Monday to Sunday, across the new year');
+assert.deepStrictEqual(week('2027-01-04'), ['2027-01-04', '2027-01-10'], 'a new board on Monday');
+assert.strictEqual(setsFrom('2027-01-04'), '2027-01-02');
+console.log('week ok');
+// One round that counts, and nothing that looks like a score but is not: players took practice points for real ones.
+for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']) {
+  assert(!/practi[cs]e|not ranked|unranked/i.test(fs.readFileSync(path.join(__dirname, '../public', id, file), 'utf8')), `${id}/${file}: no practice rounds`);
+}

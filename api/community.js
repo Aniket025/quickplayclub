@@ -4,6 +4,7 @@ require('../public/games.js');
 const SCORERS = require('./_games');
 const { GAMES, IDEAS, CONTINENTS } = globalThis;
 const { RUNS, catchUp } = require('./_finished');
+const { shift, week, setsFrom } = require('./_week');
 const known = game => Object.hasOwn(GAMES, game);
 // A game's play count starts at its `plays` number; every game played is added on top.
 const plays = async (q, game) => GAMES[game].plays + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;
@@ -12,11 +13,13 @@ const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$
 
 // Today, allowing for the player's time zone.
 const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Math.abs(Date.parse(v) - Date.parse(new Date().toISOString().slice(0, 10))) <= 86400000;
-// Who is first in every game today, on the level each board opens with.
+// Who is first in every game this week, on the level each board opens with.
 async function leaders(q, day, me, audience) {
-  const rows = await q(`select distinct on (s.level) s.level, s.visitor = $2 as me, p.nick, s.score from $S.scores s join $S.players p on p.id = s.visitor
-    where s.day = case when s.level like 'celebrity:%' then $3 else $1 end
-    and not p.hidden order by s.level, s.score desc, s.at`, [day, me, SCORERS.celebrity.period()]);
+  const [monday, sunday] = week(day);
+  const rows = await q(`select distinct on (t.level) t.level, p.id = $3 as me, p.nick, t.score from
+    (select level, visitor, sum(score)::real as score, max(at) as at from $S.scores
+      where day between case when level like 'celebrity:%' then $4 else $1 end and $2 group by level, visitor) t
+    join $S.players p on p.id = t.visitor where not p.hidden order by t.level, t.score desc, t.at`, [monday, sunday, me, setsFrom(monday)]);
   const first = Object.fromEntries(rows.map(({ level, ...r }) => [level, r]));
   return Object.fromEntries(Object.keys(GAMES).map(g => {
     const levels = Object.keys(GAMES[g].levels);
@@ -39,14 +42,15 @@ module.exports = handler(async (req, res, q) => {
       Promise.all(Object.keys(GAMES).map(async g => [g, await plays(q, g)])),
       q(`select p.continent, count(*)::int as n from $S.plays x join $S.players p on p.id = x.visitor where p.continent <> '' and not p.hidden and x.at > now() - interval '7 days' group by p.continent order by n desc`),
     ]);
-    if (isDay(day)) await catchUp(q, day, params.get('leaders') ? Object.keys(GAMES) : [game], player);
+    // Yesterday too, for rounds finished late in the evening.
+    if (isDay(day)) for (const d of [day, shift(day, -1)]) await catchUp(q, d, params.get('leaders') ? Object.keys(GAMES) : [game], player);
     const scores = {};
     const audience = area(params.get('audience'));
     if (game === 'celebrity') {
       const quiz = SCORERS.celebrity;
-      const period = quiz.period();
+      const now = isDay(day) ? day : new Date().toISOString().slice(0, 10);
       for (const level of Object.keys(GAMES[game].levels)) {
-        scores[level] = await top(q, game, period, quiz.level(level, audience), me);
+        scores[level] = await top(q, game, now, quiz.level(level, audience), me);
       }
     } else if (isDay(day)) {
       for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, day, level, me);
@@ -54,7 +58,7 @@ module.exports = handler(async (req, res, q) => {
     const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me, audience) : undefined;
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
-    return res.status(200).json({ players, builders, votes, requests, scores, needs: SCORERS[game]?.incomplete, leaders: firsts, you, race, plays: Object.fromEntries(counts) });
+    return res.status(200).json({ players, builders, votes, requests, scores, needs: SCORERS[game]?.incomplete, week: isDay(day) ? week(day) : undefined, leaders: firsts, you, race, plays: Object.fromEntries(counts) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
   const b = body(req, 60000);
