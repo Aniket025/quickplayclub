@@ -18,3 +18,5 @@
 .nametag .me-save:disabled{opacity:.6}
 @media (max-width:760px){.hero .nametag{margin:14px auto}}
 @media (min-width:761px){.hero .nametag{margin:0 0 18px;text-align:left}}
+/* A long name must not widen the homepage; it is cut short instead. */
+.hero .nametag{contain:inline-size}

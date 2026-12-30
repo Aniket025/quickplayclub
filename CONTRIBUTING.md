@@ -34,7 +34,7 @@ Add it only if a player can forget something mid-game that the screen no longer 
      <p class="rules-eg"><b>Example:</b> 9.98 beats 10.05.</p>
    </template>
    ```
-2. Load `/help.js` after `/club.js` and before your game. It puts the "?" in the top bar, so the page needs the usual `<nav><div class="wrap">`.
+2. Load `/help.js` after `/club.js` and before your game. It puts a Help button beside the player's name, so the page needs `<div class="nametag" data-me></div>`.
 3. Stop the game while the rules are open:
    ```js
    Help.on(() => { /* stop */ }, ms => { /* carry on; the rules were open for ms */ });

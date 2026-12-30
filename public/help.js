@@ -1,4 +1,4 @@
-// The "?" button and the rules popup. For games with something a player can forget once they are playing.
+// The Help button, beside the player's name, and the rules popup. For games with something a player can forget once they are playing.
 // Put the rules in <template id="rules">, link /help.css, and load this before the game's own script.
 (function () {
   const rules = document.getElementById('rules'), box = document.createElement('dialog'), ask = document.createElement('button');
@@ -6,9 +6,12 @@
   box.setAttribute('aria-labelledby', 'rules-title');
   box.innerHTML = '<h2 id="rules-title">How to play</h2><div class="rules-text"></div><p class="rules-note" role="status"></p><button type="button" class="rules-ok">Back to the game</button>';
   box.querySelector('.rules-text').append(rules.content);
-  ask.type = 'button'; ask.className = 'rules-ask'; ask.textContent = '?';
-  ask.setAttribute('aria-label', 'How to play'); ask.setAttribute('aria-haspopup', 'dialog');
-  document.querySelector('nav .wrap').append(ask);
+  ask.type = 'button'; ask.className = 'rules-ask'; ask.textContent = 'Help';
+  ask.setAttribute('aria-label', 'Help: how to play'); ask.setAttribute('aria-haspopup', 'dialog');
+  const tag = document.querySelector('[data-me]'), line = document.createElement('div');
+  line.className = 'me-line';
+  tag.replaceWith(line);
+  line.append(tag, ask);
   document.body.append(box);
   const note = box.querySelector('.rules-note'), opened = [], closed = [];
   let since = 0;

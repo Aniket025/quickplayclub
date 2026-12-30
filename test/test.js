@@ -150,7 +150,7 @@ console.log('names ok');
 for (const [id, game] of Object.entries(GAMES)) {
   const page = fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8'), at = page.indexOf('src="/help.js"');
   assert.strictEqual(at > 0, page.includes('<template id="rules">'), id + ': /help.js and <template id="rules"> go together');
-  if (at > 0) assert(page.includes('/help.css') && page.indexOf('<template id="rules">') < at && at < page.indexOf('src="app.js"'), id + ': link /help.css, then the rules, then /help.js, then the game');
+  if (at > 0) assert(page.includes('data-me') && page.includes('/help.css') && page.indexOf('<template id="rules">') < at && at < page.indexOf('src="app.js"'), id + ': link /help.css, then the rules, then /help.js, then the game');
 }
 for (const id of ['liar', 'safe', 'over']) assert(fs.readFileSync(path.join(__dirname, '../public', id, 'index.html'), 'utf8').includes('/help.js'), id + ': keep its rules popup');
 console.log('help ok');

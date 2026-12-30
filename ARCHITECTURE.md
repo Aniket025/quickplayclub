@@ -19,7 +19,7 @@ public/club.js             ───►  api/community.js          ───► 
 | `public/games.js` | The list of games, read by the pages and the server |
 | `public/club.js` | Shared by all games: player ID and name, play counts, daily boards |
 | `public/name.js` | Shared by all games: the name tag players can edit |
-| `public/help.js` | Shared: the "?" button and rules popup, for games that need it |
+| `public/help.js` | Shared: the Help button and rules popup, for games that need it |
 | `public/<game>/` | One folder per game |
 | `public/site.css` | Shared look |
 | `api/community.js` | The one server address: boards, votes, forms |

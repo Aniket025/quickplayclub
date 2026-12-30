@@ -83,14 +83,14 @@ ten: { name: 'Dead on Ten', path: '/ten/', plays: 0, levels: {}, note: '' }
 Players told us they forgot the rules as soon as a game started. Check these for every game:
 
 - [ ] **It explains itself while you play.** The screen says what to do now, in one short line. This is better than any instructions page.
-- [ ] **A "?" button, only if it is needed.** Ask: *can a player forget something mid-game that the screen no longer shows?* If yes, add the [rules popup](CONTRIBUTING.md#rules-popup). If no, leave it out. A quiz with four answers to tap does not need one.
+- [ ] **A Help button, only if it is needed.** Ask: *can a player forget something mid-game that the screen no longer shows?* If yes, add the [rules popup](CONTRIBUTING.md#rules-popup). If no, leave it out. A quiz with four answers to tap does not need one.
 - [ ] **The popup is short.** Three to five lines and one example or tip.
 - [ ] **Opening it is fair.** The game stops, the puzzle is hidden, and closing it puts the player back where they were.
 - [ ] **A reminder line** on the first round, if the first move is not obvious. It goes away once the player moves.
 - [ ] **Players can see and change their name** under the title, and are asked for one after a ranked score.
 - [ ] **It works on a phone** 360 pixels wide, with nothing cut off.
 
-| Game | "?" popup | Why |
+| Game | Help button | Why |
 |---|---|---|
 | One Liar | Yes | Exactly one is lying, two guesses, and what ✕ does |
 | Crack the Safe | Yes | What the green and yellow lights mean |
@@ -146,7 +146,7 @@ public/            what the browser gets
   games.js         the list of games
   club.js          shared: player name, play counts, daily boards
   name.js          shared: the name tag players can edit
-  help.js          shared: the "?" button and rules popup
+  help.js          shared: the Help button and rules popup
   photocopier/     one folder per game (also shootout/, trivia/, recall/, umpire/, over/, cup/, liar/, safe/)
   art/             game pictures and the mascot logo
 api/               server code and per-game scoring
