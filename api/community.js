@@ -3,8 +3,7 @@ const { area, boardKey, randomName, player, top, nickname } = require('./_boards
 require('../public/games.js');
 const SCORERS = require('./_games');
 const { GAMES, IDEAS, CONTINENTS } = globalThis;
-// Games whose answers stay on the server: the score comes from the saved round.
-const RUNS = { recall: 'recall_runs', trivia: 'trivia_runs', cup: 'cup_runs', liar: 'liar_runs', safe: 'safe_runs' };
+const { RUNS, catchUp } = require('./_finished');
 const known = game => Object.hasOwn(GAMES, game);
 // A game's play count starts at its `plays` number; every game played is added on top.
 const plays = async (q, game) => GAMES[game].plays + (await q(`select count(*)::int as n from $S.plays where game = $1`, [game]))[0].n;
@@ -40,6 +39,7 @@ module.exports = handler(async (req, res, q) => {
       Promise.all(Object.keys(GAMES).map(async g => [g, await plays(q, g)])),
       q(`select p.continent, count(*)::int as n from $S.plays x join $S.players p on p.id = x.visitor where p.continent <> '' and not p.hidden and x.at > now() - interval '7 days' group by p.continent order by n desc`),
     ]);
+    if (isDay(day)) await catchUp(q, day, params.get('leaders') ? Object.keys(GAMES) : [game], player);
     const scores = {};
     const audience = area(params.get('audience'));
     if (game === 'celebrity') {
@@ -99,7 +99,7 @@ module.exports = handler(async (req, res, q) => {
     const me = id(b.me), day = String(b.day), level = String(b.level);
     const game = String(b.game || 'photocopier'); // pages opened before games had names send none
     if (game === 'celebrity' || !me || !known(game) || !Object.hasOwn(SCORERS, game) || !Object.hasOwn(GAMES[game].levels, level) || !isDay(day)) return bad('That score could not be read.');
-    if (!await allow(q, req, 'score', 30)) return busy();
+    if (!await allow(q, req, 'score', 240)) return busy();
     let submission = b;
     if (RUNS[game]) {
       const [run] = await q(`select state from $S.${RUNS[game]} where day = $1 and visitor = $2`, [day, me]);

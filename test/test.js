@@ -406,3 +406,17 @@ assert.strictEqual(turn(still, 'try', 0, safes[0].code, 120000).safes[0].points,
 assert.strictEqual(turn(open, 'pause', 0, null, 0), open, 'a finished safe has no clock');
 console.log('safe ok');
 }
+
+// A finished round reaches its board even if the browser never asked for it; an unfinished one does not.
+(async () => {
+  const { catchUp } = require('../api/_finished');
+  const shut = points => ({ at: 1, picks: [0], points }), saved = [];
+  const runs = { won: [150, 300, 450], mixed: [0, 200, 385], lost: [0, 0, 0], halfway: [150, 200] };
+  const q = async (sql, v) => {
+    if (/^select/.test(sql)) return Object.entries(runs).map(([visitor, points]) => ({ visitor, state: { cases: points.map(shut) } }));
+    saved.push([v[1], v[2], v[3]]);
+  };
+  await catchUp(q, '2026-12-30', ['liar', 'shootout'], async () => {});
+  assert.deepStrictEqual(saved, [['liar:daily', 'won', 900], ['liar:daily', 'mixed', 585], ['liar:daily', 'lost', 0]]);
+  console.log('finished ok');
+})().catch(e => { console.error(e); process.exit(1); });

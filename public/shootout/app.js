@@ -212,7 +212,10 @@ function shoot(x, y, power) {
   const n = round.kicks.length, shot = { x, y, power }, out = Shootout.kick(round.key, n, shot);
   if (n === 0 && !round.practice) Club.played('shootout', day);
   round.kicks.push(shot);
-  if (!round.practice) keep('qpc-shootout', JSON.stringify(saved));
+  if (!round.practice) {
+    keep('qpc-shootout', JSON.stringify(saved));
+    if (saved.kicks.length >= Shootout.KICKS) Club.score('shootout', day, 'daily', { kicks: saved.kicks }); // now, in case they leave during the last kick
+  }
   const [bx, by] = out.ball;
   let kind = out.result;
   const target = { x: gx(bx), y: Math.max(56, gy(by)) };

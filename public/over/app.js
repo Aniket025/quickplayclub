@@ -184,7 +184,10 @@ function contact(now) {
   const out = Over.hit(round.key, n, shot);
   if (n === 0 && !round.practice) Club.played('over', day);
   round.shots.push(shot);
-  if (!round.practice) keep('qpc-over', JSON.stringify(saved));
+  if (!round.practice) {
+    keep('qpc-over', JSON.stringify(saved));
+    if (soFar().over) Club.score('over', day, 'daily', { shots: saved.shots }); // now, in case they leave during the last ball
+  }
   const clean = out.hit && out.quality > .8;
   state = { ...state, phase: 'play', at: now, shot, out, meet: { x: laneX(), y: height() }, freeze: calm || !out.hit ? 0 : clean ? 120 : 50, clean, view: { ...cam } };
   if (out.hit) { sound(out.quality > .5 ? 'crack' : 'soft'); if (out.quality > .5 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(clean ? 35 : 15); }

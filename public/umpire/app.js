@@ -82,6 +82,7 @@ function over(day, n) {
     review(balls[i], `Ball ${i + 1} of ${BALLS}`, call => {
       // The ball is used up once its replay starts, so reloading cannot show it again.
       calls[i] = call; keep();
+      if (daily && call !== null && calls.length >= BALLS) Club.score('umpire', day, 'daily', { calls }); // now, in case they leave before See my result
     }, next, i + 1 === BALLS ? 'See my result' : 'Next ball →', balls, calls, i);
   };
   next();
