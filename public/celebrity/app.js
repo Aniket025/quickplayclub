@@ -1,8 +1,8 @@
 const panel = document.getElementById('panel');
 const statusLine = document.getElementById('status');
 const boardLink = document.querySelector('.board-link');
-const regions = GAMES.celebrity.levels;
-const practiceKey = () => 'celebrity-practice-' + region;
+const categories = GAMES.celebrity.levels;
+const practiceKey = () => 'celebrity-practice-' + audience + ':' + category;
 
 function savedPractice() {
   try {
@@ -20,7 +20,10 @@ function savePractice() {
     } else localStorage.removeItem(practiceKey());
   } catch {}
 }
-let region, session, practice, busy = false;
+const filters = new URLSearchParams(location.search);
+const audienceFromLink = filters.get('audience');
+let audience = audienceFromLink === 'global' ? '' : Object.hasOwn(CONTINENTS, audienceFromLink) ? audienceFromLink : Club.continent();
+let category, session, practice, busy = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -47,12 +50,26 @@ function screen(...nodes) {
 
 function choose() {
   practice = session = null;
-  boardLink.href = '/leaderboards/?game=celebrity';
-  const grid = el('div', 'regions');
-  for (const key of ['bollywood', 'india', 'japan', 'world']) {
-    grid.append(button(regions[key], () => start(key), 'region ' + key));
+  boardLink.href = boardURL();
+  const preference = el('label', 'audience', 'Playing for');
+  const select = el('select', '');
+  select.append(new Option('Global mix', ''), ...Object.entries(CONTINENTS).map(([key, name]) => new Option(name, key)));
+  select.value = audience;
+  select.onchange = () => {
+    audience = select.value;
+    if (audience) Club.setContinent(audience);
+    filters.set('audience', audience || 'global');
+    filters.delete('category');
+    history.replaceState(null, '', '?' + filters);
+    boardLink.href = boardURL();
+  };
+  preference.append(select);
+  const grid = el('div', 'categories');
+  for (const [key, label] of Object.entries(categories)) {
+    grid.append(button(label, () => start(key), 'category-choice ' + key));
   }
-  screen(el('h2', '', 'Choose a set'), el('p', 'soft', '3 rounds of 5 faces · 2 guesses each'), grid,
+  screen(el('h2', '', 'Choose a category'), preference,
+    el('p', 'soft', 'Regional favorites mixed with faces from around the world.'), grid,
     el('p', 'soft', 'Play at your pace. New sets every 3 days.'));
 }
 
@@ -61,20 +78,20 @@ async function request(action, data = {}) {
   busy = true;
   panel.setAttribute('aria-busy', 'true');
   panel.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
-  const result = await Club.celebrity(session?.day, action, { region, ...data });
+  const result = await Club.celebrity(session?.day, action, { category, audience, ...data });
   busy = false;
   if (result) return result;
-  screen(el('h2', '', 'Couldn’t load the set'), button('Reload set', () => start(region)),
-    button('Choose another set', choose, 'secondary'));
+  screen(el('h2', '', 'Couldn’t load the set'), button('Reload set', () => start(category)),
+    button('Choose another category', choose, 'secondary'));
 }
 
 async function start(key) {
-  region = key;
+  category = key;
   const result = await request('load');
   if (!result) return;
   practice = null;
   session = result;
-  boardLink.href = '/leaderboards/?game=celebrity&region=' + region;
+  boardLink.href = boardURL();
   const completed = session.results.length;
   if (completed && completed % 5 === 0 && !session.current?.stage) summary();
   else show();
@@ -116,8 +133,14 @@ function portrait(person, full = false) {
   return frame;
 }
 
+function boardURL() {
+  const params = new URLSearchParams({ game: 'celebrity', audience: audience || 'global' });
+  if (category) params.set('category', category);
+  return '/leaderboards/?' + params;
+}
+
 const total = rows => rows.reduce((sum, row) => sum + row.points, 0);
-const setName = () => (practice ? 'Practice · ' : '') + regions[region];
+const setName = () => (practice ? 'Practice · ' : '') + categories[category] + ' · ' + (CONTINENTS[audience] || 'Global');
 
 function header(index) {
   const info = el('div', 'round-head');
@@ -138,10 +161,10 @@ async function attempt(action, pick) {
     const result = await request(action, data);
     if (!result) return;
     session = result;
-    if (!index && !person.stage) Club.played('celebrity', session.day + ':' + region);
+    if (!index && !person.stage) Club.played('celebrity', session.day + ':' + category + ':' + (audience || 'global'));
   }
   if (session.results.length > index) {
-    if (session.results.length !== index + 1) return start(region);
+    if (session.results.length !== index + 1) return start(category);
     const result = session.results[index];
     const feedback = el('p', result.correct ? 'feedback correct' : 'feedback',
       `${result.correct ? 'Correct!' : 'Missed'} +${result.points} · ${total(session.results)} total`);
@@ -220,7 +243,7 @@ function summary(lastFace) {
     actions.append(el('p', 'soft', 'Play again for practice'), button('Same faces', () => replay(0)),
       button('Different faces', () => replay(1 + Math.floor(Math.random() * 10000)), 'btn ghost'));
     if (!practice) actions.append(button('Share score', share, 'secondary'));
-    actions.append(button('Choose another set', choose, 'secondary'));
+    actions.append(button('Choose another category', choose, 'secondary'));
   } else {
     actions.append(button('Next round', show), button('Come back later', choose, 'secondary'));
   }
@@ -236,7 +259,7 @@ function summary(lastFace) {
 }
 
 async function share() {
-  const text = `Guess the Celebrity · ${regions[region]} · ${session.day}\n${total(session.results)}/1500\n${location.origin}/celebrity/`;
+  const text = `Guess the Celebrity · ${categories[category]} · ${session.day}\n${total(session.results)}/1500\n${location.origin}/celebrity/?category=${category}&audience=${audience || 'global'}`;
   try {
     if (navigator.share) await navigator.share({ text });
     else {
@@ -248,4 +271,6 @@ async function share() {
   }
 }
 
-choose();
+const categoryFromLink = filters.get('category');
+if (Object.hasOwn(categories, categoryFromLink)) start(categoryFromLink);
+else choose();

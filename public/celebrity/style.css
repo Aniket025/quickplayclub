@@ -29,14 +29,14 @@
 .results .earned{color:var(--green)}
 .score-total{margin:4px 0;color:var(--yellow);font-size:clamp(40px,10vw,56px);font-weight:900;line-height:1.1}
 @media (max-width:410px){main.wrap{width:calc(100% - 24px)}#panel{padding:12px}}
-.regions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.region{min-height:94px;border-radius:16px;font-weight:900;color:white;font-size:20px;box-shadow:inset 0 -5px #120d2633}
-.region:hover{filter:brightness(1.12)}
-.region:active{transform:translateY(2px)}
-.bollywood{background:#bc2068}
-.india{background:#ad4916}
-.japan{background:#663bc7}
-.world{background:#086c86}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.category-choice{min-height:94px;padding:10px;border-radius:16px;font-weight:900;color:white;font-size:20px;box-shadow:inset 0 -5px #120d2633}
+.category-choice:hover{filter:brightness(1.12)}
+.category-choice:active{transform:translateY(2px)}
+.movies{background:#bc2068}
+.sports{background:#ad4916}
+.music{background:#663bc7}
+.creators{background:#086c86}
 .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
 .tiles i:not(.open){background:#32265e;box-shadow:inset 0 0 0 1px #514382}
 #panel .soft{font-size:15px;margin-top:8px}
@@ -48,10 +48,12 @@
 .actions{display:flex;flex-direction:column;align-items:center}
 .actions .btn{width:min(100%,270px)}
 .actions .secondary{margin-top:6px}
-@media(max-width:410px){.round-head{font-size:12px;flex-wrap:wrap}.region{font-size:17px}}
+@media(max-width:410px){.round-head{font-size:12px;flex-wrap:wrap}.category-choice{font-size:17px}}
 .last-face{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px auto 10px}
 .last-face .portrait{width:84px;margin:0;flex:none}
 .last-face .feedback{margin-top:4px;padding:5px 8px}
 .round-track{display:flex;justify-content:center;gap:6px;margin:10px 0 15px}
 .round-track span{width:44px;height:6px;border-radius:6px;background:var(--line)}
 .round-track .filled{background:var(--yellow)}
+.audience{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-weight:800}
+.audience select{width:auto;max-width:65%;font-size:15px}

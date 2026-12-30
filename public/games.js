@@ -15,7 +15,7 @@
     },
     celebrity: {
       name: 'Guess the Celebrity', path: '/celebrity/', plays: 0,
-      levels: { bollywood: 'Bollywood', india: 'India', world: 'World', japan: 'Japan' }, note: '3 rounds of 5', points: true
+      levels: { movies: 'Movies & TV', sports: 'Sports', music: 'Music', creators: 'Creators & Personalities' }, note: '3 rounds of 5', points: true
     },
     safe: {
       name: 'Crack the Safe', path: '/safe/', plays: 0,

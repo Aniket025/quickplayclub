@@ -14,14 +14,15 @@ const contactOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s()-]+$
 // Today, allowing for the player's time zone.
 const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Math.abs(Date.parse(v) - Date.parse(new Date().toISOString().slice(0, 10))) <= 86400000;
 // Who is first in every game today, on the level each board opens with.
-async function leaders(q, day, me) {
+async function leaders(q, day, me, audience) {
   const rows = await q(`select distinct on (s.level) s.level, s.visitor = $2 as me, p.nick, s.score from $S.scores s join $S.players p on p.id = s.visitor
     where s.day = case when s.level like 'celebrity:%' then $3 else $1 end
     and not p.hidden order by s.level, s.score desc, s.at`, [day, me, SCORERS.celebrity.period()]);
   const first = Object.fromEntries(rows.map(({ level, ...r }) => [level, r]));
   return Object.fromEntries(Object.keys(GAMES).map(g => {
     const levels = Object.keys(GAMES[g].levels);
-    return [g, first[boardKey(g, levels[Math.floor(levels.length / 2)])]];
+    const level = levels[Math.floor(levels.length / 2)];
+    return [g, first[boardKey(g, g === 'celebrity' ? SCORERS.celebrity.level(level, audience) : level)]];
   }).filter(([, r]) => r));
 }
 
@@ -40,8 +41,17 @@ module.exports = handler(async (req, res, q) => {
       q(`select p.continent, count(*)::int as n from $S.plays x join $S.players p on p.id = x.visitor where p.continent <> '' and not p.hidden and x.at > now() - interval '7 days' group by p.continent order by n desc`),
     ]);
     const scores = {};
-    if (isDay(day)) for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, game === 'celebrity' ? SCORERS.celebrity.period() : day, level, me);
-    const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me) : undefined;
+    const audience = area(params.get('audience'));
+    if (game === 'celebrity') {
+      const quiz = SCORERS.celebrity;
+      const period = quiz.period();
+      for (const level of Object.keys(GAMES[game].levels)) {
+        scores[level] = await top(q, game, period, quiz.level(level, audience), me);
+      }
+    } else if (isDay(day)) {
+      for (const level of Object.keys(GAMES[game].levels)) scores[level] = await top(q, game, day, level, me);
+    }
+    const firsts = params.get('leaders') && isDay(day) ? await leaders(q, day, me, audience) : undefined;
     const [own] = me ? await q(`select nick from $S.players where id = $1`, [me]) : [];
     const you = me ? own?.nick || randomName(me) : '';
     return res.status(200).json({ players, builders, votes, requests, scores, leaders: firsts, you, race, plays: Object.fromEntries(counts) });

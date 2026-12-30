@@ -2,6 +2,10 @@
 const ids = Object.keys(GAMES).filter(g => Object.keys(GAMES[g].levels).length); // a game appears here once games.js gives it levels
 const middle = g => { const l = Object.keys(GAMES[g].levels); return l[Math.floor(l.length / 2)]; };
 const points = (g, n) => GAMES[g].points ? n.toLocaleString() : n.toFixed(1) + '%';
+const query = new URLSearchParams(location.search);
+const requestedAudience = query.get('audience');
+let audience = requestedAudience === 'global' ? '' : Object.hasOwn(CONTINENTS, requestedAudience) ?
+  requestedAudience : Club.continent();
 const MEDALS = ['🥇', '🥈', '🥉'], SHORT = 5;
 let data, game, level, area = '', all = false; // area '' is the whole world
 
@@ -20,22 +24,46 @@ function tiles() {
     b.dataset.game = g; b.setAttribute('aria-pressed', g === game);
     art.src = `/art/${g}.svg`; art.alt = ''; art.width = 400; art.height = 300;
     const caption = first ? `🥇 ${first.me ? 'You' : first.nick}` : data ? 'No scores yet' : '\u00a0';
-    b.append(art, el('b', '', GAMES[g].name), el('small', '', g === 'celebrity' ? '4 regional boards' : caption));
+    b.append(art, el('b', '', GAMES[g].name), el('small', '', g === 'celebrity' ? '4 category boards' : caption));
     if (played.includes(g)) { const tick = el('i', '', '✓'); tick.title = 'Played today'; b.append(tick); }
     return b;
   }));
 }
 function pick(g) {
   game = g; level = middle(g);
-  const region = new URLSearchParams(location.search).get('region');
-  if (g === 'celebrity' && Object.hasOwn(GAMES[g].levels, region)) level = region;
+  const category = query.get('category');
+  if (g === 'celebrity') level = Object.hasOwn(GAMES[g].levels, category) ? category : 'movies';
+  configureArea();
   $('boardName').textContent = GAMES[g].name;
   $('boardNote').textContent = g === 'celebrity' ? 'Three-day leaderboard · Completed rounds' : `Today’s best · ${GAMES[g].note}`;
-  $('boardPlay').href = GAMES[g].path;
+  playLink();
   const levels = Object.entries(GAMES[g].levels);
   $('levels').hidden = levels.length < 2;
   $('levels').replaceChildren(...levels.map(([key, name]) => { const b = el('button', '', name); b.dataset.level = key; return b; }));
 }
+function playLink() {
+  $('boardPlay').href = game === 'celebrity' ?
+    '/celebrity/?category=' + level + '&audience=' + (audience || 'global') : GAMES[game].path;
+}
+
+function configureArea() {
+  const select = $('area');
+  const celebrity = game === 'celebrity';
+  select.previousElementSibling.textContent = celebrity ? 'Lineup region' : 'From';
+  select.replaceChildren(new Option(celebrity ? 'Global mix' : 'the world', ''),
+    ...Object.entries(CONTINENTS).map(([key, label]) => new Option(label, key)));
+  select.value = celebrity ? audience : area;
+}
+
+function address() {
+  const params = new URLSearchParams({ game });
+  if (game === 'celebrity') {
+    params.set('category', level);
+    params.set('audience', audience || 'global');
+  }
+  history.replaceState(null, '', '?' + params);
+}
+
 function board() {
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === level));
   document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === game));
@@ -43,7 +71,7 @@ function board() {
   $('podium').replaceChildren(); $('mine').textContent = '';
   if (!on) return message($('scores'), 'The board could not be loaded. Try again soon.');
   $('scores').replaceChildren();
-  const list = area ? on.regions[area] || [] : on.top;
+  const list = game !== 'celebrity' && area ? on.regions[area] || [] : on.top;
   MEDALS.forEach((medal, i) => {
     const r = list[i], li = el('li', r ? r.me ? 'me' : '' : 'open');
     li.append(el('span', 'medal', medal), el('b', '', r ? r.nick : 'Open'), el('small', '', r ? r.me ? 'You' : CONTINENTS[r.continent] || '\u00a0' : 'Could be you'), el('strong', '', r ? points(game, r.score) : '–'));
@@ -51,7 +79,8 @@ function board() {
   });
   list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), area ? '' : CONTINENTS[r.continent], points(game, r.score), r.me));
   const when = game === 'celebrity' ? 'this set' : 'today';
-  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of} in the world ${when}.` : on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}. You are not on this board yet.` : `Nobody has played yet ${when}. Be the first.`;
+  const where = game === 'celebrity' ? '' : ' in the world';
+  $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} ${when}.` : on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far ${when}. You are not on this board yet.` : `Nobody has played yet ${when}. Be the first.`;
 }
 function race() {
   const list = data?.race || [], most = Math.max(1, ...list.map(r => r.n));
@@ -81,8 +110,9 @@ function you() {
   $('you').textContent = `${mine.nick || data?.you || 'Guest'} · ${CONTINENTS[Club.continent()] || 'Anywhere'}`;
 }
 async function refresh() {
-  const asked = game, fresh = await load(`&game=${asked}&leaders=1`);
-  if (asked !== game) return; // another game was chosen meanwhile
+  const asked = game, lineup = audience;
+  const fresh = await load(`&game=${asked}&audience=${lineup || 'global'}&leaders=1`);
+  if (asked !== game || (game === 'celebrity' && lineup !== audience)) return; // another game was chosen meanwhile
   data = fresh;
   // Without a game in the address, open on a board with scores: one played here today if possible.
   if (opening) {
@@ -107,7 +137,6 @@ pick(opening ? ids[0] : requested);
 tiles(); you();
 message($('scores'), 'Loading…');
 inView();
-$('area').replaceChildren(new Option('the world', ''), ...Object.entries(CONTINENTS).map(([c, n]) => new Option(n, c)));
 const home = $('nick').elements.continent;
 home.replaceChildren(...Object.entries(CONTINENTS).map(([c, n]) => new Option(n, c)));
 home.value = Club.continent();
@@ -117,7 +146,7 @@ $('which').onclick = e => {
   const g = e.target.closest('button')?.dataset.game;
   if (!g || g === game) return;
   pick(g);
-  history.replaceState(null, '', '?game=' + g); // the address can be shared
+  address();
   document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === g));
   $('podium').replaceChildren(); $('mine').textContent = ''; message($('scores'), 'Loading…');
   refresh();
@@ -125,10 +154,20 @@ $('which').onclick = e => {
 $('levels').onclick = e => {
   if (!e.target.dataset.level) return;
   level = e.target.dataset.level;
-  if (game === 'celebrity') history.replaceState(null, '', '?game=celebrity&region=' + level);
+  if (game === 'celebrity') { address(); playLink(); }
   board();
 };
-$('area').onchange = () => { area = $('area').value; board(); };
+$('area').onchange = () => {
+  if (game !== 'celebrity') { area = $('area').value; board(); return; }
+  audience = $('area').value;
+  address();
+  playLink();
+  data = null;
+  $('podium').replaceChildren();
+  $('mine').textContent = '';
+  message($('scores'), 'Loading…');
+  refresh();
+};
 $('more').onclick = () => { all = !all; players(); };
 $('nick').onsubmit = async e => {
   e.preventDefault();

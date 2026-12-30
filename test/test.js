@@ -208,7 +208,7 @@ for (const region of Object.keys(GAMES.celebrity.levels)) {
   const people = celebrity.set(cycle, region);
   assert.strictEqual(new Set(people.map(p => p.answer)).size, 15);
   assert.deepStrictEqual(people, celebrity.set(cycle, region));
-  for (const other of [celebrity.set('2027-01-02', region), celebrity.set(cycle, region, 1)]) {
+  for (const other of [celebrity.set('2027-01-02', region), celebrity.set(cycle, region, '', 1)]) {
     assert.strictEqual(new Set([...people, ...other].map(p => p.answer)).size, 30);
   }
   for (const q of library[region]) {
@@ -237,6 +237,17 @@ for (const region of Object.keys(GAMES.celebrity.levels)) {
   assert.strictEqual(play(0, 0), faces);
   assert.strictEqual(celebrity.view(people, faces).current, undefined);
 }
+for (const [category, people] of Object.entries(library)) {
+  for (const audience of Object.keys(CONTINENTS)) {
+    const ranked = celebrity.set(cycle, category, audience);
+    const practice = celebrity.set(cycle, category, audience, 1);
+    const familiar = new Set(people.filter(person => person.markets.includes(audience)).map(person => person.answer));
+    assert.strictEqual(ranked.filter(person => familiar.has(person.answer)).length, Math.min(9, familiar.size));
+    assert.strictEqual(new Set([...ranked, ...practice].map(person => person.answer)).size, 30);
+    assert.deepStrictEqual(ranked, celebrity.set(cycle, category, audience));
+  }
+}
+assert.notDeepStrictEqual(celebrity.set(cycle, 'movies', 'as'), celebrity.set(cycle, 'movies', 'eu'));
 for (const pick of ['Virat', 'Kohli', 'Virt', ' VIRÁTkohli ']) assert(celebrity.matches({ answer: 'Virat Kohli' }, pick));
 for (const [answer, miss] of [['RM', 'RN'], ['SZA', 'SA'], ['SZA', 'SZAA'], ['CR7', 'CR8']]) {
   assert(!celebrity.matches({ answer }, miss));
