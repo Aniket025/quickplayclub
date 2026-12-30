@@ -18,21 +18,21 @@ function rotate(people, offset) {
 function set(day, category, audience = '', practice = 0) {
   const people = bank[category];
   const cycle = Math.floor((Date.parse(day) - epoch) / duration);
-  const familiar = people.filter(person => person.markets.includes(audience));
-  const global = people.filter(person => !person.markets.includes(audience));
-  const regional = rotate(familiar, cycle * 9).slice(0, 9);
-  const worldwide = rotate(global, cycle * (15 - regional.length));
-  const featured = worldwide.slice(0, 15 - regional.length);
-  const remaining = regional.slice();
+  const regional = audience ? people.filter(person => person.markets.includes(audience)) : [];
+  const worldwide = people.filter(person => person.crossover && !person.markets.includes(audience));
+  const favored = rotate(regional, cycle * 11).slice(0, 11);
+  const outsideCount = 15 - favored.length;
+  const globalPicks = rotate(worldwide, cycle * outsideCount).slice(0, outsideCount);
   const ranked = [];
-  // Spread the international picks through all three rounds.
+  // Open each round with a familiar crossover, then lean into regional picks.
   for (let i = 0; i < 15; i++) {
-    ranked.push((i % 3 === 1 || i % 5 === 4 ? featured.shift() || remaining.shift() :
-      remaining.shift() || featured.shift()));
+    const globalSlot = i % 5 === 0 || i === 7;
+    ranked.push(globalSlot ? globalPicks.shift() || favored.shift() : favored.shift() || globalPicks.shift());
   }
   const chosen = new Set(ranked);
-  const lineup = practice ? rotate(rotate(people, cycle * 15).filter(person => !chosen.has(person)), practice).slice(0, 15) : ranked;
-  return lineup.map(({ markets, ...person }) => {
+  const practicePool = [...regional, ...worldwide].filter(person => !chosen.has(person));
+  const lineup = practice ? rotate(practicePool, cycle * 15 + practice).slice(0, 15) : ranked;
+  return lineup.map(({ markets, crossover, ...person }) => {
     const pattern = createHash('sha256').update(person.portrait).digest()[0] % 6;
     return { ...person, pattern };
   });
@@ -40,7 +40,7 @@ function set(day, category, audience = '', practice = 0) {
 
 // Keep scores comparable by putting players with the same lineup on the same board.
 function level(category, audience) {
-  return category + ':' + (audience || 'global');
+  return category + ':v3:' + (audience || 'global');
 }
 
 function score(day, category, state) {

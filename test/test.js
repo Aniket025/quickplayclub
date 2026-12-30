@@ -207,6 +207,8 @@ console.log('trivia ok');
 
 // Regional sets and cumulative first-attempt scores.
 const celebrity = scorers.celebrity;
+assert.deepStrictEqual(celebrity.streaks([]), { current: 0, best: 0 });
+assert.deepStrictEqual(celebrity.streaks([true, true, false, true].map(correct => ({ correct }))), { current: 1, best: 2 });
 const library = require('../api/_games/celebrity-portraits.json');
 const creditPage = fs.readFileSync(path.join(__dirname, '../public/credits/index.html'), 'utf8');
 const cycle = '2026-12-30';
@@ -250,12 +252,20 @@ for (const [category, people] of Object.entries(library)) {
     const ranked = celebrity.set(cycle, category, audience);
     const practice = celebrity.set(cycle, category, audience, 1);
     const familiar = new Set(people.filter(person => person.markets.includes(audience)).map(person => person.answer));
-    assert.strictEqual(ranked.filter(person => familiar.has(person.answer)).length, Math.min(9, familiar.size));
+    assert.strictEqual(ranked.filter(person => familiar.has(person.answer)).length, Math.min(11, familiar.size));
     assert.strictEqual(new Set([...ranked, ...practice].map(person => person.answer)).size, 30);
+    const eligible = new Set(people.filter(person => person.crossover || familiar.has(person.answer)).map(person => person.answer));
+    assert([...ranked, ...practice].every(person => eligible.has(person.answer)));
     assert.deepStrictEqual(ranked, celebrity.set(cycle, category, audience));
   }
 }
 assert.notDeepStrictEqual(celebrity.set(cycle, 'movies', 'as'), celebrity.set(cycle, 'movies', 'eu'));
+const asiaOnly = new Set(library.movies.filter(person => person.markets.includes('as') &&
+  !person.markets.includes('af') && !person.crossover).map(person => person.answer));
+for (let i = 0; i < 60; i++) {
+  const day = celebrity.period(Date.parse(cycle) + i * 3 * 86400000);
+  assert(celebrity.set(day, 'movies', 'af').every(person => !asiaOnly.has(person.answer)));
+}
 for (const pick of ['Virat', 'Kohli', 'Virt', ' VIRÁTkohli ']) assert(celebrity.matches({ answer: 'Virat Kohli' }, pick));
 for (const [answer, miss] of [['RM', 'RN'], ['SZA', 'SA'], ['SZA', 'SZAA'], ['CR7', 'CR8']]) {
   assert(!celebrity.matches({ answer }, miss));

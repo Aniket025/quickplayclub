@@ -7,16 +7,17 @@ module.exports = handler(async (req, res, q) => {
   const bad = () => res.status(400).json({ error: 'Invalid round.' });
   if (req.method !== 'POST' || typeof b?.me !== 'string' || !/^[a-z0-9-]{16,40}$/.test(b.me)) return bad();
   const { category, me, action } = b;
-  const audience = area(b.audience);
-  if (audience !== b.audience) return bad();
+  const audience = area(b.continent);
   if (typeof category !== 'string' || !Object.hasOwn(GAMES.celebrity.levels, category)) return bad();
   if (!['load', 'answer', 'hint', 'practice'].includes(action)) return bad();
   if (!await allow(q, req, 'celebrity', 600)) return res.status(429).json({ error: 'Try again later.' });
 
   const day = quiz.period();
-  if (action !== 'load' && b.day !== day) return res.status(409).json({ error: 'New set available.' });
-  if (action === 'load') await q('delete from $S.celebrity_sets where day < $1', [day]);
   const level = quiz.level(category, audience);
+  if (action !== 'load' && (b.day !== day || b.lineup !== level)) {
+    return res.status(409).json({ error: 'New set available.' });
+  }
+  if (action === 'load') await q('delete from $S.celebrity_sets where day < $1', [day]);
   const key = [day, level, me];
   const load = async () => (await q(`select state from $S.celebrity_sets
     where day = $1 and region = $2 and visitor = $3`, key))[0]?.state || { faces: [] };
@@ -49,5 +50,5 @@ module.exports = handler(async (req, res, q) => {
     const { rank, of } = await top(q, 'celebrity', day, level, me);
     visible.board = { rank, of };
   }
-  res.status(200).json({ day, ...visible });
+  res.status(200).json({ day, audience, lineup: level, ...visible });
 });

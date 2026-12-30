@@ -3,9 +3,6 @@ const ids = Object.keys(GAMES).filter(g => Object.keys(GAMES[g].levels).length);
 const middle = g => { const l = Object.keys(GAMES[g].levels); return l[Math.floor(l.length / 2)]; };
 const points = (g, n) => GAMES[g].points ? n.toLocaleString() : n.toFixed(1) + '%';
 const query = new URLSearchParams(location.search);
-const requestedAudience = query.get('audience');
-let audience = requestedAudience === 'global' ? '' : Object.hasOwn(CONTINENTS, requestedAudience) ?
-  requestedAudience : Club.continent();
 const MEDALS = ['🥇', '🥈', '🥉'], SHORT = 5;
 let data, game, level, area = '', all = false; // area '' is the whole world
 
@@ -35,7 +32,7 @@ function pick(g) {
   if (g === 'celebrity') level = Object.hasOwn(GAMES[g].levels, category) ? category : 'movies';
   configureArea();
   $('boardName').textContent = GAMES[g].name;
-  $('boardNote').textContent = g === 'celebrity' ? 'Three-day leaderboard · Completed rounds' : `Today’s best · ${GAMES[g].note}`;
+  $('boardNote').textContent = g === 'celebrity' ? `Three-day leaderboard · ${CONTINENTS[Club.continent()] || 'Global'}` : `Today’s best · ${GAMES[g].note}`;
   playLink();
   const levels = Object.entries(GAMES[g].levels);
   $('levels').hidden = levels.length < 2;
@@ -43,23 +40,22 @@ function pick(g) {
 }
 function playLink() {
   $('boardPlay').href = game === 'celebrity' ?
-    '/celebrity/?category=' + level + '&audience=' + (audience || 'global') : GAMES[game].path;
+    '/celebrity/?category=' + level : GAMES[game].path;
 }
 
 function configureArea() {
   const select = $('area');
   const celebrity = game === 'celebrity';
-  select.previousElementSibling.textContent = celebrity ? 'Lineup region' : 'From';
-  select.replaceChildren(new Option(celebrity ? 'Global mix' : 'the world', ''),
+  select.closest('label').classList.toggle('lineup-hidden', celebrity);
+  select.replaceChildren(new Option('the world', ''),
     ...Object.entries(CONTINENTS).map(([key, label]) => new Option(label, key)));
-  select.value = celebrity ? audience : area;
+  select.value = area;
 }
 
 function address() {
   const params = new URLSearchParams({ game });
   if (game === 'celebrity') {
     params.set('category', level);
-    params.set('audience', audience || 'global');
   }
   history.replaceState(null, '', '?' + params);
 }
@@ -110,9 +106,9 @@ function you() {
   $('you').textContent = `${mine.nick || data?.you || 'Guest'} · ${CONTINENTS[Club.continent()] || 'Anywhere'}`;
 }
 async function refresh() {
-  const asked = game, lineup = audience;
+  const asked = game, lineup = Club.continent();
   const fresh = await load(`&game=${asked}&audience=${lineup || 'global'}&leaders=1`);
-  if (asked !== game || (game === 'celebrity' && lineup !== audience)) return; // another game was chosen meanwhile
+  if (asked !== game || (game === 'celebrity' && lineup !== Club.continent())) return; // another game was chosen meanwhile
   data = fresh;
   // Without a game in the address, open on a board with scores: one played here today if possible.
   if (opening) {
@@ -120,6 +116,7 @@ async function refresh() {
     const busy = ids.filter(g => data?.leaders?.[g]), best = busy.find(g => Club.playedToday().includes(g)) || busy[0];
     if (best && !busy.includes(game)) { pick(best); return refresh(); }
   }
+  if (game === 'celebrity') $('boardNote').textContent = `Three-day leaderboard · ${CONTINENTS[lineup] || 'Global'}`;
   tiles(); inView(); board(); race(); players(); you();
   const box = $('nick').elements.nick;
   if (document.activeElement !== box) box.value = mine.nick || '';
@@ -157,17 +154,7 @@ $('levels').onclick = e => {
   if (game === 'celebrity') { address(); playLink(); }
   board();
 };
-$('area').onchange = () => {
-  if (game !== 'celebrity') { area = $('area').value; board(); return; }
-  audience = $('area').value;
-  address();
-  playLink();
-  data = null;
-  $('podium').replaceChildren();
-  $('mine').textContent = '';
-  message($('scores'), 'Loading…');
-  refresh();
-};
+$('area').onchange = () => { area = $('area').value; board(); };
 $('more').onclick = () => { all = !all; players(); };
 $('nick').onsubmit = async e => {
   e.preventDefault();

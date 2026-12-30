@@ -96,6 +96,7 @@ Players told us they forgot the rules as soon as a game started. Check these for
 | Crack the Safe | Yes | What the green and yellow lights mean |
 | Super Over | Yes | The controls are shown once, before the first ball |
 | Human Photocopier | Its own "?" on the home screen | Each step says what to do |
+| Guess the Celebrity | No | The screen says what to do as you play |
 | Third Umpire, Logo Recall, Shootout, Football Trivia, Country Cup | No | The screen says what to do as you play |
 
 The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). For a working example, read [`public/photocopier/`](public/photocopier/).

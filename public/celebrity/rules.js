@@ -60,7 +60,16 @@
     return { results, current };
   }
 
-  const rules = { matches, advance, done, points, view };
+  function streaks(results) {
+    let current = 0, best = 0;
+    for (const row of results) {
+      current = row.correct ? current + 1 : 0;
+      best = Math.max(best, current);
+    }
+    return { current, best };
+  }
+
+  const rules = { matches, advance, done, points, view, streaks };
   if (typeof module === 'object') module.exports = rules;
   else root.FaceQuiz = rules;
 })(globalThis);
