@@ -14,6 +14,7 @@ function db() {
       `create table if not exists $S.players (id text primary key, nick text not null, played int not null default 0, hidden boolean not null default false, updated timestamptz not null default now())`,
       `alter table $S.players add column if not exists continent text not null default ''`,
       `create table if not exists $S.trivia_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
+      `create table if not exists $S.celebrity_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       `create table if not exists $S.liar_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       `create table if not exists $S.safe_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       `create table if not exists $S.cup_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
