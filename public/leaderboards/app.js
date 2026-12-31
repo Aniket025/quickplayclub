@@ -71,7 +71,7 @@ function board() {
   document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === level));
   document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === game));
   const on = data?.scores?.[level];
-  $('podium').replaceChildren(); $('mine').textContent = '';
+  $('podium').replaceChildren(); $('mine').textContent = ''; $('bots').hidden = true;
   if (!on) return message($('scores'), 'The board could not be loaded. Try again soon.');
   $('scores').replaceChildren();
   const list = game !== 'celebrity' && area ? on.regions[area] || [] : on.top;
@@ -81,15 +81,29 @@ function board() {
     $('podium').append(li);
   });
   list.slice(3).forEach((r, i) => row($('scores'), i + 4, r.nick + (r.me ? ' (you)' : ''), note(area ? '' : CONTINENTS[r.continent], daysPlayed(r)), points(r.score), r.me));
+  bots(on.top.find(r => r.me)?.score || 0);
   const where = game === 'celebrity' ? '' : ' in the world', more = game === 'celebrity' || Club.playedToday().includes(game) ? '' : ' Play today to add to your score.';
   $('mine').textContent = on.rank ? `You are #${on.rank} of ${on.of}${where} this week.${more}` : `${on.of ? `${on.of} ${on.of === 1 ? 'player' : 'players'} so far this week.` : 'No scores yet this week.'} You are not on this board yet. ${data.needs || ''}`; // players leave halfway and wonder where their score is
 }
+// Scores to beat, kept apart from the real board (see bots.js).
+function bots(mineNow) {
+  const list = Object.entries(TO_BEAT[game] || {}).filter(([id]) => !area || game === 'celebrity' || BOTS[id].home === area);
+  $('bots').hidden = !list.length;
+  $('botList').replaceChildren(...list.map(([id, score]) => {
+    const { name, home } = BOTS[id], beaten = mineNow > score, li = el('li', beaten ? 'rank beaten' : 'rank'), who = el('span', '', name + ' ');
+    who.append(el('i', 'bot', 'Bot'), el('small', '', note(CONTINENTS[home], beaten ? 'You beat this' : '')));
+    li.append(el('span', 'place', beaten ? '✓' : '🤖'), who, el('b', '', points(score)));
+    return li;
+  }));
+}
 function race() {
-  const list = data?.race || [], most = Math.max(1, ...list.map(r => r.n));
-  if (!list.length) return message($('race'), data ? 'No games yet this week.' : 'Could not be loaded.');
+  if (!data) return message($('race'), 'Could not be loaded.');
+  const played = data.race || [], most = Math.max(1, ...played.map(r => r.n));
+  const list = [...played, ...Object.keys(CONTINENTS).filter(c => !played.some(r => r.continent === c)).map(continent => ({ continent, n: 0 }))];
   $('race').replaceChildren(...list.map(r => {
     const li = el('li', 'bar'), track = el('span'), fill = el('i');
     fill.style.width = Math.round(100 * r.n / most) + '%'; track.append(fill);
+    if (!r.n) { li.classList.add('none'); li.append(el('span', '', CONTINENTS[r.continent]), el('em', '', 'Be the first to play')); return li; }
     li.append(el('span', '', CONTINENTS[r.continent]), track, el('b', '', r.n));
     return li;
   }));
@@ -151,7 +165,7 @@ $('which').onclick = e => {
   pick(g);
   address();
   document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === g));
-  $('podium').replaceChildren(); $('mine').textContent = ''; message($('scores'), 'Loading…');
+  $('podium').replaceChildren(); $('mine').textContent = ''; $('bots').hidden = true; message($('scores'), 'Loading…');
   refresh();
 };
 $('levels').onclick = e => {

@@ -147,6 +147,14 @@ for (const file of fs.readdirSync(path.join(__dirname, '../public'), { recursive
 console.log('analytics ok');
 for (const [id, game] of Object.entries(GAMES)) assert(fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8').includes('/name.js'), id + ': load /name.js so players can change their name');
 console.log('names ok');
+// Club bots: every game has some, from a known place, and the server never hears of them.
+require('../public/bots.js');
+for (const id of Object.keys(GAMES)) {
+  const list = Object.entries(TO_BEAT[id] || {});
+  assert(list.length > 1 && list.every(([b, n], i) => BOTS[b] && CONTINENTS[BOTS[b].home] && n > 0 && (!i || n < list[i - 1][1])), id + ': add scores to beat in bots.js, highest first');
+}
+for (const file of fs.readdirSync(path.join(__dirname, '../api'), { recursive: true }).filter(f => f.endsWith('.js'))) assert(!/bots\.js|TO_BEAT/.test(fs.readFileSync(path.join(__dirname, '../api', file), 'utf8')), file + ': bots must stay off the real boards');
+console.log('bots ok');
 // Rules popup: a page that loads it has rules to show, and loads it before the game's own script.
 for (const [id, game] of Object.entries(GAMES)) {
   const page = fs.readFileSync(path.join(__dirname, '../public', game.path, 'index.html'), 'utf8'), at = page.indexOf('src="/help.js"');

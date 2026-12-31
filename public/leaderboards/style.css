@@ -53,6 +53,12 @@ aside .rank{padding:8px 12px;margin-bottom:6px;border-radius:12px}
 .empty{list-style:none;color:var(--soft);font-size:15px;padding:6px 0}
 .mine{font-size:15px;font-weight:700;margin-top:12px}
 .bar b{min-width:24px;text-align:right}
+.bar.none{color:var(--soft)}.bar em{flex:1;font-style:normal;font-size:14px}
+.bots{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.bots h3{font-size:18px}.bots p{color:var(--soft);font-size:14px;margin:3px 0 12px}
+.bots ol{list-style:none}.bots .rank{border:1px dashed var(--line);background:none}
+.bot{font-style:normal;font-size:12px;font-weight:800;color:var(--cyan);border:1px solid;border-radius:6px;padding:0 6px;margin-left:4px}
+.rank .bot+small{display:block}.beaten .place{color:var(--green)}
 #more{font-size:14px;padding:6px 16px}
 .makers{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
 #builders{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:10px}
