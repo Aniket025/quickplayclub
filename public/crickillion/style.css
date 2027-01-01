@@ -7,3 +7,4 @@ form input:focus{border-color:var(--yellow);outline:0}
 form .btn{margin:0;width:100%}
 .say{margin:10px 0}
 .skip{background:none;color:var(--soft);text-decoration:underline;padding:10px}
+.clockbar i.low{background:var(--pink)}

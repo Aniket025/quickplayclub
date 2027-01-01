@@ -4,7 +4,15 @@
 .car i{font-style:normal;font-size:clamp(15px,4.6vw,24px);line-height:1}
 .car b{font-size:clamp(14px,4vw,20px);line-height:1;font-weight:900}
 .car.go{pointer-events:none}
-.car.hit{animation:hit .4s}
+.car.hit{animation:hit .4s!important}
 .car:focus-visible{outline:3px solid #fff}
 @keyframes hit{30%,70%{filter:brightness(1.8);scale:1.08}}
 .say{margin:10px 0}
+.car{animation:arrive .3s cubic-bezier(.3,1.6,.5,1) backwards}
+.car:active{scale:.93}
+.car.go{z-index:2}
+@keyframes arrive{from{scale:.3;opacity:0}}
+.clockbar{height:7px;border-radius:7px;background:#ffffff1f;overflow:hidden;margin-bottom:10px}
+.clockbar i{display:block;height:100%;background:var(--green);transition:width .5s linear}
+.lives{display:inline-block}
+@media (prefers-reduced-motion:reduce){.car{animation:none}}

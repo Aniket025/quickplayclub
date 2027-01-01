@@ -508,3 +508,24 @@ for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']
   for (const id of Object.keys(GAMES)) assert(listed.includes(id), id + ': add it to a mood in public/moods.js');
   console.log('moods ok');
 }
+
+// Jam Out: streets must stay solvable, and most vehicles must be shut in at the start.
+{
+  const { Jam } = globalThis;
+  Jam.BOARDS.forEach((b, n) => {
+    let free = 0, all = 0;
+    for (let s = 0; s < 100; s++) {
+      const cars = Jam.board('level' + s, n), gone = new Set();
+      assert.strictEqual(cars.length, b.cars, 'every street is full');
+      all += cars.length;
+      free += cars.filter((_, i) => Jam.blocker(cars, b.size, gone, i) < 0).length;
+      for (let moved = true; moved;) {
+        moved = false;
+        cars.forEach((_, i) => { if (!gone.has(i) && Jam.blocker(cars, b.size, gone, i) < 0) { gone.add(i); moved = true; } });
+      }
+      assert.strictEqual(gone.size, cars.length, 'every street can be cleared');
+    }
+    assert(free / all < .4, 'too many vehicles are free at the start');
+  });
+  console.log('jam difficulty ok');
+}

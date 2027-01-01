@@ -37,9 +37,12 @@ function ask() {
     button('Skip', () => done(''), 'skip'));
   input.focus();
   clearInterval(timer);
+  let last = 0;
   const tick = () => {
-    const ms = run.ends - Date.now();
-    left.textContent = `${Math.max(0, Math.ceil(ms / 1000))}s`;
+    const ms = run.ends - Date.now(), secs = Math.max(0, Math.ceil(ms / 1000));
+    left.textContent = `${secs}s`;
+    bar.classList.toggle('low', secs <= 5);
+    if (secs <= 5 && secs > 0 && secs !== last) { last = secs; Juice.sound('tick'); }
     bar.style.width = `${Math.max(0, ms / Crickillion.SECONDS / 10)}%`;
     if (ms <= 0) done('');
   };
@@ -51,16 +54,22 @@ function done(answer) {
   run.answers.push(answer); run.ends = 0; keep();
   Juice.sound(out.points >= 75 ? 'win' : out.points ? 'good' : 'bad');
   const rare = [...q.groups.at(-1)].map(a => a.split('|')[0]).slice(0, 3).join(', ');
-  box.replaceChildren(el('h2', '', out.points === 100 ? 'One in a Crickillion!' : out.points >= 75 ? 'Rare one' : out.points ? 'Counts' : 'No answer'),
-    el('div', 'big pop', String(out.points)), el('p', '', out.name || q.ask), el('p', 'soft', `Rarest answers: ${rare}`),
-    button(run.answers.length < Crickillion.PER ? 'Next' : 'See my score', () => run.answers.length < Crickillion.PER ? ask() : result()));
-  box.querySelector('.btn').focus();
+  const score = el('div', 'big pop'), fill = el('i'), meter = el('div', 'meter', fill);
+  meter.setAttribute('aria-label', `Rarity ${out.points} out of 100`);
+  const next = button(run.answers.length < Crickillion.PER ? 'Next' : 'See my score', () => run.answers.length < Crickillion.PER ? ask() : result());
+  next.disabled = true; // a held or doubled Enter must not skip past the score
+  box.replaceChildren(el('h2', 'pop', out.points === 100 ? 'One in a Crickillion!' : out.points >= 75 ? 'Rare one' : out.points ? 'Counts' : 'No answer'),
+    score, meter, el('p', '', out.name || q.ask), el('p', 'soft', `Rarest answers: ${rare}`), next);
+  Juice.count(score, out.points);
+  requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${out.points}%`; }));
+  if (out.points >= 75) Juice.burst(score, out.points === 100 ? 36 : 18);
+  setTimeout(() => { next.disabled = false; next.focus({ preventScroll: true }); }, 400);
 }
 async function result() {
   const out = run.answers.map((a, i) => Crickillion.judge(set()[i], a)), total = out.reduce((s, o) => s + o.points, 0);
   const marks = out.map(o => o.points === 100 ? '💎' : o.points >= 50 ? '🟩' : o.points ? '🟨' : '🟥');
-  const rank = el('p', 'rank-line', '\u00a0');
-  box.replaceChildren(el('h2', '', 'Your innings'), el('div', 'big', String(total)), el('p', 'soft', `of ${Crickillion.PER * 100} points`),
+  const rank = el('p', 'rank-line', '\u00a0'), score = el('div', 'big');
+  box.replaceChildren(el('h2', '', 'Your innings'), score, el('p', 'soft', `of ${Crickillion.PER * 100} points`),
     el('ul', 'rows', ...out.map((o, i) => el('li', '', `${marks[i]} ${o.name || '—'}`, el('b', '', String(o.points))))), rank,
     el('div', 'row', button('Play again', () => { run = fresh(run.round + 1); keep(); Club.played('crickillion', Club.round(day, run.round)); ask(); }),
       button('Challenge a friend', async e => {
@@ -68,6 +77,7 @@ async function result() {
         try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } } catch {}
       }, 'btn ghost')),
     el('p', 'soft', 'Your best round each day counts.'));
+  Juice.count(score, total, 900);
   const board = await Club.score('crickillion', day, 'daily', { round: run.round, answers: run.answers });
   rank.textContent = Club.place(board);
   if (board?.rank) Names.ask(rank);

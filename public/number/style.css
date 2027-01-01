@@ -7,3 +7,5 @@
 .sign.on{background:var(--yellow);color:#120d26}
 .sign[disabled]{opacity:.4}
 .say{margin:10px 0 0}
+.tile{transition:scale .1s}
+.tile:active,.sign:not([disabled]):active{scale:.93}

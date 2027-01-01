@@ -14,3 +14,9 @@ h1{font-size:clamp(28px,6vw,40px);margin:14px 0 8px}
 @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 @keyframes shake{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:2px 0}}
 @media (max-width:760px){h1{font-size:24px;margin:8px 0 4px}}
+
+.bit{position:fixed;z-index:50;width:9px;height:13px;border-radius:3px;pointer-events:none;animation:bit .85s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes bit{60%{opacity:1}100%{translate:var(--x) calc(var(--y) + 120px);rotate:540deg;opacity:0}}
+.meter{height:9px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:var(--yellow);transition:width .7s cubic-bezier(.2,.7,.3,1)}
+@media (prefers-reduced-motion:reduce){.pop,.shake,.car.hit{animation:none}.meter i,.car{transition:none}}

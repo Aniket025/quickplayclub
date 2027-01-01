@@ -18,19 +18,31 @@
   }
   // Vehicles are placed one at a time with a clear road past everything placed before, so leaving in the
   // opposite order always works. A vehicle can never be stuck for good: removing one only clears roads.
-  function build(random, { size, cars: want }) {
-    const cars = [], full = new Set();
-    for (let tries = 0; tries < 4000 && cars.length < want; tries++) {
-      const pick = n => Math.floor(random() * n);
-      const c = { x: pick(size), y: pick(size), dir: pick(4), len: random() < .55 ? 1 : random() < .7 ? 2 : 3 };
-      const body = cells(c);
-      if (body.some(([x, y]) => x < 0 || y < 0 || x >= size || y >= size || full.has(x + ',' + y))) continue;
-      const path = lane(c, size);
-      if (path.some(p => full.has(p))) continue;
-      // Later vehicles should sit in earlier roads, or everything is free from the start.
-      const blocks = cars.some((o, i) => body.some(p => lane(o, size).includes(p.join())));
-      if (cars.length > 2 && !blocks && tries % 5) continue;
-      cars.push(c); body.forEach(p => full.add(p.join()));
+  function build(random, level) {
+    let cars = [];
+    while (cars.length < level.cars) cars = fill(random, level); // now and then a street runs out of room
+    return cars;
+  }
+  function fill(random, { size, cars: want }) {
+    const cars = [], full = new Set(), free = new Set(); // free: vehicles with an empty road so far
+    const pick = n => Math.floor(random() * n);
+    while (cars.length < want) {
+      // Of several places that fit, take the one that shuts in the most vehicles still free to leave.
+      let best = null;
+      for (let tries = 0, found = 0; tries < 600 && found < 24; tries++) {
+        const c = { x: pick(size), y: pick(size), dir: pick(4), len: random() < .55 ? 1 : random() < .7 ? 2 : 3 };
+        const body = cells(c);
+        if (body.some(([x, y]) => x < 0 || y < 0 || x >= size || y >= size || full.has(x + ',' + y))) continue;
+        if (lane(c, size).some(p => full.has(p))) continue;
+        found++;
+        const shuts = [...free].filter(i => body.some(p => lane(cars[i], size).includes(p.join())));
+        const score = shuts.length * 10 + lane(c, size).length + c.len;
+        if (!best || score > best.score) best = { c, body, shuts, score };
+      }
+      if (!best) break;
+      best.shuts.forEach(i => free.delete(i));
+      free.add(cars.push(best.c) - 1);
+      best.body.forEach(p => full.add(p.join()));
     }
     return cars;
   }
