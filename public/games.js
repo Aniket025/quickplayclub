@@ -41,6 +41,10 @@
       note: '10 balls',
       points: true // board scores are points, not percentages
     },
+    snake: {
+      name: 'Sum Snake', path: '/snake/', plays: 0,
+      levels: { daily: 'Today' }, note: '3 trails', points: true
+    },
     jam: {
       name: 'Jam Out', path: '/jam/', plays: 0,
       levels: { daily: 'Today' }, note: '3 streets', points: true

@@ -1,0 +1,119 @@
+/* Keep the snake and its controls on screen together. */
+body{min-height:100svh;background:radial-gradient(circle,#ffffff0b 1.3px,transparent 1.6px) 0 0/24px 24px,var(--bg)}
+#game [hidden]{display:none}
+#game section{padding:0}
+#game{max-width:874px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);grid-template-areas:"title board" "brief board" "controls board" "link board";align-items:center;gap:12px clamp(30px,5vw,76px);padding:clamp(34px,10vh,116px) 0 28px;text-align:left;font-variant-numeric:tabular-nums}
+header{grid-area:title}
+h1{margin:0;font-size:clamp(41px,5.2vw,54px);letter-spacing:-.04em;font-weight:900;white-space:nowrap}
+h1 span{display:inline;color:var(--yellow)}
+h1 svg{width:1.17em;height:1.19em;margin-right:.14em;vertical-align:-.22em}
+.me-line{justify-content:flex-start;margin:14px 0 0}
+#play{display:contents}
+.brief{grid-area:brief}
+.top{margin:0 0 4px}
+.top b,.top span{font-size:15px}
+.top b{margin-right:auto}
+#sound{border-radius:50%;color:var(--soft);line-height:1}
+#sound:hover{background:var(--card)}
+.brief p{font-size:clamp(18px,2vw,21px);font-weight:650;line-height:1.4;text-wrap:pretty}
+.brief strong{color:var(--yellow);font-weight:900}
+.controls{grid-area:controls}
+.tally{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:15px;color:var(--soft);font-weight:650;margin:6px 0}
+.tally b{font-size:20px;color:var(--bite)}
+#bars{display:flex;gap:6px}
+#bars span{flex:1;overflow:hidden;border-radius:8px;background:#ffffff20}
+#bars i{height:9px;display:block;border-radius:8px;background:var(--paint);transition:width .15s ease-out}
+#message{color:var(--soft);line-height:1.4;min-height:2.8em;font-size:16px;margin:12px 0 15px;text-wrap:pretty}
+#message.warn{color:#ffae97}
+#message.good{color:#78ebb0}
+#tools{display:flex;gap:10px}
+#tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:15px;background:#352958;box-shadow:inset 0 -3px #0002;color:white;font-size:16px;font-weight:750}
+#tools svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#tools button:disabled{opacity:.48;cursor:default}
+#tools button:active:not(:disabled){translate:0 2px}
+#next{width:100%;min-height:48px;padding:10px;margin:0}
+.board-link{grid-area:link;justify-self:start;padding-inline:0}
+.board-link:hover{color:var(--cyan)}
+.arena{grid-area:board;display:grid;align-items:center;align-self:stretch;position:relative;min-width:0}
+.trail-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(10px,1.1vw,15px);isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;container-type:inline-size}
+.tile{position:relative;display:grid;place-items:center;border-radius:20%;aspect-ratio:1;background:var(--paint,#fffcf5);color:var(--bg);font-size:calc(45cqw / var(--cols));letter-spacing:-.035em;font-weight:900;line-height:1;box-shadow:inset 0 -.12em #1b132927,0 5px 0 #0002;touch-action:none;transition:background .14s,border-radius .16s}
+.tile span{pointer-events:none;translate:0 -.05em}
+.tile.snake-head{border-radius:34%}
+.snake-head span{translate:0 .1em}
+.eyes{width:70%;position:absolute;top:-5%;left:15%;pointer-events:none;animation:peek .22s cubic-bezier(.3,1.8,.5,1)}
+@keyframes peek{from{scale:.75}}
+.tile i{position:absolute;width:42%;height:42%;background:inherit;z-index:-1;pointer-events:none}
+.tile .left{right:80%}.tile .right{left:80%}.tile .up{bottom:80%}.tile .down{top:80%}
+.tile.tip{outline:3px dashed var(--cyan);outline-offset:3px}
+.tile.tip:after{content:"";position:absolute;inset:6%;border:3px solid #037683;border-radius:inherit}
+.tile:disabled{cursor:default}
+#game button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media(hover:hover){
+  .tile:not(:disabled):not(.used):hover{background:#fff2bf}
+  #tools button:not(:disabled):hover{background:#4c397d}
+}
+#game.finished{display:block;max-width:460px;text-align:center;padding-top:clamp(18px,4vh,45px)}
+.finished .me-line{justify-content:center}
+#streak{margin-top:20px;color:var(--cyan);font-weight:750}
+#result .rows li{align-items:center;font-size:16px}
+.rows small{display:block;font-size:14px;color:var(--soft)}
+.rows strong{color:var(--yellow);font-size:20px}
+#result .row{display:grid;grid-template-columns:1fr 1fr}
+#result .btn{margin-top:6px;padding-inline:10px}
+#tomorrow{margin:22px auto 4px;max-width:36ch}
+#copy{margin-top:18px;font:inherit;color:var(--ink);background:var(--card);width:100%;height:8em;border-radius:15px;padding:10px}
+#headline{outline:none}
+#ranking{font-size:15px}
+#ranking button.retry{background:none;color:var(--cyan);font-weight:800;padding:10px}
+@media(max-width:760px){
+  #game{display:block;max-width:390px;padding:12px 0 16px;text-align:center}
+  h1{font-size:32px}
+  .me-line{justify-content:center;margin:9px 0 3px}
+  #play{display:block}
+  .top{margin:0;min-height:44px}
+  .brief p{font-size:16px}
+  .arena{display:block;margin:18px auto 12px}
+  #tiles{gap:11px;max-width:min(100%,max(242px,100svh - 420px));margin:0 auto}
+  #message{font-size:15px;margin:9px 0;min-height:2.8em}
+  .tally{margin:4px 0}
+  .tally b{font-size:18px}
+  .board-link{margin-top:8px}
+}
+@media(max-width:415px){
+  #game{width:calc(100% - 28px)}
+  .brief p{font-size:15px}
+}
+@media(max-width:760px) and (max-height:720px){
+  #game{padding-top:6px}
+  h1{font-size:26px}
+  .me-line{margin:6px 0 0}
+  .arena{margin:14px auto 7px}
+  #tiles{gap:9px;max-width:min(100%,max(230px,100svh - 380px))}
+  #tools button{min-height:44px}
+  #message{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .eyes{animation:none}
+  .tile,#bars i{transition:none}
+}
+.timing{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+#clock{font-size:21px;color:var(--yellow)}
+@media(max-width:760px) and (max-height:610px){
+  nav .wrap{height:52px}
+  #tiles{max-width:210px}
+  #message{font-size:14px;margin:4px 0}
+  .arena{margin:10px auto 4px}
+}
+
+#trap{border-radius:16px;background:var(--card);margin-top:20px}
+#trap summary{cursor:pointer;font-weight:800;color:var(--yellow);padding:12px}
+#trap p{font-size:15px;line-height:1.4;padding:0 16px}
+#replay{max-width:260px;width:88%;gap:9px;margin:18px auto 4px}
+#replay .tile{font-size:calc(42cqw / var(--cols))}
+#replay .wrong-turn{outline:4px solid #ff4772;outline-offset:1px}
+#replay .right-turn{outline:4px solid var(--green);outline-offset:1px}
+#compare{font-weight:750;color:var(--cyan);background:none;padding:11px 14px;margin:6px 0}
+@media(prefers-reduced-motion:no-preference){
+  #replay .used{animation:turn .16s ease-out calc(var(--step) * .12s) backwards}
+  @keyframes turn{from{scale:.9;opacity:.3}}
+}

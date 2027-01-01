@@ -113,10 +113,15 @@ module.exports = handler(async (req, res, q) => {
     const result = SCORERS[game].score(day, level, submission);
     if (result === null) return bad(SCORERS[game].incomplete);
     await player(q, me, b.nick, b.continent);
-    await saveScore(q, day, boardKey(game, level), me, result);
-    const [[{ score: best }], { rank, of }] = await Promise.all([
-      q(`select score from $S.scores where day = $1 and level = $2 and visitor = $3`, [day, boardKey(game, level), me]), top(q, game, day, level, me)]);
-    return res.status(200).json({ ok: true, rank, of, best });
+    const key = boardKey(game, level);
+    if (game !== 'snake' || !await SCORERS.snake.firstScore(q, day, key, me, result, submission)) {
+      await saveScore(q, day, key, me, result);
+    }
+    const [[{ score: best }], { rank, of }, trap] = await Promise.all([
+      q(`select score from $S.scores where day = $1 and level = $2 and visitor = $3`, [day, key, me]),
+      top(q, game, day, level, me),
+      game === 'snake' ? SCORERS.snake.yesterday(q, day) : undefined]);
+    return res.status(200).json({ ok: true, rank, of, best, trap });
   }
   if (b.action === 'request') {
     const title = text(b.title, 40), how = text(b.how, 300), who = text(b.who, 30), contact = text(b.contact, 80);

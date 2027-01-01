@@ -43,6 +43,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
 | <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases: work out who took the trophy, when exactly one suspect is lying |
 | <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes: use the clues to find the only code that fits |
+| <a href="https://quickplayclub.com/snake/"><img src="public/art/snake.svg" alt="Sum Snake" width="120"></a> | **[Sum Snake](https://quickplayclub.com/snake/)** | Cover every tile in one trail, making bites of exactly 10. Three puzzles per round |
 | <a href="https://quickplayclub.com/jam/"><img src="public/art/jam.svg" alt="Jam Out" width="120"></a> | **[Jam Out](https://quickplayclub.com/jam/)** | Clear three jammed streets without a bump |
 | <a href="https://quickplayclub.com/crickillion/"><img src="public/art/crickillion.svg" alt="Crickillion" width="120"></a> | **[Crickillion](https://quickplayclub.com/crickillion/)** | Seven cricket prompts: rarer right answers score more |
 | <a href="https://quickplayclub.com/number/"><img src="public/art/number.svg" alt="Hit the Number" width="120"></a> | **[Hit the Number](https://quickplayclub.com/number/)** | Reach three targets with + − × ÷ |
@@ -96,6 +97,7 @@ Players told us they forgot the rules as soon as a game started. Check these for
 
 | Game | Help button | Why |
 |---|---|---|
+| Sum Snake | Yes | Making a bite, rewinding the trail and using hints |
 | One Liar | Yes | Exactly one is lying, two guesses, and what ✕ does |
 | Crack the Safe | Yes | What the green and yellow lights mean |
 | Super Over | Yes | The controls are shown once, before the first ball |

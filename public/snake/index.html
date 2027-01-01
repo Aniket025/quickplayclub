@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sum Snake · Daily maths puzzle · Quick Play Club</title>
+<meta name="description" content="Feed the snake in bites of exactly 10. Draw one trail through every tile in three free number puzzles a day.">
+<link rel="canonical" href="https://quickplayclub.com/snake/">
+<meta property="og:site_name" content="Quick Play Club">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quickplayclub.com/snake/">
+<meta property="og:title" content="Sum Snake · Daily maths puzzle · Quick Play Club">
+<meta property="og:description" content="Can you feed the snake in bites of 10 without getting boxed in? Three new trails every day.">
+<meta property="og:image" content="https://quickplayclub.com/art/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120d26">
+<link rel="icon" href="/art/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/art/logo-180.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/quickgame.css">
+<link rel="stylesheet" href="/juice.css">
+<link rel="stylesheet" href="/name.css">
+<link rel="stylesheet" href="/help.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/"><img src="/art/logo.svg" alt="" width="36" height="36">Quick Play Club</a>
+  <a class="games" href="/#games">🎮 All games</a>
+</div></nav>
+<main class="wrap" id="game">
+  <header>
+    <h1><svg viewBox="0 0 154 156" aria-hidden="true"><use href="/art/snake.svg#snake"/></svg>Sum <span>Snake</span></h1>
+    <div class="nametag" data-me></div>
+  </header>
+  <section id="play" aria-label="Play Sum Snake">
+    <div class="brief">
+      <div class="top">
+        <b id="trail"></b>
+        <span id="round"></span>
+        <button id="sound" aria-label="Sound" title="Sound"></button>
+      </div>
+      <p>Each bite adds up to <strong>10</strong>. Cover every tile.</p>
+    </div>
+    <div class="arena">
+      <div id="tiles" class="trail-grid" role="group" aria-label="Snake trail. Use the arrow keys to move and Backspace to undo."></div>
+    </div>
+    <div class="controls">
+      <div role="status" aria-atomic="true">
+        <div class="tally"><b id="left"></b><span id="bite"></span></div>
+        <div id="bars" aria-hidden="true"></div>
+        <p id="message"></p>
+      </div>
+      <div id="tools">
+        <div class="timing"><b id="clock" role="timer" aria-label="Total time">0:00</b></div>
+        <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>Hint</button>
+      </div>
+      <button class="btn" id="next" hidden>Next trail</button>
+    </div>
+  </section>
+  <section id="result" hidden>
+    <p class="soft" id="streak"></p>
+    <h2 id="headline" tabindex="-1"></h2>
+    <div class="big" id="score"></div>
+    <p class="soft">out of 900 points · <strong id="time"></strong> total</p>
+    <ul class="rows" id="rows"></ul>
+    <div id="ranking" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn" id="share">Share result</button>
+      <button class="btn ghost" id="again">Play again</button>
+    </div>
+    <textarea id="copy" aria-label="Select and copy your result" readonly hidden></textarea>
+    <details id="trap" hidden>
+      <summary>Yesterday’s trap</summary>
+      <p id="wrong"></p>
+      <div id="replay" class="trail-grid" aria-hidden="true"></div>
+      <button id="compare"></button>
+    </details>
+    <p class="soft" id="tomorrow">Play again for three new trails. Your best round each day counts.</p>
+  </section>
+  <a class="board-link" href="/leaderboards/?game=snake">This week’s leaderboard →</a>
+  <noscript>Turn on JavaScript to play Sum Snake.</noscript>
+</main>
+<template id="rules">
+  <ul>
+    <li><i>🐍</i>Start at the eyes. Tap, drag or use the arrow keys. Move one tile at a time, never diagonally.</li>
+    <li><i>10</i>The starting tile counts. Each time you reach 10, the next tile starts a new bite.</li>
+    <li><i>↶</i>Cover every tile in one trail. Tap a coloured tile to rewind to it. A hint shows where to go or where to back up.</li>
+    <li><i>★</i>Every second counts across all three trails until 5:00. You can keep playing after that. Hints and rewinds are free.</li>
+  </ul>
+  <p>The clock starts on your first move or hint. It pauses here and between trails.</p>
+  <p class="rules-eg"><b>Try a bite.</b> Start on 4, then eat 2 and 4. That makes 10. Keep going from the last 4 in a new colour.</p>
+</template>
+<script src="/games.js"></script>
+<script src="/rounds.js"></script>
+<script src="/club.js"></script>
+<script src="/name.js"></script>
+<script src="/help.js"></script>
+<script src="/juice.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
