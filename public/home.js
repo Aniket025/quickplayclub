@@ -34,7 +34,10 @@ function show(id) {
   $('which').textContent = GAMES[id].name + ' · tap to play';
 }
 async function demo() {
-  for (;;) for (const [id, run] of Object.entries(SCENES)) { show(id); await run(); }
+  for (;;) for (const [id, run] of Object.entries(SCENES)) {
+    while ($('phone').matches(':hover, :focus-visible')) await wait(500);
+    show(id); await run();
+  }
 }
 
 // Ticks show what this browser has already started today. The page lists the trending three first; change them there.

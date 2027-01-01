@@ -15,3 +15,8 @@ button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
 .option.wrong{background:#ff4f6d;color:#2b0610}
 @media (max-width:760px){nav .wrap{flex-wrap:nowrap;height:64px;padding:0}nav .wrap::after{display:none}}
 @media (max-width:410px){nav .wrap{width:calc(100% - 20px);gap:4px}.logo{font-size:15px;gap:6px}.games{font-size:14px;padding:0 10px}}
+/* One title size and full-size taps across the games */
+.games{min-height:44px}
+.board-link{display:inline-block;padding:11px 8px}
+.option:active:not([disabled]),.btn:active:not([disabled]){scale:.97}
+@media (max-width:760px){h1{font-size:26px;margin:10px 0 6px}}

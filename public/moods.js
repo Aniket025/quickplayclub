@@ -37,8 +37,8 @@
     history.replaceState(null, '', id ? `?mood=${id}` : location.pathname);
     if (b.closest('#moods')) $('games').scrollIntoView({ behavior: 'smooth' });
   };
-  // The cards of the picked mood, in its order; all cards when none is picked.
-  root.moodCards = () => now ? root.MOODS[now].games.map(g => cards.find(c => c.dataset.game === g)) : cards;
+  // The cards of the picked mood, in its order; nothing when none is picked.
+  root.moodCards = () => now ? root.MOODS[now].games.map(g => cards.find(c => c.dataset.game === g)) : null;
   let kept = '';
   try { kept = localStorage.getItem('qpc-mood') || ''; } catch {}
   pick(new URLSearchParams(location.search).get('mood') ?? kept); // a shared link wins over the last choice
