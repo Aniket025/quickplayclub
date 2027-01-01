@@ -51,11 +51,14 @@ function progress() {
   $('done').textContent = `${count} of ${cards.length} played today`;
   $('ticks').replaceChildren(...cards.map((_, i) => Object.assign(document.createElement('i'), { className: i < count ? 'on' : '' })));
   // The big buttons lead to the first game still open, trending ones first.
-  const next = cards.find(c => !c.classList.contains('played')) || cards[0];
+  const shown = window.moodCards?.() || cards;
+  const next = shown.find(c => !c.classList.contains('played')) || shown[0];
+  cards.forEach(c => c.classList.toggle('start', shown !== cards && c === next));
   document.querySelectorAll('a.pick').forEach(a => { a.href = next.getAttribute('href'); });
 }
 progress();
 addEventListener('pageshow', progress); // coming back with the Back button
+addEventListener('mood', progress);
 
 // Phone layout: a Play button stays in reach once the top section has scrolled away.
 const covered = new Set();

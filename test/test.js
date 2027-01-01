@@ -499,3 +499,12 @@ for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']
   assert.strictEqual(scorers.crickillion.score(days[0], 'daily', { answers: Array(7).fill('') }), 0);
   console.log('trio ok');
 }
+
+// Homepage moods: every game can be found through at least one, and none points at a game that does not exist.
+{
+  require('../public/moods.js');
+  const listed = Object.values(globalThis.MOODS).flatMap(m => m.games);
+  for (const id of listed) assert(Object.hasOwn(GAMES, id), 'moods.js: unknown game ' + id);
+  for (const id of Object.keys(GAMES)) assert(listed.includes(id), id + ': add it to a mood in public/moods.js');
+  console.log('moods ok');
+}

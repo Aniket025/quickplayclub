@@ -36,6 +36,12 @@
       <h1>Tiny games.<span>Big bragging rights.</span></h1>
       <p class="lead">Play in under a minute, get a score, and dare your friends to beat it.</p>
       <div class="facts"><span>✓ Free</span><span>✓ No sign-up</span><span>✓ No download</span></div>
+      <div class="moods" id="moods" role="group" aria-labelledby="mood-ask"><b id="mood-ask">What are you in the mood for?</b>
+        <button type="button" data-mood="brain" aria-pressed="false"><i aria-hidden="true">🧠</i><span>Feel brainy<small>Logic and maths</small></span></button>
+        <button type="button" data-mood="fun" aria-pressed="false"><i aria-hidden="true">🎉</i><span>Just have fun<small>Quick and silly</small></span></button>
+        <button type="button" data-mood="sport" aria-pressed="false"><i aria-hidden="true">🏏</i><span>Talk sport<small>Cricket and football</small></span></button>
+        <button type="button" data-mood="know" aria-pressed="false"><i aria-hidden="true">🌍</i><span>Test what I know<small>Quizzes and trivia</small></span></button>
+      </div>
       <div class="picks" aria-label="Jump into a game">
         <a href="/liar/" data-game="liar"><img src="/art/liar.svg" alt="" width="400" height="300"><span>Logic</span></a>
         <a href="/trivia/" data-game="trivia"><img src="/art/trivia.svg" alt="" width="400" height="300"><span>Trivia</span></a>
@@ -90,9 +96,10 @@
 <main class="wrap">
   <section id="games">
     <div class="head">
-      <div><h2>🔥 Trending now</h2><p class="sub">One quick round each. Then send a friend your score.</p></div>
+      <div><h2 id="games-head">🔥 Trending now</h2><p class="sub" id="games-sub">One quick round each. Then send a friend your score.</p></div>
       <p class="progress"><span id="ticks" aria-hidden="true"></span><b id="done">0 of 13 played today</b></p>
     </div>
+    <div class="moodbar" role="group" aria-label="Show games by mood"><button type="button" data-mood="" aria-pressed="true">All games</button><button type="button" data-mood="brain" aria-pressed="false">🧠 Feel brainy</button><button type="button" data-mood="fun" aria-pressed="false">🎉 Just have fun</button><button type="button" data-mood="sport" aria-pressed="false">🏏 Talk sport</button><button type="button" data-mood="know" aria-pressed="false">🌍 Test what I know</button></div>
     <div class="games-grid trending">
       <a class="game" href="/liar/" data-game="liar">
         <img src="/art/liar.svg" alt="" width="400" height="300">
@@ -110,7 +117,7 @@
           <span class="foot"><span class="go">Play</span><small data-plays="safe" hidden></small></span></span>
       </a>
     </div>
-    <h3 class="more">More games</h3>
+    <h3 class="more" id="more">More games</h3>
     <div class="games-grid">
       <a class="game" href="/jam/" data-game="jam">
         <img src="/art/jam.svg" alt="" width="400" height="300">
@@ -197,6 +204,7 @@
 <script src="/games.js"></script>
 <script src="/club.js"></script>
 <script src="/name.js"></script>
+<script src="/moods.js"></script>
 <script src="/home.js"></script>
 </body>
 </html>
