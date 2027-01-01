@@ -462,3 +462,40 @@ for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']
   }
   console.log('again ok');
 }
+
+// Jam Out, Hit the Number and Crickillion: every puzzle can be solved, and the server scores only what was played.
+{
+  const { Jam, Numbers, Crickillion, QUESTIONS } = globalThis, scorers = require('../api/_games');
+  const days = Array.from({ length: 40 }, (_, i) => new Date(Date.parse('2027-01-01') + i * 86400000).toISOString().slice(0, 10));
+  for (const day of days) {
+    const boards = Jam.BOARDS.map((b, n) => {
+      const cars = Jam.board(day, n), gone = new Set(), taps = [];
+      assert(cars.length >= b.cars - 3, `${day} street ${n}: only ${cars.length} vehicles`);
+      while (gone.size < cars.length) {
+        const id = cars.findIndex((c, i) => !gone.has(i) && Jam.blocker(cars, b.size, gone, i) < 0);
+        assert(id >= 0, `${day} street ${n}: stuck`);
+        gone.add(id); taps.push(id);
+      }
+      return { taps, ms: 90000 };
+    });
+    assert.strictEqual(scorers.jam.score(day, 'daily', { boards }), 600);
+    assert.strictEqual(scorers.jam.score(day, 'daily', { boards: boards.slice(1) }), null);
+    assert.strictEqual(scorers.jam.score(day, 'daily', { boards: [{ taps: [0, 0], ms: 5000 }, ...boards.slice(1)] }), null);
+  }
+  for (const day of days.slice(0, 10)) for (const [n, level] of Numbers.LEVELS.entries()) {
+    const p = Numbers.puzzle(day, n);
+    assert.strictEqual(p.numbers.length, level.tiles);
+    assert.strictEqual(p.solution.length, level.need - 1, `${day} ${n}: a shorter way exists`);
+    assert(p.solution.at(-1).endsWith('= ' + p.target));
+  }
+  assert.strictEqual(scorers.number.score(days[0], 'daily', { puzzles: Array(3).fill({ moves: [], ms: 5000 }) }), 0);
+  assert.strictEqual(scorers.number.score(days[0], 'daily', { puzzles: Array(3).fill({ moves: [[0, '+', 0]], ms: 5000 }) }), null);
+  assert(QUESTIONS.length >= 40, 'enough prompts that rounds do not repeat at once');
+  assert.strictEqual(new Set(QUESTIONS.map(q => q.ask)).size, QUESTIONS.length);
+  for (const q of QUESTIONS) for (const [g, group] of q.groups.entries()) for (const answer of group) for (const name of answer.split('|')) {
+    assert.strictEqual(Crickillion.judge(q, name).points, Math.round(100 * (g + 1) / q.groups.length), `${q.ask}: ${name}`);
+  }
+  assert.strictEqual(Crickillion.judge(QUESTIONS[0], 'Virat Kohli').points, 0);
+  assert.strictEqual(scorers.crickillion.score(days[0], 'daily', { answers: Array(7).fill('') }), 0);
+  console.log('trio ok');
+}

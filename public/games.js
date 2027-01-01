@@ -41,6 +41,18 @@
       note: '10 balls',
       points: true // board scores are points, not percentages
     },
+    jam: {
+      name: 'Jam Out', path: '/jam/', plays: 0,
+      levels: { daily: 'Today' }, note: '3 streets', points: true
+    },
+    crickillion: {
+      name: 'Crickillion', path: '/crickillion/', plays: 0,
+      levels: { daily: 'Today' }, note: '7 prompts', points: true
+    },
+    number: {
+      name: 'Hit the Number', path: '/number/', plays: 0,
+      levels: { daily: 'Today' }, note: '3 targets', points: true
+    },
     photocopier: {
       name: 'Human Photocopier',
       path: '/photocopier/',

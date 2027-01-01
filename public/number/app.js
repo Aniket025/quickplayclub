@@ -1,0 +1,87 @@
+// Three targets a round: four, five, then six numbers. Moves are saved as they happen.
+const $ = id => document.getElementById(id);
+const day = new Date().toLocaleDateString('en-CA'), box = $('game');
+const read = () => { try { return JSON.parse(localStorage.getItem('number')); } catch { return null; } };
+const keep = () => { try { localStorage.setItem('number', JSON.stringify(run)); } catch {} };
+const fresh = round => ({ day, round, puzzles: [] });
+let run = read()?.day === day ? read() : fresh(0), first = null, op = null;
+const puzzle = n => Numbers.puzzle(Rounds.key(day, run.round), n);
+const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside); return e; };
+const button = (label, go, cls = 'btn') => { const b = el('button', cls, label); b.onclick = go; return b; };
+const current = () => run.puzzles.findIndex(p => !p.done);
+const next = () => { run.puzzles.push({ moves: [], from: Date.now() }); first = op = null; keep(); show(); };
+
+function intro() {
+  box.replaceChildren(el('div', 'panel',
+    el('h2', '', 'Hit the number'),
+    el('p', '', 'Tap a number, a sign, then another number. Keep combining until one tile is the target.'),
+    el('p', 'soft', 'Three targets, each harder. Each tile is used once; you need not use them all.'),
+    button('Start', () => { Club.played('number', Club.round(day, run.round)); next(); })));
+}
+function show(pop = -1) {
+  const n = current(), p = run.puzzles[n], { numbers, target } = puzzle(n), list = Numbers.replay(numbers, p.moves);
+  const sound = el('button'); sound.type = 'button'; sound.setAttribute('aria-label', 'Sound'); Juice.toggle(sound);
+  const tiles = el('div', 'tiles', ...list.map((v, i) => {
+    const b = button(String(v), () => pick(i), 'tile' + (i === first ? ' on' : '') + (i === pop ? ' pop' : ''));
+    b.setAttribute('aria-pressed', i === first);
+    return b;
+  }));
+  const signs = el('div', 'signs', ...Numbers.OPS.map((s, i) => {
+    const b = button(s, () => { if (first === null) return; op = s; Juice.sound('tap'); show(); }, 'sign' + (op === s ? ' on' : ''));
+    b.disabled = first === null; b.setAttribute('aria-label', ['plus', 'minus', 'times', 'divided by'][i]);
+    return b;
+  }));
+  const say = el('p', 'soft say', first === null ? 'Pick a number.' : op ? 'Pick the second number.' : 'Pick a sign.');
+  say.setAttribute('role', 'status');
+  const near = Numbers.points(n, target, list, 0);
+  box.replaceChildren(el('div', 'top', el('b', '', `Target ${n + 1} of 3`), el('span', '', `${Numbers.LEVELS[n].tiles} numbers`), sound),
+    el('div', 'target', String(target)), tiles, signs, say,
+    el('div', 'row', button('Undo', () => { p.moves.pop(); first = op = null; keep(); show(); }, 'btn ghost'),
+      button(near && p.moves.length ? `Take ${near} points` : 'Give up', () => finish(n), 'btn ghost')));
+}
+function pick(i) {
+  const n = current(), p = run.puzzles[n], { numbers, target } = puzzle(n), list = Numbers.replay(numbers, p.moves);
+  if (first === null || first === i || !op) { first = first === i ? null : i; op = first === null ? null : op; Juice.sound('tap'); return show(); }
+  if (Numbers.apply(list[first], op, list[i]) === null) {
+    Juice.sound('bad'); show(); const say = box.querySelector('.say');
+    say.textContent = op === '÷' ? 'That does not divide evenly.' : 'The result must stay above zero.';
+    return Juice.play(box.querySelector('.tiles'), 'shake');
+  }
+  p.moves.push([first, op, i]);
+  const at = first > i ? first - 1 : first;
+  first = op = null; keep();
+  if (Numbers.replay(numbers, p.moves).includes(target)) return finish(n);
+  Juice.sound('good'); show(at);
+}
+function finish(n) {
+  const p = run.puzzles[n], { numbers, target, solution } = puzzle(n);
+  p.done = true; p.ms = Date.now() - p.from;
+  p.points = Numbers.points(n, target, Numbers.replay(numbers, p.moves), p.ms);
+  keep();
+  const exact = Numbers.replay(numbers, p.moves).includes(target);
+  Juice.sound(exact ? 'win' : 'bad');
+  box.replaceChildren(el('h2', '', exact ? 'Spot on!' : p.points ? 'Close' : 'Missed it'), el('div', 'big pop', String(p.points)),
+    el('p', 'soft', exact ? `${target} in ${Math.round(p.ms / 1000)} seconds` : `One way to ${target}:`),
+    ...exact ? [] : [el('ul', 'rows', ...solution.map(s => el('li', '', s)))],
+    button(n < 2 ? 'Next target' : 'See my score', () => n < 2 ? next() : result()));
+}
+async function result() {
+  const total = run.puzzles.reduce((s, p) => s + p.points, 0);
+  const marks = run.puzzles.map((p, n) => Numbers.replay(puzzle(n).numbers, p.moves).includes(puzzle(n).target) ? '🟩' : p.points ? '🟨' : '🟥');
+  const rank = el('p', 'rank-line', '\u00a0');
+  box.replaceChildren(el('h2', '', marks.every(m => m === '🟩') ? 'Maths machine' : 'Round over'), el('div', 'big', String(total)), el('p', 'soft', 'of 900 points'),
+    el('ul', 'rows', ...run.puzzles.map((p, i) => el('li', '', `${marks[i]} ${puzzle(i).target} from ${puzzle(i).numbers.join(', ')}`, el('b', '', String(p.points))))), rank,
+    el('div', 'row', button('Play again', () => { run = fresh(run.round + 1); keep(); Club.played('number', Club.round(day, run.round)); next(); }),
+      button('Challenge a friend', async e => {
+        const text = `Hit the Number 🎯 ${day}\n${marks.join('')} ${total} points\nCan you hit all three? ${location.origin}/number/`;
+        try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } } catch {}
+      }, 'btn ghost')),
+    el('p', 'soft', 'Three new targets every time. Your best round each day counts.'));
+  const board = await Club.score('number', day, 'daily', { round: run.round, puzzles: run.puzzles.map(({ moves, ms }) => ({ moves, ms })) });
+  rank.textContent = Club.place(board);
+  if (board?.rank) Names.ask(rank);
+}
+if (!run.puzzles.length) intro();
+else if (current() >= 0) show();
+else if (run.puzzles.length === 3) result();
+else next();

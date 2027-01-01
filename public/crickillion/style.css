@@ -1,0 +1,9 @@
+.clockbar{height:9px;border-radius:9px;background:#ffffff1f;overflow:hidden}
+.clockbar i{display:block;height:100%;background:var(--green);transition:width .2s linear}
+#game h2.ask{min-height:76px;display:grid;place-items:center;line-height:1.25;font-size:25px}
+form{display:grid;gap:12px}
+form input{font:inherit;font-size:20px;text-align:center;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+form input:focus{border-color:var(--yellow);outline:0}
+form .btn{margin:0;width:100%}
+.say{margin:10px 0}
+.skip{background:none;color:var(--soft);text-decoration:underline;padding:10px}

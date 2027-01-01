@@ -43,6 +43,9 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/cup/"><img src="public/art/cup.svg" alt="Country Cup" width="120"></a> | **[Country Cup](https://quickplayclub.com/cup/)** | Five quick rounds about the world, scored for your country |
 | <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases: work out who took the trophy, when exactly one suspect is lying |
 | <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes: use the clues to find the only code that fits |
+| <a href="https://quickplayclub.com/jam/"><img src="public/art/jam.svg" alt="Jam Out" width="120"></a> | **[Jam Out](https://quickplayclub.com/jam/)** | Clear three jammed streets without a bump |
+| <a href="https://quickplayclub.com/crickillion/"><img src="public/art/crickillion.svg" alt="Crickillion" width="120"></a> | **[Crickillion](https://quickplayclub.com/crickillion/)** | Seven cricket prompts: rarer right answers score more |
+| <a href="https://quickplayclub.com/number/"><img src="public/art/number.svg" alt="Hit the Number" width="120"></a> | **[Hit the Number](https://quickplayclub.com/number/)** | Reach three targets with + − × ÷ |
 | <a href="https://quickplayclub.com/celebrity/"><img src="public/art/celebrity.svg" alt="Guess the Celebrity" width="120"></a> | **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** | Name 15 famous faces in three rounds. New sets every three days. By [flingo777](https://github.com/flingo777) |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
