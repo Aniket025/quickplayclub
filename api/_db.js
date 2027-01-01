@@ -29,6 +29,8 @@ function db() {
       `create table if not exists $S.recall_runs (day date not null, visitor text not null, state jsonb not null, primary key (day, visitor))`,
       // One score per browser, level and day: the best round counts.
       `create table if not exists $S.scores (day text not null, level text not null, visitor text not null, score real not null, at timestamptz not null default now(), primary key (day, level, visitor))`,
+      // Only aggregate counts for the previous day's Sum Snake replay. No player IDs or paths.
+      `create table if not exists $S.snake_traps (day text, trail smallint, step smallint, tile smallint, hits int not null default 1, primary key (day, trail, step, tile))`,
       `create table if not exists $S.hits (who text not null, at timestamptz not null default now())`,
     ]) await q(sql);
   })().catch(e => { ready = null; throw e; });

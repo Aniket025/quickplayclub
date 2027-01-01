@@ -1,7 +1,7 @@
 // "What are you in the mood for?" on the homepage. Change the moods and their games here.
 (function (root) {
   root.MOODS = {
-    brain: { icon: '🧠', name: 'Feel brainy', head: 'Feel brainy', line: 'Logic and numbers. No luck, just your head.', games: ['liar', 'safe', 'number', 'jam'] },
+    brain: { icon: '🧠', name: 'Feel brainy', head: 'Feel brainy', line: 'Logic and numbers. No luck, just your head.', games: ['snake', 'liar', 'safe', 'number', 'jam'] },
     fun: { icon: '🎉', name: 'Just have fun', head: 'Just for fun', line: 'Nothing to study. Tap, laugh, go again.', games: ['shootout', 'jam', 'over', 'photocopier'] },
     sport: { icon: '🏏', name: 'Talk sport', head: 'For sports fans', line: 'Cricket and football: timing, calls and trivia.', games: ['over', 'crickillion', 'shootout', 'trivia', 'umpire'] },
     know: { icon: '🌍', name: 'Test what I know', head: 'Know it all?', line: 'Faces, flags, logos and facts.', games: ['celebrity', 'cup', 'recall', 'crickillion', 'trivia'] }

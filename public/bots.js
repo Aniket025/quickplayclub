@@ -13,6 +13,7 @@
     cup: { kiki: 450, bruno: 350, tilly: 250 },
     recall: { tilly: 70, otto: 50, bruno: 30 },
     umpire: { tilly: 4500, kiki: 3500, bruno: 2200 },
+    snake: { kiki: 810, otto: 650, tilly: 490 },
     jam: { tilly: 650, otto: 450, kiki: 250 },
     crickillion: { bruno: 450, tilly: 350, otto: 250 },
     number: { otto: 600, kiki: 400, bruno: 200 },

@@ -529,3 +529,85 @@ for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']
   });
   console.log('jam difficulty ok');
 }
+
+// Sum Snake: playable on the same day in every zone, with exactly one route per trail.
+{
+  const { LEVELS, HINT, puzzle, analyse, decoys, replay, done, move, begin, points } = SumSnake;
+  const day = '2027-01-01';
+  const score = (trails, round = 0, times = [15000, 30000, 45000]) => scorers.snake.score(day, 'daily', { round, trails, times, score: 9999 });
+  const solve = key => LEVELS.map((_, n) => puzzle(key, n).route.slice(1));
+  let previous;
+  const openingLengths = new Set();
+  for (let d = 0; d < 365; d++) {
+    const key = new Date(Date.parse(day) + d * 86400000).toISOString().slice(0, 10);
+    let lastTraps = 0;
+    const moves = LEVELS.map(({ rows, cols, sizes }, n) => {
+      const b = puzzle(key, n);
+      assert.deepStrictEqual(b, puzzle(key, n));
+      assert.strictEqual(b.numbers.length, cols * rows);
+      assert(b.numbers.every(v => Number.isInteger(v) && v > 0 && v < 10));
+      assert.strictEqual(b.numbers.reduce((a, v) => a + v), sizes.length * 10);
+      assert.strictEqual(new Set(b.route).size, rows * cols);
+      const { solutions, traps } = analyse(b);
+      assert.strictEqual(solutions, 1);
+      assert(traps > lastTraps);
+      const { opening, forks, deep } = decoys(b, n);
+      assert(opening, 'a different first move must also lead to 10');
+      assert(forks >= n + 1, 'each trail adds another plausible wrong turn');
+      assert(deep >= n, 'later trails need detours that complete two bites');
+      lastTraps = traps;
+      if (n === 0) {
+        assert.notStrictEqual(b.start, previous);
+        previous = b.start;
+        let sum = 0;
+        openingLengths.add(1 + b.route.findIndex(i => (sum += b.numbers[i]) === 10));
+      }
+      const steps = b.route.slice(1);
+      assert(done(b, replay(b, steps)));
+      return steps;
+    });
+    assert.strictEqual(scorers.snake.score(key, 'daily', { trails: moves, times: [10000, 25000, 55000] }), 720);
+  }
+
+  assert.deepStrictEqual(openingLengths, new Set([2, 3, 4]));
+
+  const trails = solve(day), later = solve(Rounds.key(day, 1));
+  assert.notDeepStrictEqual(later, trails);
+  assert.strictEqual(score(later, 1), 720);
+  assert.strictEqual(score(later), null);
+  const b = puzzle(day, 0), start = begin(b), first = trails[0][0], other = b.near[b.start].find(i => i !== first);
+  const dead = move(b, start, other);
+  assert.strictEqual(move(b, dead, HINT).tip, b.start);
+  assert.strictEqual(move(b, start, HINT).tip, first);
+  assert.strictEqual(replay(b, [HINT, HINT]), null);
+  for (let second = 0; second < 300; second++) {
+    assert.strictEqual(points(second * 1000 + 999), 900 - 2 * second);
+  }
+  assert.strictEqual(points(90000), 720);
+  assert.strictEqual(points(91000), 718);
+  assert.strictEqual(score(trails, 0, [20000, 40000, 120000]), 540);
+  assert.strictEqual(points(195000), 510);
+  assert.strictEqual(points(299999), 302);
+  assert.strictEqual(points(300000), 300);
+  assert.strictEqual(score(trails, 0, [600000, 600000, 600000]), 300);
+  assert.strictEqual(scorers.snake.score(day, 'daily', { trails }), null);
+  for (const times of [null, [], [1000, 2000], [1, 2, 3, 4], [0, 1, 2], [-1, 2, 3], ['1', 2, 3], [1.5, 2, 3], [Infinity, 2, 3]]) {
+    assert.strictEqual(score(trails, 0, times), null);
+  }
+  assert.strictEqual(score([[other, b.start, ...trails[0]], ...trails.slice(1)]), 720);
+  const prefix = [other, HINT, b.start, ...trails[0]];
+  assert.strictEqual(score([prefix, ...trails.slice(1)]), 720);
+  assert.deepStrictEqual(scorers.snake.turns(day, trails), []);
+  const logged = scorers.snake.turns(day, [[HINT, first, b.start, ...prefix], ...trails.slice(1)]);
+  assert.deepStrictEqual(logged, [{ trail: 0, step: 1, tile: other }], 'only the first wrong turn counts, after hints and rewinds');
+
+  for (const data of [undefined, {}, [], trails.slice(1), [null, ...trails.slice(1)], [...trails, []]]) assert.strictEqual(score(data), null);
+  for (const bad of [-1, null, '0', 1.25, Rounds.MOST + 1]) assert.strictEqual(score(trails, bad), null);
+  for (const bad of [b.start, -2, 1.5, 99, '1', null, [], {}, 4]) {
+    assert.strictEqual(score([[bad, ...trails[0]], ...trails.slice(1)]), null);
+  }
+  assert.strictEqual(score([[...trails[0], b.start], ...trails.slice(1)]), null);
+  assert.strictEqual(score([trails[0].slice(1), ...trails.slice(1)]), null);
+  assert.strictEqual(replay({ ...b, numbers: b.numbers.map(() => 6) }, [first]), null);
+  console.log('snake ok');
+}
