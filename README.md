@@ -34,6 +34,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 
 | | Game | What you do |
 |---|---|---|
+| <a href="https://quickplayclub.com/beenhere/"><img src="public/art/beenhere.svg" alt="Been Here?" width="120"></a> | **[Been Here?](https://quickplayclub.com/beenhere/)** | Name five Bengaluru spots from three photos each, or try a map pin |
 | <a href="https://quickplayclub.com/photocopier/"><img src="docs/photocopier.png" alt="Human Photocopier" width="120"></a> | **[Human Photocopier](https://quickplayclub.com/photocopier/)** | See a shape, then draw it from memory. New shapes daily, three levels |
 | <a href="https://quickplayclub.com/umpire/"><img src="docs/umpire.png" alt="Third Umpire" width="120"></a> | **[Third Umpire](https://quickplayclub.com/umpire/)** | Call 10 tight cricket moments: judge them, or guess what happens next |
 | <a href="https://quickplayclub.com/recall/"><img src="docs/recall.png" alt="Logo Recall" width="120"></a> | **[Logo Recall](https://quickplayclub.com/recall/)** | Color 3 famous logos from memory. Close colors earn half marks. By [flingo777](https://github.com/flingo777) |
@@ -49,6 +50,12 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/celebrity/"><img src="public/art/celebrity.svg" alt="Guess the Celebrity" width="120"></a> | **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** | Name 15 famous faces in three rounds. New sets every three days. By [flingo777](https://github.com/flingo777) |
 
 The club is made to grow. **[Add your own game](#add-your-own-game)** and it sits alongside the others.
+
+### Adding Bengaluru photos
+
+Run `node tools/beenhere-photos.js 12.93030 77.61430 100` to list Wikimedia Commons photos geotagged within 100 metres of a venue. Use the venue’s latitude and longitude. The tool returns preview links and credit information for review.
+
+Verify that all three photos show the same place, with no people or readable place names. Check each source’s license. Save three cropped JPEGs without metadata in `public/beenhere/photos/`, add their credits to `credits.json` and register the spot in the matching group in `places.js`. The last view is also the reveal. Run `npm test` after editing.
 
 ## Contributors
 
@@ -96,6 +103,7 @@ Players told us they forgot the rules as soon as a game started. Check these for
 
 | Game | Help button | Why |
 |---|---|---|
+| Been Here? | Yes | Photo choices, scoring and the 250 m map rescue |
 | One Liar | Yes | Exactly one is lying, two guesses, and what ✕ does |
 | Crack the Safe | Yes | What the green and yellow lights mean |
 | Super Over | Yes | The controls are shown once, before the first ball |

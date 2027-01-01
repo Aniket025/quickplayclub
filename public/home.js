@@ -18,6 +18,7 @@ async function copy() {
 // The other scenes move by themselves in site.css; these are their words before and after.
 const round = (before, after) => async () => { set(...before); await wait(1600); set(...after); await wait(2000); };
 const SCENES = { // the trending games first
+  beenhere: round(['Where in Bengaluru?', '3 tries'], ['Another angle…', '2 tries']),
   liar: round(['Exactly one is lying', 'Who?'], ['Caught you, Ben', '+150']),
   shootout: round(['Pick your spot', '2 / 5'], ['Goal!', '3 / 5']),
   safe: round(['Find the code', '? ? ?'], ['It opens!', '+150']),

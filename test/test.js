@@ -529,3 +529,60 @@ for (const id of Object.keys(GAMES)) for (const file of ['app.js', 'index.html']
   });
   console.log('jam difficulty ok');
 }
+
+// Been Here? The client and the server must agree on all five stops and their scores.
+{
+  const { places, size, itinerary, identify, score } = globalThis.BeenHere;
+  const day = '2027-01-01';
+  const credits = require('../public/beenhere/credits.json');
+  const photos = places.flatMap(p => p.photos);
+  assert.strictEqual(new Set(photos).size, 3 * places.length);
+  assert.strictEqual(new Set(photos.map(id => credits[id].source)).size, photos.length, 'use different photos for each clue');
+  for (const p of places) {
+    assert(p.x > 0 && p.y > 0 && p.x < 1100 && p.y < 1000, p.name + ' must be on the map');
+    assert.strictEqual(p.photos.length, 3);
+    assert.strictEqual(p.views.length, 3);
+    assert(p.aliases.some(alias => /[ಅ-೯]/.test(alias)), p.name + ' needs a Kannada name');
+    for (const alias of [p.name, ...p.aliases]) assert.strictEqual(identify(alias), p.id, alias);
+    for (const id of p.photos) {
+      const c = credits[id];
+      assert(c.name && c.author && c.license && c.source.startsWith('https://') && c.link.startsWith('https://'));
+      const bytes = fs.readFileSync(path.join(__dirname, '../public/beenhere/photos', id + '.jpg'));
+      assert(bytes[0] === 255 && bytes[1] === 216 && !bytes.includes('Exif\0'), id + ': use a JPEG without identifying metadata');
+    }
+  }
+  assert.strictEqual(identify(' M.T.R. Bengaluru '), identify('Mavalli Tiffin Rooms'));
+  assert.strictEqual(identify('Vidhana Souhda'), identify('Vidhana Soudha'));
+  assert.strictEqual(identify('MPR'), null);
+  assert.strictEqual(identify('Bengaluru'), null);
+
+  const { shift } = require('../api/_week');
+  for (let i = 0; i < 366; i++) {
+    const date = shift(day, i), stops = itinerary(date);
+    assert.strictEqual(stops.length, size);
+    assert.deepStrictEqual(stops, itinerary(date, 0));
+    const tomorrow = itinerary(shift(date, 1)).map(p => p.id);
+    assert(stops.every(p => !tomorrow.includes(p.id)), 'avoid back-to-back daily repeats');
+    const firstFour = [0, 1, 2, 3].flatMap(r => itinerary(date, r).map(p => p.id));
+    assert.strictEqual(new Set(firstFour).size, size * 4, 'replays should give new places');
+  }
+  const board = (spots, round = 0, level = 'daily') => scorers.beenhere.score(day, level, { spots, round, score: 9999 });
+  const [a, b, c, d] = itinerary(day), misses = [null, null, null];
+  const mixed = [{ picks: [a.id] }, { picks: [null, b.id] }, { picks: [b.id, null, c.id] },
+    { picks: misses, pin: [d.x + 20, d.y] }, { picks: misses, pin: null }];
+  assert.strictEqual(board(mixed), 230);
+  assert.strictEqual(score(d, { picks: misses, pin: [d.x + 20, d.y + 1] }), 0);
+  assert.strictEqual(score(d, { picks: misses, pin: [d.x + 21, d.y] }), 0);
+  assert.strictEqual(board(mixed.slice(1)), null);
+  assert.strictEqual(board(mixed, -1), null);
+  assert.strictEqual(board(mixed, 0, 'other'), null);
+  for (const entry of [null, {}, { picks: ['fake'] }, { picks: [a.id, b.id] }, { picks: [b.id, b.id, a.id] },
+    { picks: [a.id], pin: null }, { picks: [null], pin: [a.x, a.y] }, { picks: misses }, { picks: [...misses, a.id] },
+    ...[[], [-1, 0], [1101, 1001], [0.1, 0], [a.x, String(a.y)]].map(pin => ({ picks: misses, pin }))]) {
+    assert.strictEqual(board([entry, ...mixed.slice(1)]), null);
+  }
+  for (const r of [0, 1, 2, 3, Rounds.MOST]) {
+    assert.strictEqual(board(itinerary(day, r).map(p => ({ picks: [p.id] })), r), 500);
+  }
+  console.log('beenhere ok');
+}
