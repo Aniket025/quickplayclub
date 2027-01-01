@@ -1,6 +1,10 @@
 // The list of games. The pages and the server both read it, so a new game is added here once. The leaderboards show them in this order.
 (function (root) {
   root.GAMES = {
+    beenhere: {
+      name: 'Been Here?', path: '/beenhere/', plays: 0,
+      levels: { daily: 'Bengaluru' }, note: '5 places', points: true
+    },
     liar: {
       name: 'One Liar', path: '/liar/', plays: 0,
       levels: { daily: 'Today' }, note: '3 cases', points: true

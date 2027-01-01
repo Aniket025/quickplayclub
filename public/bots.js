@@ -4,6 +4,7 @@
   root.BOTS = { kiki: { name: 'Kiki', home: 'af' }, otto: { name: 'Otto', home: 'eu' }, bruno: { name: 'Bruno', home: 'sa' }, tilly: { name: 'Tilly', home: 'oc' } };
   // A good day's score, highest first. We choose these numbers.
   root.TO_BEAT = {
+    beenhere: { kiki: 440, otto: 310, tilly: 180 },
     liar: { otto: 480, kiki: 360, bruno: 220 },
     trivia: { bruno: 400, otto: 300, kiki: 200 },
     over: { tilly: 1800, kiki: 1100, otto: 600 },
