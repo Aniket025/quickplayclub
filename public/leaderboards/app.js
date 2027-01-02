@@ -32,6 +32,7 @@ function tiles() {
 }
 function pick(g) {
   game = g; level = middle(g);
+  if (g === 'park' && Object.hasOwn(GAMES[g].levels, query.get('level'))) level = query.get('level');
   const category = query.get('category');
   if (g === 'celebrity') level = Object.hasOwn(GAMES[g].levels, category) ? category : 'movies';
   configureArea();
@@ -46,6 +47,10 @@ function boardNote() {
   $('boardNote').textContent = note('This week', dates(), game === 'celebrity' ? CONTINENTS[Club.continent()] || 'Global' : '');
 }
 function playLink() {
+  if (game === 'park') {
+    $('boardPlay').href = '/park/?level=' + level;
+    return;
+  }
   $('boardPlay').href = game === 'celebrity' ?
     '/celebrity/?category=' + level : GAMES[game].path;
 }
@@ -61,6 +66,7 @@ function configureArea() {
 
 function address() {
   const params = new URLSearchParams({ game });
+  if (game === 'park') params.set('level', level);
   if (game === 'celebrity') {
     params.set('category', level);
   }

@@ -18,6 +18,27 @@ for (const [id, game] of Object.entries(GAMES)) {
 }
 console.log('ok');
 
+// Curb Shift: replay a full reverse park on each level, including the final stop.
+{
+  const day = '2026-12-25';
+  const ticks = (n, mask) => Array(n).fill(mask);
+  for (const [level, straight, left, right, expected] of [
+    ['easy', 72, 90, 114, 97], ['medium', 72, 90, 114, 97],
+    ['hard', 81, 90, 114, 92], ['expert', 88, 88, 112, 81]
+  ]) {
+    const inputs = [...ticks(straight, 8), ...ticks(left, 9), ...ticks(right, 10), ...ticks(20, 16)];
+    const score = data => scorers.park.score(day, level, { round: 0, score: 100, ...data });
+    assert.strictEqual(score({ inputs }), expected);
+    assert.strictEqual(score({ inputs: inputs.slice(0, -1) }), null);
+    assert.strictEqual(score({ inputs: [...inputs, 0] }), null);
+    assert.strictEqual(score({ inputs, round: -1 }), null);
+    assert.strictEqual(score({ inputs: [32, ...inputs] }), null);
+    assert.strictEqual(score({ inputs: ticks(3600, 4) }), null);
+    assert.strictEqual(score({}), null);
+  }
+}
+console.log('park ok');
+
 // Sets, the extra library and the missed-part review.
 let seed = 3; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
 const rough = (p, j) => p.map((q, i) => ({ x: q.x * 0.8 + Math.sin(i / 7) * j + rnd() * 5, y: q.y * 0.8 + Math.cos(i / 9) * j + rnd() * 5 }));

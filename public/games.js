@@ -45,6 +45,10 @@
       name: 'Jam Out', path: '/jam/', plays: 0,
       levels: { daily: 'Today' }, note: '3 streets', points: true
     },
+    park: {
+      name: 'Curb Shift', path: '/park/', plays: 0,
+      levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' }, note: '1 park', points: true
+    },
     crickillion: {
       name: 'Crickillion', path: '/crickillion/', plays: 0,
       levels: { daily: 'Today' }, note: '7 prompts', points: true

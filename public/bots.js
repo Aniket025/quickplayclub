@@ -14,6 +14,7 @@
     recall: { tilly: 70, otto: 50, bruno: 30 },
     umpire: { tilly: 4500, kiki: 3500, bruno: 2200 },
     jam: { tilly: 650, otto: 450, kiki: 250 },
+    park: { otto: 94, tilly: 80, kiki: 65 },
     crickillion: { bruno: 450, tilly: 350, otto: 250 },
     number: { otto: 600, kiki: 400, bruno: 200 },
     photocopier: { otto: 80, bruno: 65, tilly: 50 }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="road" x2="1" y2="1"><stop stop-color="#123e55"/><stop offset="1" stop-color="#432465"/></linearGradient>
+    <g id="car">
+      <rect x="-76" y="-28" width="156" height="74" rx="18" fill="#111426" opacity=".65"/>
+      <rect x="-76" y="-37" width="152" height="74" rx="18"/>
+      <rect x="-55" y="-29" width="97" height="58" rx="13" fill="#172638"/>
+      <rect x="-36" y="-23" width="53" height="46" rx="9"/>
+      <path stroke="#ffffdc" stroke-width="8" d="M69 -26v15m0 22v15"/>
+      <path stroke="#fa545f" stroke-width="8" d="M-74 -25v15m0 20v15"/>
+    </g>
+  </defs>
+  <path fill="url(#road)" d="M0 0h400v300H0z"/>
+  <path stroke="#bbbde6" stroke-width="14" stroke-dasharray="38 4" d="M0 8h400M0 292h400"/>
+  <path stroke="#a2abcd" opacity=".4" stroke-width="5" stroke-dasharray="26 18" d="M0 210h400"/>
+  <use href="#car" fill="#90a8ff" x="21" y="80"/>
+  <use href="#car" fill="#ff726c" x="379" y="80"/>
+  <rect x="109" y="29" width="182" height="102" rx="10" fill="#16565a" stroke="#56ffd8" stroke-dasharray="14 6" stroke-width="5"/>
+  <path fill="none" stroke="#afffe2" stroke-width="12" d="M186 109V55h19a15 15 0 0 1 0 30h-19"/>
+  <path fill="none" stroke="#ffde55" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14" d="M207 185Q159 148 192 143"/>
+  <g transform="translate(274 207) rotate(24)">
+    <use href="#car" fill="#ffcf29"/>
+    <path stroke="#23283a" stroke-width="8" d="M42 -8h34M42 8h34M-70 -8h15M-70 8h15"/>
+  </g>
+</svg>
