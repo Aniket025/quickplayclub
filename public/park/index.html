@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curb Shift · Quick Play Club</title>
+<meta name="description" content="Steer the yellow car into a tight parking space in 60 seconds.">
+<link rel="canonical" href="https://quickplayclub.com/park/">
+<meta property="og:title" content="Curb Shift · Quick Play Club">
+<meta property="og:description" content="One minute to nail a parallel park.">
+<meta property="og:url" content="https://quickplayclub.com/park/">
+<meta property="og:image" content="https://quickplayclub.com/art/logo-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/name.css">
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main>
+<header><a href="/"><img src="/art/logo.svg" width="28" height="28" alt=""> Quick Play Club</a><a href="/">← All games</a></header>
+<section>
+  <h1>Curb <em>Shift</em></h1>
+  <div id="level" role="group" aria-label="Difficulty">
+    <button aria-pressed="true">Easy</button><button>Medium</button><button>Hard</button><button>Expert</button>
+  </div>
+  <button id="reset" title="Restart (R)">↻ <span>Restart</span></button>
+</section>
+<div class="player">
+  <div class="nametag" data-me></div>
+  <a id="board" href="/leaderboards/?game=park">Leaderboard ↗</a>
+</div>
+<div class="lot">
+  <div class="dash">
+    <div class="district"><i></i>Neon Quay <span id="bay">Bay 01</span></div>
+    <div>Gear <b id="gear">N</b></div>
+    <div>Speed <b id="speed">0</b> km/h</div>
+    <div>Bumps <b id="hits">0</b></div>
+    <div>Time <b id="time">1:00</b></div>
+  </div>
+  <progress id="clock" max="3600" value="3600" aria-label="Time remaining"></progress>
+  <canvas width="1800" height="920" aria-label="Top-down parking lot. Your yellow car faces right. Reverse into the marked bay above and to your left."></canvas>
+  <div id="result" hidden role="status">
+    <strong id="title"></strong><span id="details"></span>
+    <button id="again">Play again</button><p id="rank"></p>
+  </div>
+  <div class="guide"><span>Co-driver</span><p id="hint" aria-live="polite"></p></div>
+</div>
+<footer>
+  <button data-key="ArrowLeft">← <small>Left</small></button>
+  <button data-key="ArrowRight">→ <small>Right</small></button>
+  <button data-key="Space">␣ <small>Brake</small></button>
+  <button data-key="ArrowDown">↓ <small>Reverse</small></button>
+  <button data-key="ArrowUp">↑ <small>Drive</small></button>
+</footer>
+<aside>Hold the controls or use arrow keys / WASD · Space to brake · R to restart</aside>
+</main>
+<script src="/games.js"></script>
+<script src="/rounds.js"></script>
+<script src="/club.js"></script>
+<script src="/name.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

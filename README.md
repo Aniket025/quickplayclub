@@ -44,6 +44,7 @@ Free browser games you can finish in under a minute. No sign-up, no download.
 | <a href="https://quickplayclub.com/liar/"><img src="public/art/liar.svg" alt="One Liar" width="120"></a> | **[One Liar](https://quickplayclub.com/liar/)** | Three logic cases: work out who took the trophy, when exactly one suspect is lying |
 | <a href="https://quickplayclub.com/safe/"><img src="public/art/safe.svg" alt="Crack the Safe" width="120"></a> | **[Crack the Safe](https://quickplayclub.com/safe/)** | Three safes: use the clues to find the only code that fits |
 | <a href="https://quickplayclub.com/jam/"><img src="public/art/jam.svg" alt="Jam Out" width="120"></a> | **[Jam Out](https://quickplayclub.com/jam/)** | Clear three jammed streets without a bump |
+| <a href="https://quickplayclub.com/park/"><img src="public/art/park.svg" alt="Curb Shift" width="120"></a> | **[Curb Shift](https://quickplayclub.com/park/)** | Parallel park in 60 seconds. By [pratikkr1216-byte](https://github.com/pratikkr1216-byte) |
 | <a href="https://quickplayclub.com/crickillion/"><img src="public/art/crickillion.svg" alt="Crickillion" width="120"></a> | **[Crickillion](https://quickplayclub.com/crickillion/)** | Seven cricket prompts: rarer right answers score more |
 | <a href="https://quickplayclub.com/number/"><img src="public/art/number.svg" alt="Hit the Number" width="120"></a> | **[Hit the Number](https://quickplayclub.com/number/)** | Reach three targets with + − × ÷ |
 | <a href="https://quickplayclub.com/celebrity/"><img src="public/art/celebrity.svg" alt="Guess the Celebrity" width="120"></a> | **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** | Name 15 famous faces in three rounds. New sets every three days. By [flingo777](https://github.com/flingo777) |
@@ -57,6 +58,7 @@ The people who make the club. Thank you.
 | | Who | What they made |
 |---|---|---|
 | <a href="https://github.com/flingo777"><img src="https://github.com/flingo777.png?size=120" alt="flingo777" width="60"></a> | **[flingo777](https://github.com/flingo777)** | Built **[Logo Recall](https://quickplayclub.com/recall/)**, our first game from a contributor ([see the pull request](https://github.com/Aniket025/quickplayclub/pull/2)), and **[Guess the Celebrity](https://quickplayclub.com/celebrity/)** ([pull request](https://github.com/Aniket025/quickplayclub/pull/3)) |
+| <a href="https://github.com/pratikkr1216-byte"><img src="https://github.com/pratikkr1216-byte.png?size=120" alt="pratikkr1216-byte" width="60"></a> | **[pratikkr1216-byte](https://github.com/pratikkr1216-byte)** | Built **[Curb Shift](https://quickplayclub.com/park/)** |
 | <a href="https://github.com/Aniket025"><img src="https://github.com/Aniket025.png?size=120" alt="Aniket025" width="60"></a> | **[Aniket025](https://github.com/Aniket025)** | Started the club and looks after it |
 | ➕ | **You?** | [Add a game](#add-your-own-game), fix a bug or draw something |
 
